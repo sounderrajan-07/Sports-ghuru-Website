@@ -14,7 +14,7 @@ function esc(value: unknown): string {
 }
 
 function absoluteUrl(base: string, maybeRelative?: string | null): string {
-  const fallback = `${base}/brand/sports-ghuru-eye.jpg`;
+  const fallback = `${base}/brand/sports-ghuru-logo.png`;
   if (!maybeRelative) return fallback;
   const trimmed = String(maybeRelative).trim();
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
@@ -76,7 +76,7 @@ router.get('/:kind/:slugOrId', async (req: Request, res: Response, next) => {
   let title = 'Sports Ghuru — Play. Celebrate. Showcase.';
   let description =
     'Live scoring across 12 sports, verified athlete passports, free academy trials, tournaments, and English & Tamil sports news.';
-  let image = `${base}/brand/sports-ghuru-eye.jpg`;
+  let image = `${base}/brand/sports-ghuru-logo.png`;
   let url = base;
   let type = 'website';
 
