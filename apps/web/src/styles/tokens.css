@@ -1,113 +1,73 @@
 /*
- * Sports Ghuru design tokens (SG-UI-01/02/37).
- * Light values are the checklist palette verbatim; dark values keep parity.
- * Components should consume these variables (or the .sg-* component classes
- * below) instead of hard-coded hex colours.
+ * Sports Ghuru Design Tokens — Dark-Only (Phase 1, Option A).
+ * Single dark token set across admin and main public site.
+ * No light theme. No system theme. Print stylesheets & poster PNG exports remain unaffected.
  */
 :root {
-  /* Dark theme (default) — ORIGINAL pre-checklist palette, unchanged.
-     Checklist colours apply to the light theme only (see below). */
-  --sg-bg-main: #060b19;
-  --sg-bg-secondary: #0b152b;
-  --sg-bg-card: #0f172a;
-  --sg-bg-elevated: #17223b;
-  --sg-border-subtle: rgba(148, 163, 184, 0.16);
-  --sg-border-strong: rgba(148, 163, 184, 0.28);
+  color-scheme: dark;
+
+  /* Target dark palette (Part B1) */
+  --bg: #0b1220;
+  --surface: #121b2e;
+  --surface-raised: #18243c;
+  --border: #24314d;
+  --text: #f2f6fc;
+  --text-muted: #a9b8d0;
+  --ink: #f2f6fc;
+  --muted: #a9b8d0;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --success: #34d399;
+
+  /* Brand & semantic tokens */
+  --sg-bg-main: #0b1220;
+  --sg-bg-secondary: #0f172a;
+  --sg-bg-card: #121b2e;
+  --sg-bg-elevated: #18243c;
+  --sg-bg-inset: #050915;
+  --sg-logo-bg: #01032d;
+  --sg-border-subtle: #24314d;
+  --sg-border-strong: #324365;
 
   --sg-primary: #2563eb;
   --sg-accent: #10b981;
-  --sg-highlight: #06b6d4;
-  --sg-warning: #f59e0b;
-  --sg-error: #ef4444;
+  --sg-accent-deep: #064e3b;
+  --sg-lime: #a3e635;
+  --sg-highlight: #22d3ee;
+  --sg-warning: #fbbf24;
+  --sg-error: #f87171;
   --sg-purple: #8b5cf6;
-  --sg-text-primary: #f8fafc;
+  --sg-text-primary: #f2f6fc;
   --sg-text-secondary: #cbd5e1;
-  --sg-text-muted: #94a3b8;
+  --sg-text-muted: #a9b8d0;
 
-  --bg: #060b19;
-  --surface: #0f172a;
-  --ink: #f8fafc;
-  --muted: #94a3b8;
   --primary: #34d399;
   --primary-dark: #001f54;
   --accent: #10b981;
-  --live: #ef4444;
-  --border: rgba(148, 163, 184, 0.16);
+  --live: #34d399;
   --primary-strong: #10b981;
   --primary-hover: #34d399;
   --sg-btn-primary-text: #052e22;
   --sg-chip-bg: rgba(148, 163, 184, 0.14);
   --sg-chip-text: #e2e8f0;
   --sg-nav-active: #34d399;
-  --sg-header-bg: #0b152b;
-  --sg-sports-row-bg: #060b19;
+  --sg-header-bg: #0f172a;
+  --sg-sports-row-bg: #0b1220;
   --sg-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   --sg-live-score: #34d399;
   --sg-score-1: #34d399;
   --sg-score-2: #fbbf24;
-  --sg-badge-sport-bg: rgba(59, 130, 246, 0.12);
+  --sg-badge-sport-bg: rgba(59, 130, 246, 0.14);
   --sg-badge-sport-text: #60a5fa;
-  --sg-completed-bg: rgba(16, 185, 129, 0.13);
+  --sg-completed-bg: rgba(16, 185, 129, 0.14);
   --sg-completed-text: #34d399;
   --sg-completed-border: rgba(16, 185, 129, 0.35);
-  --sg-upcoming-bg: rgba(59, 130, 246, 0.13);
+  --sg-upcoming-bg: rgba(59, 130, 246, 0.14);
   --sg-upcoming-text: #60a5fa;
   --sg-upcoming-border: rgba(59, 130, 246, 0.35);
   --sg-verified-chip-text: #60a5fa;
   --sg-rating-pill-bg: rgba(2, 6, 23, 0.9);
   --sg-rating-pill-text: #fbbf24;
-}
-
-/* Light theme tokens (set via <html data-theme="light">) — checklist palette */
-html[data-theme='light'] {
-  --sg-bg-main: #f3f6f4;
-  --sg-bg-secondary: #eaf2ed;
-  --sg-bg-card: #ffffff;
-  --sg-bg-elevated: #f7faf8;
-  --sg-border-subtle: #dce7e0;
-  --sg-border-strong: #bfd5c7;
-
-  --sg-primary: #047857;
-  --sg-accent: #047857;
-  --sg-highlight: #047857;
-  --sg-warning: #b45309;
-  --sg-error: #dc2626;
-  --sg-text-primary: #0b1f17;
-  --sg-text-secondary: #33463b;
-  --sg-text-muted: #5b6b62;
-
-  --bg: #f3f6f4;
-  --surface: #ffffff;
-  --ink: #0b1f17;
-  --muted: #5b6b62;
-  --primary: #047857;
-  --primary-dark: #064e3b;
-  --accent: #a3e635;
-  --live: #dc2626;
-  --border: #dce7e0;
-  --primary-strong: #047857;
-  --primary-hover: #065f46;
-  --sg-btn-primary-text: #ffffff;
-  --sg-chip-bg: #e8efea;
-  --sg-chip-text: #33463b;
-  --sg-nav-active: #047857;
-  --sg-header-bg: #ffffff;
-  --sg-sports-row-bg: rgba(0, 0, 0, 0);
-  --sg-card-shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
-  --sg-live-score: #064e3b;
-  --sg-score-1: #ffffff;
-  --sg-score-2: #ffffff;
-  --sg-badge-sport-bg: #e8efea;
-  --sg-badge-sport-text: #33463b;
-  --sg-completed-bg: #e8efea;
-  --sg-completed-text: #33463b;
-  --sg-completed-border: #dce7e0;
-  --sg-upcoming-bg: rgba(245, 158, 11, 0.1);
-  --sg-upcoming-text: #b45309;
-  --sg-upcoming-border: rgba(245, 158, 11, 0.4);
-  --sg-verified-chip-text: #6ee7b7;
-  --sg-rating-pill-bg: rgba(255, 255, 255, 0.9);
-  --sg-rating-pill-text: #0f172a;
 }
 
 .sg-surface-card {
@@ -122,6 +82,36 @@ html[data-theme='light'] {
 
 .sg-hero-gradient {
   background: linear-gradient(135deg, #0b152b 0%, #0f1f42 52%, #091e2c 100%);
+}
+
+/* ---------- Option A Admin Typography System (Part A3/B2) ---------- */
+.sg-admin {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+  background-color: var(--bg);
+}
+.sg-admin table td {
+  font-size: 15px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.sg-admin table th {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.sg-admin input,
+.sg-admin select,
+.sg-admin textarea {
+  font-size: 16px;
+  line-height: 24px;
+}
+.sg-admin .tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .touch-target {
@@ -143,7 +133,7 @@ html[data-theme='light'] {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }
 
-/* ---------- Component classes (SG-UI-02/10/15/28 + UI Rescue v2) ---------- */
+/* ---------- Component classes ---------- */
 .sg-page {
   width: 100%;
   max-width: 100%;
@@ -169,13 +159,13 @@ html[data-theme='light'] {
   }
 }
 .sg-title-section {
-  font-size: 17px;
-  line-height: 1.3;
+  font-size: 18px;
+  line-height: 1.35;
   font-weight: 700;
   color: var(--ink);
 }
 .sg-body {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--ink);
 }
@@ -190,10 +180,6 @@ html[data-theme='light'] {
   border-radius: 16px;
   padding: 16px;
   box-shadow: none;
-}
-html[data-theme='light'] .sg-card {
-  border-color: transparent;
-  box-shadow: 0 2px 12px rgba(6, 78, 59, 0.08);
 }
 .sg-card-live {
   border-left: 3px solid var(--live);
@@ -218,7 +204,7 @@ html[data-theme='light'] .sg-card {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 52px;
+  min-height: 44px;
   padding: 0 20px;
   border-radius: 12px;
   background: var(--primary-strong);
@@ -243,7 +229,7 @@ html[data-theme='light'] .sg-card {
   background: transparent;
   color: var(--ink);
   border: 1px solid transparent;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -253,7 +239,7 @@ html[data-theme='light'] .sg-card {
 }
 .sg-input {
   width: 100%;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 14px;
   border-radius: 12px;
   background: var(--surface);
@@ -266,7 +252,7 @@ html[data-theme='light'] .sg-card {
   color: var(--muted);
 }
 .sg-hero-band {
-  background: linear-gradient(135deg, #064e3b 0%, #0b152b 100%);
+  background: linear-gradient(135deg, #064e3b 0%, #0b1220 100%);
   color: #ffffff;
   border-radius: 16px;
   padding: 16px;
@@ -286,8 +272,9 @@ html[data-theme='light'] .sg-card {
   color: var(--sg-nav-active);
 }
 .sg-nav-active {
-  color: var(--sg-nav-active) !important;
-  box-shadow: inset 0 -2px 0 0 var(--sg-nav-active);
+  background-color: rgba(148, 163, 184, 0.14) !important;
+  color: var(--text) !important;
+  box-shadow: none;
 }
 .sg-app-header {
   background: var(--sg-header-bg);
@@ -295,28 +282,17 @@ html[data-theme='light'] .sg-card {
   color: var(--ink);
 }
 .sg-scoreboard-band {
-  background: linear-gradient(180deg, #064e3b 0%, #053b2d 100%);
-  border: 1px solid #064e3b;
-  color: #ffffff;
-}
-html[data-theme='dark'] .sg-scoreboard-band {
-  /* Dark restored to the original slate broadcast gradient */
   background: linear-gradient(135deg, #0f172a 0%, #172554 50%, #020617 100%);
-  border-color: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #ffffff;
 }
 .sg-hero-scrim {
   background: linear-gradient(to top, rgba(6, 40, 28, 0.88) 0%, rgba(6, 40, 28, 0.35) 45%, transparent 100%);
 }
 .sg-footer-band {
-  background: #064e3b;
-  border-top: 1px solid #064e3b;
-  color: #d9ece2;
-}
-html[data-theme='dark'] .sg-footer-band {
-  /* Dark restored to the original midnight footer */
-  background: #060b19;
-  border-top-color: #1e293b;
-  color: #94a3b8;
+  background: #0b1220;
+  border-top: 1px solid #24314d;
+  color: #a9b8d0;
 }
 .sg-live-dot {
   width: 8px;
@@ -326,17 +302,12 @@ html[data-theme='dark'] .sg-footer-band {
   flex-shrink: 0;
 }
 .sg-lime-text {
-  color: #a3e635;
+  color: var(--sg-lime);
 }
 .sg-women-chip {
-  background: #fce7f3;
-  color: #9d174d;
-  border: 1px solid #fbcfe8;
-}
-html[data-theme='dark'] .sg-women-chip {
   background: rgba(236, 72, 153, 0.15);
   color: #f9a8d4;
-  border-color: rgba(236, 72, 153, 0.4);
+  border: 1px solid rgba(236, 72, 153, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -352,5 +323,15 @@ html[data-theme='dark'] .sg-women-chip {
   .animate-bounce {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Keep printed scorecards & reports readable (white paper, dark ink). */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
   }
 }

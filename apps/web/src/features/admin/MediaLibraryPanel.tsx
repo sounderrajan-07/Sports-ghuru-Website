@@ -72,7 +72,7 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
     <div className="space-y-4 text-xs">
       <form onSubmit={handleAdd} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div className="font-black text-white text-sm flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-[#10B981]" /> Media Library (PNG / JPEG / WEBP ≤ 2 MB)
+          <ImageIcon className="w-4 h-4 text-[var(--sg-accent)]" /> Media Library (PNG / JPEG / WEBP ≤ 2 MB)
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input
@@ -83,7 +83,7 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
             className="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
           />
           <label className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-            <Upload className="w-3.5 h-3.5 text-[#10B981]" /> Upload File
+            <Upload className="w-3.5 h-3.5 text-[var(--sg-accent)]" /> Upload File
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} className="hidden" />
           </label>
         </div>
@@ -105,7 +105,7 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
           <button
             type="submit"
             disabled={saving || !url.trim()}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black inline-flex items-center justify-center gap-1.5"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black inline-flex items-center justify-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" /> Add to Library
           </button>
@@ -118,13 +118,13 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
             <img src={a.url} alt={a.altText || 'Media asset'} className="w-full h-28 object-cover bg-slate-950" />
             <div className="p-2.5 space-y-2">
               <div className="font-bold text-white truncate">{a.altText || 'Untitled Asset'}</div>
-              <div className="text-[10px] text-slate-400 truncate">{a.credit || a.mimeType}</div>
+              <div className="text-xs text-slate-400 truncate">{a.credit || a.mimeType}</div>
               <div className="flex items-center justify-between gap-1.5">
                 {onSelectUrl && (
                   <button
                     type="button"
                     onClick={() => onSelectUrl({ url: a.url, altText: a.altText, credit: a.credit })}
-                    className="px-2.5 py-1 rounded-lg bg-[#064E3B] text-[#A3E635] font-bold text-[11px]"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] font-bold text-[13px]"
                   >
                     Use Cover
                   </button>

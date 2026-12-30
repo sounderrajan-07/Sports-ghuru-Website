@@ -448,8 +448,8 @@ export const AdminPortal: React.FC = () => {
     >
       <div className="space-y-6">
         {drillFilter && (
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#064E3B]/40 border border-[#10B981]/40 text-xs">
-            <span className="font-bold text-[#A3E635]">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs">
+            <span className="font-bold text-[var(--sg-lime)]">
               Filtered view from Command Centre: <strong className="text-white">{drillFilter}</strong>
             </span>
             <button
@@ -828,7 +828,7 @@ export const AdminPortal: React.FC = () => {
                               });
                               loadAllAdminData();
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                            className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border transition-colors ${
                               u.isOrganiserVerified
                                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
                                 : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
@@ -844,7 +844,7 @@ export const AdminPortal: React.FC = () => {
                               });
                               loadAllAdminData();
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                            className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border transition-colors ${
                               u.isScorerVerified
                                 ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
                                 : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
@@ -1152,18 +1152,18 @@ export const AdminPortal: React.FC = () => {
                         <div className="font-black text-white flex items-center gap-1.5">
                           {t.title}
                           {t.isHidden && (
-                            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">HIDDEN</span>
+                            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">HIDDEN</span>
                           )}
                         </div>
                         <div className="text-xs text-emerald-300">{t.sport} • ₹{t.entryFeeInr} • {t._count?.registrations ?? t.registeredCount}/{t.maxParticipants}</div>
                         {t.suspendedReason && (
-                          <div className="text-[11px] text-rose-300 mt-0.5">Reason: {t.suspendedReason}</div>
+                          <div className="text-[13px] text-rose-300 mt-0.5">Reason: {t.suspendedReason}</div>
                         )}
                       </td>
                       <td className="px-4 py-3 text-slate-300">
                         <div>{t.organizerName}</div>
                         {t.organizerId && (
-                          <span className={`text-[10px] font-bold ${t.creatorVerifiedSnapshot ? 'text-emerald-400' : 'text-amber-300'}`}>
+                          <span className={`text-xs font-bold ${t.creatorVerifiedSnapshot ? 'text-emerald-400' : 'text-amber-300'}`}>
                             {t.creatorVerifiedSnapshot ? '✓ Verified Organiser' : 'Unverified'}
                           </span>
                         )}
@@ -1182,7 +1182,7 @@ export const AdminPortal: React.FC = () => {
                               });
                               loadAllAdminData();
                             }}
-                            className={`px-2.5 py-1 rounded-lg font-black text-[11px] border ${
+                            className={`px-2.5 py-1 rounded-lg font-black text-[13px] border ${
                               t.isFeatured
                                 ? 'bg-amber-400 text-slate-950 border-amber-400'
                                 : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white'
@@ -1219,7 +1219,7 @@ export const AdminPortal: React.FC = () => {
                               });
                               loadAllAdminData();
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                            className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border ${
                               t.isHidden
                                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
                                 : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white'
@@ -1234,7 +1234,7 @@ export const AdminPortal: React.FC = () => {
                                 setSuspendTarget(t);
                                 setSuspendReasonText(t.suspendedReason || '');
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-[11px] font-bold"
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-[13px] font-bold"
                             >
                               Suspend
                             </button>
@@ -1248,7 +1248,7 @@ export const AdminPortal: React.FC = () => {
                                 });
                                 loadAllAdminData();
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[13px] font-bold"
                             >
                               Restore
                             </button>
@@ -1262,7 +1262,7 @@ export const AdminPortal: React.FC = () => {
                               });
                               loadAllAdminData();
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[13px] font-bold"
                           >
                             Archive
                           </button>
@@ -1273,7 +1273,7 @@ export const AdminPortal: React.FC = () => {
                               await api.delete(`/admin/tournaments/${t.id}`);
                               loadAllAdminData();
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[11px] font-bold"
+                            className="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[13px] font-bold"
                           >
                             Delete
                           </button>
@@ -1356,7 +1356,7 @@ export const AdminPortal: React.FC = () => {
                       <img src={m.url} alt={m.title || 'Tournament media'} className="w-full h-32 object-cover" />
                       <div className="p-3 space-y-2">
                         <div className="font-bold text-white truncate">{m.title || 'Untitled Moment'}</div>
-                        <div className="text-[11px] text-slate-400 truncate">
+                        <div className="text-[13px] text-slate-400 truncate">
                           {m.tournament?.title || m.tournamentId} • <strong className="text-amber-300">{m.moderationStatus}</strong>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -1436,14 +1436,14 @@ export const AdminPortal: React.FC = () => {
                       <tr key={tr.id} className="hover:bg-slate-950/60">
                         <td className="px-4 py-3">
                           <div className="font-bold text-white">{tr.participantName || 'Applicant'}</div>
-                          <div className="text-[11px] text-slate-400">{tr.guardianName ? `Guardian: ${tr.guardianName}` : ''}</div>
+                          <div className="text-[13px] text-slate-400">{tr.guardianName ? `Guardian: ${tr.guardianName}` : ''}</div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-slate-200">{tr.academy?.name || 'Academy'}</div>
-                          <div className="text-[11px] text-slate-400">{tr.sport || tr.academy?.sport || 'Multi-Sport'}</div>
+                          <div className="text-[13px] text-slate-400">{tr.sport || tr.academy?.sport || 'Multi-Sport'}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-bold text-xs">
                             {tr.status}
                           </span>
                         </td>
@@ -1459,7 +1459,7 @@ export const AdminPortal: React.FC = () => {
                                   await api.patch(`/admin/trials/${tr.id}/archive`);
                                   loadAllAdminData();
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold"
+                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[13px] font-bold"
                               >
                                 Archive
                               </button>
@@ -1471,7 +1471,7 @@ export const AdminPortal: React.FC = () => {
                                 await api.delete(`/admin/trials/${tr.id}`);
                                 loadAllAdminData();
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[11px] font-bold"
+                              className="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[13px] font-bold"
                             >
                               Delete
                             </button>

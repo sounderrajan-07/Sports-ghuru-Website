@@ -74,7 +74,7 @@ export const AdminRbacPanel: React.FC<{ userRole?: string }> = ({ userRole }) =>
             type="button"
             disabled={saving}
             onClick={saveMatrix}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
           >
             <Save className="w-4 h-4" /> Save Matrix
           </button>
@@ -212,11 +212,11 @@ export const AdminAuditLogsPanel: React.FC = () => {
             <div className="min-w-0">
               <span className="font-black text-emerald-300">{l.action}</span>
               <span className="text-slate-400"> • {l.resourceType} {l.resourceId ? `(${l.resourceId.slice(0, 8)})` : ''}</span>
-              <div className="text-[11px] text-slate-400 truncate">
+              <div className="text-[13px] text-slate-400 truncate">
                 Actor: {l.user?.fullName || 'System'} ({l.user?.role || 'SYS'}) {l.detailsJson ? `• ${l.detailsJson}` : ''}
               </div>
             </div>
-            <span className="text-[11px] text-slate-500 shrink-0">{new Date(l.createdAt).toLocaleString()}</span>
+            <span className="text-[13px] text-slate-500 shrink-0">{new Date(l.createdAt).toLocaleString()}</span>
           </div>
         ))}
       </div>

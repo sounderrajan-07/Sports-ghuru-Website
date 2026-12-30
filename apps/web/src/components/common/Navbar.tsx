@@ -29,7 +29,6 @@ import { PersonalizeModal } from './PersonalizeModal.js';
 import { NotificationBell } from './NotificationBell.js';
 import { CreateActionSheet } from './CreateActionSheet.js';
 import { UserDrawer } from './UserDrawer.js';
-import { ThemeToggle } from './ThemeToggle.js';
 import { GhuruFullLogo } from './GhuruEyeLogo.js';
 
 function getPageContextLabel(pathname: string): string {
@@ -213,7 +212,6 @@ export const Navbar: React.FC = () => {
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <ThemeToggle className="hidden xl:flex" />
             {isAuthenticated && <NotificationBell />}
 
             {isAuthenticated && (
@@ -273,7 +271,6 @@ export const Navbar: React.FC = () => {
 
           {/* Mobile Compact Header Actions (< lg) */}
           <div className="flex lg:hidden items-center gap-1 sm:gap-1.5 shrink-0">
-            <ThemeToggle className="hidden min-[400px]:flex" />
             {isAuthenticated && <NotificationBell />}
             <button
               type="button"

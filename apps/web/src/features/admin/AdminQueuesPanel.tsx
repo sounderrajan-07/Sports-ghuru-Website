@@ -224,7 +224,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
         : s === 'REJECTED' || s === 'DISMISSED'
           ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
           : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-    return <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${cls}`}>{s || 'PENDING'}</span>;
+    return <span className={`px-2 py-0.5 rounded-full text-[13px] font-bold border ${cls}`}>{s || 'PENDING'}</span>;
   };
 
   return (
@@ -271,13 +271,13 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
               onClick={() => setActiveTab(t.id)}
               className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 border transition-colors ${
                 active
-                  ? 'bg-[#064E3B] border-[#10B981]/60 text-[#A3E635]'
+                  ? 'bg-[var(--sg-accent-deep)] border-emerald-500/60 text-[var(--sg-lime)]'
                   : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{t.label}</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-slate-950/70 text-slate-200 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full text-xs font-black bg-slate-950/70 text-slate-200 tabular-nums">
                 {t.count}
               </span>
             </button>
@@ -431,7 +431,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-bold text-sm text-white">{o.fullName}</h4>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">{o.primaryRole}</span>
+                        <span className="text-[13px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">{o.primaryRole}</span>
                         {renderStatusPill(o.verificationStatus || 'PENDING')}
                       </div>
                       <p className="text-xs text-slate-400">
@@ -475,7 +475,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-bold text-sm text-white">{s.scorerName}</h4>
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">{s.sport}</span>
+                        <span className="text-[13px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">{s.sport}</span>
                         {renderStatusPill(s.verificationStatus || 'PENDING')}
                       </div>
                       <p className="text-xs text-slate-400">
@@ -522,7 +522,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="font-bold text-sm text-white">{cl.athleteProfile?.displayName || 'Athlete'}</h4>
-                      <span className="text-[11px] font-mono text-slate-400">{cl.athleteProfile?.athleteCode}</span>
+                      <span className="text-[13px] font-mono text-slate-400">{cl.athleteProfile?.athleteCode}</span>
                       {renderStatusPill(cl.status)}
                     </div>
                     <p className="text-xs text-slate-400">
@@ -631,7 +631,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                   <div key={m.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400">{m.sport}</span>
+                        <span className="text-[13px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400">{m.sport}</span>
                         <h4 className="font-bold text-sm text-white">
                           {m.team1Name} ({m.team1ScoreDisplay}) vs {m.team2Name} ({m.team2ScoreDisplay})
                         </h4>
@@ -641,7 +641,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                         Winner: {m.winnerName || 'Pending'} • {m.resultSummary || m.venue}
                       </p>
                       {m.corrections?.length > 0 && (
-                        <p className="text-[11px] text-amber-300">
+                        <p className="text-[13px] text-amber-300">
                           Last correction: {m.corrections[0].reason}
                         </p>
                       )}
@@ -649,7 +649,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                     <button
                       type="button"
                       onClick={() => openDisputeModal(m)}
-                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#064E3B] hover:bg-emerald-800 text-[#A3E635] text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--sg-accent-deep)] hover:bg-emerald-800 text-[var(--sg-lime)] text-xs font-bold shrink-0 inline-flex items-center gap-1.5"
                     >
                       <Scale className="w-3.5 h-3.5" /> Correct / Verify Result
                     </button>
@@ -671,7 +671,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-bold text-sm text-white">{tr.participantName || tr.playerName}</h4>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full text-[13px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" /> {ageHrs}h overdue
                         </span>
                       </div>
@@ -720,7 +720,7 @@ export const AdminQueuesPanel: React.FC<AdminQueuesPanelProps> = ({ initialTab, 
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-500 text-slate-950 text-xs font-black"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-500 text-slate-950 text-xs font-black"
               >
                 {saving ? 'Saving...' : 'Confirm Decision'}
               </button>

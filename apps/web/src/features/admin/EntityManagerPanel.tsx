@@ -292,7 +292,7 @@ export const EntityManagerPanel: React.FC<EntityManagerPanelProps> = ({
                 setCreateForm({});
                 setCreateOpen(true);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" /> Create New
             </button>
@@ -309,7 +309,7 @@ export const EntityManagerPanel: React.FC<EntityManagerPanelProps> = ({
               onClick={() => setEntityType(st.type)}
               className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border ${
                 entityType === st.type
-                  ? 'bg-[#064E3B] border-[#10B981]/60 text-[#A3E635]'
+                  ? 'bg-[var(--sg-accent-deep)] border-emerald-500/60 text-[var(--sg-lime)]'
                   : 'bg-slate-900 border-slate-800 text-slate-300'
               }`}
             >
@@ -387,21 +387,21 @@ export const EntityManagerPanel: React.FC<EntityManagerPanelProps> = ({
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-sm text-white truncate">{getTitle(r)}</h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-800 text-emerald-300">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-black bg-slate-800 text-emerald-300">
                       {st}
                     </span>
                     {r.role && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-950 text-blue-300 border border-blue-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-black bg-blue-950 text-blue-300 border border-blue-500/30">
                         {r.role}
                       </span>
                     )}
                     {r.isFeatured && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-500/20 text-amber-300">
                         FEATURED
                       </span>
                     )}
                     {r.isHidden && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-700 text-slate-300">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-black bg-slate-700 text-slate-300">
                         HIDDEN
                       </span>
                     )}
@@ -523,7 +523,7 @@ export const EntityManagerPanel: React.FC<EntityManagerPanelProps> = ({
               <button type="button" onClick={() => setCreateOpen(false)} className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black">
+              <button type="submit" disabled={saving} className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black">
                 {saving ? 'Creating...' : 'Create'}
               </button>
             </div>

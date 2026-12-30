@@ -3,17 +3,15 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
 import { api } from '../../lib/api.js';
 import {
-  Shield,
   Lock,
   Mail,
   AlertCircle,
   Eye,
   EyeOff,
-  CheckCircle2,
   KeyRound,
-  ArrowRight,
   Fingerprint,
 } from 'lucide-react';
+import { GhuruFullLogo } from '../../components/common/GhuruEyeLogo.js';
 
 interface AdminLoginPageProps {
   onLoginSuccess?: () => void;
@@ -58,35 +56,35 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background Security Shield Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="sg-admin min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      {/* Background Accent Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        {/* Emblem & Privacy Badge */}
-        <div className="text-center">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-xl shadow-amber-500/10 mb-4">
-            <Shield className="w-8 h-8" />
+        {/* Official Brand Logo & Privacy Badge */}
+        <div className="text-center flex flex-col items-center">
+          <div className="mb-4">
+            <GhuruFullLogo className="h-12 sm:h-14" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-xs font-black uppercase tracking-wider text-amber-400 mb-3">
-            <Lock className="w-3 h-3 text-amber-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[13px] font-bold uppercase tracking-wider text-[var(--warning)] mb-3">
+            <Lock className="w-3.5 h-3.5" />
             <span>High-Privacy Master Console</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight">
             Administrative Gateway
-          </h2>
-          <p className="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
+          </h1>
+          <p className="mt-1.5 text-[15px] text-[var(--text-muted)] max-w-sm mx-auto">
             Restricted access for Sports Ghuru System Administrators and Content Officers.
           </p>
         </div>
 
         {/* Login Box */}
-        <div className="mt-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md">
+        <div className="mt-8 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 sm:p-8 shadow-2xl">
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-800/80 flex items-start gap-3 text-red-200 text-xs">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-800/80 flex items-start gap-3 text-red-200 text-sm">
+              <AlertCircle className="w-5 h-5 text-[var(--danger)] shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold text-red-300">Authentication Rejected</p>
                 <p className="mt-0.5 text-red-200/90 leading-relaxed">{error}</p>
@@ -96,40 +94,41 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-[13px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                 Admin Email Identifier
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter administrator email"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 font-medium"
+                  className="w-full min-h-[48px] bg-[var(--sg-bg-inset)] border border-[var(--border)] rounded-xl pl-10 pr-4 py-3 text-base text-[var(--text)] placeholder-slate-500 focus:outline-none focus:border-[var(--sg-accent)]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-[13px] font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">
                 Master Security Key / Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-10 py-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-amber-500 font-medium"
+                  className="w-full min-h-[48px] bg-[var(--sg-bg-inset)] border border-[var(--border)] rounded-xl pl-10 pr-12 py-3 text-base text-[var(--text)] placeholder-slate-500 focus:outline-none focus:border-[var(--sg-accent)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -140,14 +139,14 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs transition-all shadow-lg shadow-amber-500/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full min-h-[48px] py-3 bg-[var(--sg-accent)] hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-[15px] transition-all shadow-lg active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {submitting ? (
                   <span>Verifying Credentials...</span>
                 ) : (
                   <>
                     <KeyRound className="w-4 h-4" />
-                    <span>Authorize & Access Console</span>
+                    <span>Authorize &amp; Access Console</span>
                   </>
                 )}
               </button>
@@ -157,17 +156,17 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onLoginSuccess }
 
         {/* Security & Audit Notice */}
         <div className="mt-6 text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-            <Fingerprint className="w-3.5 h-3.5 text-slate-400" />
-            <span>Encrypted Session • IP Address & Activity Logged</span>
+          <div className="inline-flex items-center gap-1.5 text-[13px] text-[var(--text-muted)]">
+            <Fingerprint className="w-4 h-4" />
+            <span>Encrypted Session • IP Address &amp; Activity Logged</span>
           </div>
 
           <div>
             <Link
               to="/login"
-              className="text-xs text-slate-400 hover:text-white transition-colors"
+              className="text-[14px] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
             >
-              Not an admin? Return to Athlete & Academy Login →
+              Not an admin? Return to Athlete &amp; Academy Login →
             </Link>
           </div>
         </div>

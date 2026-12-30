@@ -185,7 +185,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               onClick={() => setTab(t.id as SettingsTab)}
               className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 border ${
                 tab === t.id
-                  ? 'bg-[#064E3B] border-[#10B981]/60 text-[#A3E635]'
+                  ? 'bg-[var(--sg-accent-deep)] border-emerald-500/60 text-[var(--sg-lime)]'
                   : 'bg-slate-900 border-slate-800 text-slate-300'
               }`}
             >
@@ -202,7 +202,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black text-white">General &amp; Branding</h3>
-              <button type="button" disabled={saving} onClick={() => saveGroup('general')} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1">
+              <button type="button" disabled={saving} onClick={() => saveGroup('general')} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1">
                 <Save className="w-3.5 h-3.5" /> Save
               </button>
             </div>
@@ -215,7 +215,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               ['socialInstagram', 'Instagram URL'],
             ].map(([k, label]) => (
               <div key={k}>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">{label}</label>
+                <label className="block text-[13px] font-bold text-slate-400 mb-1">{label}</label>
                 <input
                   type="text"
                   value={settings.general?.[k] ?? ''}
@@ -231,12 +231,12 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-white flex items-center gap-1.5"><Globe className="w-4 h-4 text-cyan-400" /> SEO &amp; Languages</h3>
-                <button type="button" disabled={saving} onClick={() => { saveGroup('seo'); saveGroup('languages'); }} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1">
+                <button type="button" disabled={saving} onClick={() => { saveGroup('seo'); saveGroup('languages'); }} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1">
                   <Save className="w-3.5 h-3.5" /> Save
                 </button>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">Default Meta Title</label>
+                <label className="block text-[13px] font-bold text-slate-400 mb-1">Default Meta Title</label>
                 <input
                   type="text"
                   value={settings.seo?.defaultTitle ?? ''}
@@ -245,7 +245,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">Default Meta Description</label>
+                <label className="block text-[13px] font-bold text-slate-400 mb-1">Default Meta Description</label>
                 <textarea
                   rows={2}
                   value={settings.seo?.defaultDescription ?? ''}
@@ -277,17 +277,17 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-white">Scoring &amp; Registration Defaults</h3>
-                <button type="button" disabled={saving} onClick={() => { saveGroup('scoring'); saveGroup('registration'); }} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1">
+                <button type="button" disabled={saving} onClick={() => { saveGroup('scoring'); saveGroup('registration'); }} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1">
                   <Save className="w-3.5 h-3.5" /> Save
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Cricket Overs</label>
+                  <label className="block text-[13px] font-bold text-slate-400 mb-1">Cricket Overs</label>
                   <input type="number" value={settings.scoring?.cricketDefaultOvers ?? 20} onChange={(e) => updateField('scoring', 'cricketDefaultOvers', Number(e.target.value))} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Football Half (min)</label>
+                  <label className="block text-[13px] font-bold text-slate-400 mb-1">Football Half (min)</label>
                   <input type="number" value={settings.scoring?.footballHalfMin ?? 45} onChange={(e) => updateField('scoring', 'footballHalfMin', Number(e.target.value))} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
                 </div>
               </div>
@@ -311,10 +311,10 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
             <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-white">{p.name}</h3>
-                <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 text-[10px] font-black">{p.tier}</span>
+                <span className="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 text-xs font-black">{p.tier}</span>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-400 mb-1">Price (INR/mo)</label>
+                <label className="block text-[13px] font-bold text-slate-400 mb-1">Price (INR/mo)</label>
                 <input
                   type="number"
                   value={p.priceInr}
@@ -324,7 +324,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Max Locations</label>
+                  <label className="block text-[13px] font-bold text-slate-400 mb-1">Max Locations</label>
                   <input
                     type="number"
                     min={1}
@@ -334,7 +334,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Max Coaches</label>
+                  <label className="block text-[13px] font-bold text-slate-400 mb-1">Max Coaches</label>
                   <input
                     type="number"
                     min={1}
@@ -348,7 +348,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                 type="button"
                 disabled={saving}
                 onClick={() => savePlan(p)}
-                className="w-full min-h-[42px] rounded-xl bg-[#10B981] text-slate-950 text-xs font-black"
+                className="w-full min-h-[42px] rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black"
               >
                 Save Plan Limits
               </button>
@@ -363,7 +363,7 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-black text-white">Feature Flags (Enforced Publicly)</h3>
-              <button type="button" disabled={saving} onClick={() => saveGroup('featureFlags')} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1">
+              <button type="button" disabled={saving} onClick={() => saveGroup('featureFlags')} className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1">
                 <Save className="w-3.5 h-3.5" /> Save Flags
               </button>
             </div>
@@ -456,14 +456,14 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               <button type="button" disabled={saving} onClick={() => handleBroadcast(true)} className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
                 Preview Audience
               </button>
-              <button type="button" disabled={saving} onClick={() => handleBroadcast(false)} className="min-h-[42px] px-4 py-2 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1.5">
+              <button type="button" disabled={saving} onClick={() => handleBroadcast(false)} className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1.5">
                 <Send className="w-3.5 h-3.5" /> Send Broadcast
               </button>
             </div>
             {previewResult && (
               <div className="bg-blue-950/40 border border-blue-500/30 rounded-xl p-3 text-xs text-blue-200 space-y-1">
                 <div><strong>Preview:</strong> {previewResult.recipientCount} matching active recipients in {previewResult.segment}</div>
-                <div className="text-[11px] text-slate-300">Sample: {(previewResult.sampleRecipients || []).map((u: any) => u.fullName).join(', ') || 'None'}</div>
+                <div className="text-[13px] text-slate-300">Sample: {(previewResult.sampleRecipients || []).map((u: any) => u.fullName).join(', ') || 'None'}</div>
               </div>
             )}
           </div>

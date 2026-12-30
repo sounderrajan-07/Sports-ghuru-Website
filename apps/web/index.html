@@ -7,17 +7,21 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
-      // Set theme before first paint (no flash): stored preference wins,
-      // default 'system' follows prefers-color-scheme. Mirrors PreferencesContext.
+      // Dark-only mode: force dark before first paint and migrate any old stored theme preference.
       try {
-        var pref = (JSON.parse(localStorage.getItem('sports_ghuru_preferences_v1') || '{}').theme) || 'system';
-        var light = pref === 'light' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
-        document.documentElement.dataset.theme = light ? 'light' : 'dark';
-      } catch (e) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+        var raw = localStorage.getItem('sports_ghuru_preferences_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.theme !== 'dark') {
+            parsed.theme = 'dark';
+            localStorage.setItem('sports_ghuru_preferences_v1', JSON.stringify(parsed));
+          }
+        }
+      } catch (e) {}
+      document.documentElement.dataset.theme = 'dark';
+      document.documentElement.classList.add('dark');
     </script>
-    <meta name="theme-color" content="#060B19" />
+    <meta name="theme-color" content="#0B1220" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Sports Ghuru — Live Multi-Sport Scoring, Athletes &amp; Tournaments</title>

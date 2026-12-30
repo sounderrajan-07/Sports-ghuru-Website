@@ -123,7 +123,7 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
                 key={chip}
                 type="button"
                 onClick={() => void askAi(chip)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-400/50 text-[10px] font-bold text-cyan-300"
+                className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-400/50 text-xs font-bold text-cyan-300"
               >
                 {chip}
               </button>
@@ -155,13 +155,13 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-bold text-white">{aiAnswer.data.answer}</p>
-              <span className="text-[10px] text-amber-300 font-bold uppercase">{aiAnswer.label}</span>
+              <span className="text-xs text-amber-300 font-bold uppercase">{aiAnswer.label}</span>
             </div>
             {aiAnswer.data.drillDownSection && (
               <button
                 type="button"
                 onClick={() => onDrillDown(aiAnswer.data.drillDownSection)}
-                className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-[11px] flex items-center gap-1"
+                className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-[13px] flex items-center gap-1"
               >
                 {aiAnswer.data.drillDownLabel || 'Open list'} <ExternalLink className="w-3 h-3" />
               </button>
@@ -177,21 +177,21 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
           onClick={() => onDrillDown('trials')}
           className="text-left bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 space-y-2 transition"
         >
-          <p className="text-[11px] font-black uppercase text-emerald-400 flex items-center justify-between">
+          <p className="text-[13px] font-black uppercase text-emerald-400 flex items-center justify-between">
             Trial → Admission Funnel <ExternalLink className="w-3.5 h-3.5" />
           </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-white">{funnel.trials.enquiriesTotal ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Enquiries</p>
+              <p className="text-xs text-slate-400">Enquiries</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-amber-300">{funnel.trials.approvedTrials ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Trials</p>
+              <p className="text-xs text-slate-400">Trials</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-emerald-400">{funnel.trials.enrolledAdmissions ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Admissions</p>
+              <p className="text-xs text-slate-400">Admissions</p>
             </div>
           </div>
         </button>
@@ -201,21 +201,21 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
           onClick={() => onDrillDown('tournaments')}
           className="text-left bg-slate-900 border border-slate-800 hover:border-amber-400/40 rounded-2xl p-4 space-y-2 transition"
         >
-          <p className="text-[11px] font-black uppercase text-amber-400 flex items-center justify-between">
+          <p className="text-[13px] font-black uppercase text-amber-400 flex items-center justify-between">
             Tournament → Publish Funnel <ExternalLink className="w-3.5 h-3.5" />
           </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-slate-300">{funnel.tournaments.draftsTotal ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Drafts</p>
+              <p className="text-xs text-slate-400">Drafts</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-white">{funnel.tournaments.publishedTotal ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Published</p>
+              <p className="text-xs text-slate-400">Published</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-emerald-400">{funnel.tournaments.completedTotal ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Completed</p>
+              <p className="text-xs text-slate-400">Completed</p>
             </div>
           </div>
         </button>
@@ -225,21 +225,21 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
           onClick={() => onDrillDown('news')}
           className="text-left bg-slate-900 border border-slate-800 hover:border-cyan-400/40 rounded-2xl p-4 space-y-2 transition"
         >
-          <p className="text-[11px] font-black uppercase text-cyan-400 flex items-center justify-between">
+          <p className="text-[13px] font-black uppercase text-cyan-400 flex items-center justify-between">
             Content, AI & Shares <ExternalLink className="w-3.5 h-3.5" />
           </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-white">{funnel.content.articlesPublished ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Published</p>
+              <p className="text-xs text-slate-400">Published</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-amber-300">{funnel.content.aiDraftsPending ?? 0}</p>
-              <p className="text-[10px] text-slate-400">In Review</p>
+              <p className="text-xs text-slate-400">In Review</p>
             </div>
             <div className="bg-slate-950 rounded-xl p-2">
               <p className="text-lg font-black text-emerald-400">{funnel.content.sharesAndBroadcasts ?? 0}</p>
-              <p className="text-[10px] text-slate-400">Broadcasts</p>
+              <p className="text-xs text-slate-400">Broadcasts</p>
             </div>
           </div>
         </button>
@@ -260,12 +260,12 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
                 <div key={d.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
                   <div>
                     <p className="font-bold text-white">{d.match?.title || d.matchId}</p>
-                    <p className="text-[11px] text-rose-300">{d.reason || d.description || 'Flagged dispute'}</p>
+                    <p className="text-[13px] text-rose-300">{d.reason || d.description || 'Flagged dispute'}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => resolveDispute(d.matchId, d.id)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px] shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[13px] shrink-0"
                   >
                     Resolve
                   </button>
@@ -283,7 +283,7 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
                   <button
                     type="button"
                     onClick={() => resolveContentReport(r.id)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[11px]"
+                    className="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-[13px]"
                   >
                     Resolve
                   </button>
@@ -305,13 +305,13 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
               {trust.suspiciousMatches.map((m: any) => (
                 <div key={m.id} className="p-2.5 rounded-xl bg-slate-950 border border-amber-500/30 text-xs">
                   <p className="font-bold text-white">{m.title} ({m.sport})</p>
-                  <p className="text-[11px] text-amber-300">{m.reasons.join(' · ')}</p>
+                  <p className="text-[13px] text-amber-300">{m.reasons.join(' · ')}</p>
                 </div>
               ))}
               {trust.duplicateAccounts.map((dup: any, idx: number) => (
                 <div key={idx} className="p-2.5 rounded-xl bg-slate-950 border border-rose-500/30 text-xs">
                   <p className="font-bold text-rose-300">Duplicate phone ({dup.phoneMasked}) — {dup.count} accounts</p>
-                  <p className="text-[11px] text-slate-400">{dup.users.map((u: any) => u.fullName).join(', ')}</p>
+                  <p className="text-[13px] text-slate-400">{dup.users.map((u: any) => u.fullName).join(', ')}</p>
                 </div>
               ))}
             </div>

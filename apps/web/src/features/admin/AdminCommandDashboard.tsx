@@ -154,10 +154,10 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
       <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#A3E635]" />
+            <AlertTriangle className="w-4 h-4 text-[var(--sg-lime)]" />
             <h2 className="text-sm sm:text-base font-black text-white">Action Required Queue</h2>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[#064E3B] text-[#A3E635] tabular-nums">
+          <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] tabular-nums">
             {actionRequired.totalActionItems} Open Items
           </span>
         </div>
@@ -170,16 +170,16 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
                 key={item.label}
                 type="button"
                 onClick={() => onDrillDown(item.section, item.filter)}
-                className="text-left p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[#10B981] transition-colors flex items-center justify-between gap-3 group"
+                className="text-left p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[var(--sg-accent)] transition-colors flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400">
-                    <Icon className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                    <Icon className="w-3.5 h-3.5 text-[var(--sg-accent)] shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </div>
                   <div className="text-2xl font-black text-white mt-1 tabular-nums">{item.count}</div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[#10B981] shrink-0" />
+                <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-[var(--sg-accent)] shrink-0" />
               </button>
             );
           })}
@@ -197,7 +197,7 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
             <button
               type="button"
               onClick={() => onDrillDown('scores', 'LIVE')}
-              className="text-xs font-bold text-[#10B981] hover:underline"
+              className="text-xs font-bold text-[var(--sg-accent)] hover:underline"
             >
               View Matches ({livePulse.liveMatchesCount} Live)
             </button>
@@ -216,13 +216,13 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
                   onClick={() => onDrillDown('scores', 'LIVE')}
                   className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-red-500/50 transition-colors"
                 >
-                  <div className="flex items-center justify-between text-[10px] font-black uppercase text-red-400 mb-1">
+                  <div className="flex items-center justify-between text-xs font-black uppercase text-red-400 mb-1">
                     <span>{m.sport} • LIVE</span>
                     <span className="text-slate-400 truncate max-w-[120px]">{m.venue}</span>
                   </div>
                   <div className="text-xs font-bold text-white flex justify-between gap-2">
                     <span className="truncate">{m.team1Name}</span>
-                    <span className="text-[#10B981] tabular-nums shrink-0">{m.team1ScoreDisplay}</span>
+                    <span className="text-[var(--sg-accent)] tabular-nums shrink-0">{m.team1ScoreDisplay}</span>
                   </div>
                   <div className="text-xs font-bold text-slate-300 flex justify-between gap-2 mt-0.5">
                     <span className="truncate">{m.team2Name}</span>
@@ -238,31 +238,31 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
           <button
             type="button"
             onClick={() => onDrillDown('tournaments')}
-            className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[#10B981]"
+            className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[var(--sg-accent)]"
           >
-            <div className="text-[11px] font-bold uppercase text-slate-400">Ongoing Tournaments</div>
+            <div className="text-[13px] font-bold uppercase text-slate-400">Ongoing Tournaments</div>
             <div className="text-xl font-black text-white mt-0.5 tabular-nums">{livePulse.tournamentsToday}</div>
           </button>
           <button
             type="button"
             onClick={() => onDrillDown('users')}
-            className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[#10B981]"
+            className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[var(--sg-accent)]"
           >
-            <div className="text-[11px] font-bold uppercase text-slate-400">New Users (Today / 7d)</div>
-            <div className="text-xl font-black text-[#10B981] mt-0.5 tabular-nums">
+            <div className="text-[13px] font-bold uppercase text-slate-400">New Users (Today / 7d)</div>
+            <div className="text-xl font-black text-[var(--sg-accent)] mt-0.5 tabular-nums">
               {livePulse.newRegistrationsToday} <span className="text-xs text-slate-400 font-bold">/ {livePulse.newRegistrationsWeek}</span>
             </div>
           </button>
           <button
             type="button"
             onClick={() => onDrillDown('news')}
-            className="col-span-2 lg:col-span-1 text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[#10B981] flex items-center justify-between"
+            className="col-span-2 lg:col-span-1 text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-[var(--sg-accent)] flex items-center justify-between"
           >
             <div>
-              <div className="text-[11px] font-bold uppercase text-slate-400">Total Article Views</div>
+              <div className="text-[13px] font-bold uppercase text-slate-400">Total Article Views</div>
               <div className="text-xl font-black text-white mt-0.5 tabular-nums">{livePulse.articleViewsTotal}</div>
             </div>
-            <Eye className="w-5 h-5 text-[#10B981]" />
+            <Eye className="w-5 h-5 text-[var(--sg-accent)]" />
           </button>
         </div>
       </section>
@@ -278,11 +278,11 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
                 key={k.label}
                 type="button"
                 onClick={() => onDrillDown(k.section, k.filter)}
-                className="text-left bg-slate-900 border border-slate-800 hover:border-[#10B981] rounded-2xl p-4 transition-colors"
+                className="text-left bg-slate-900 border border-slate-800 hover:border-[var(--sg-accent)] rounded-2xl p-4 transition-colors"
               >
                 <div className="flex items-center justify-between text-xs font-bold text-slate-400">
                   <span className="truncate">{k.label}</span>
-                  <Icon className="w-4 h-4 text-[#10B981] shrink-0" />
+                  <Icon className="w-4 h-4 text-[var(--sg-accent)] shrink-0" />
                 </div>
                 <div className="text-2xl font-black text-white mt-1.5 tabular-nums">{k.value}</div>
               </button>
@@ -296,12 +296,12 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
         <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#10B981]" /> Recent Audit Activity
+              <ClipboardList className="w-4 h-4 text-[var(--sg-accent)]" /> Recent Audit Activity
             </h2>
             <button
               type="button"
               onClick={() => onDrillDown('audit-logs')}
-              className="text-xs font-bold text-[#10B981] hover:underline"
+              className="text-xs font-bold text-[var(--sg-accent)] hover:underline"
             >
               All Logs
             </button>
@@ -317,10 +317,10 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
                     <span className="font-black text-white">{log.action}</span>{' '}
                     <span className="text-slate-400">on {log.resourceType}</span>
                     {log.user?.fullName && (
-                      <span className="text-[#10B981] font-semibold"> • by {log.user.fullName}</span>
+                      <span className="text-[var(--sg-accent)] font-semibold"> • by {log.user.fullName}</span>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-400 shrink-0 tabular-nums">
+                  <span className="text-[13px] text-slate-400 shrink-0 tabular-nums">
                     {new Date(log.createdAt).toLocaleString('en-IN', {
                       timeZone: 'Asia/Kolkata',
                       day: '2-digit',
@@ -337,11 +337,11 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
 
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
           <h2 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-            <Server className="w-4 h-4 text-[#10B981]" /> System Health (Live Checks)
+            <Server className="w-4 h-4 text-[var(--sg-accent)]" /> System Health (Live Checks)
           </h2>
           <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
             <span className="text-slate-300 font-semibold flex items-center gap-2">
-              <Server className="w-3.5 h-3.5 text-[#10B981]" /> Express API
+              <Server className="w-3.5 h-3.5 text-[var(--sg-accent)]" /> Express API
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black">
               {systemHealth.api}
@@ -349,7 +349,7 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
           </div>
           <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
             <span className="text-slate-300 font-semibold flex items-center gap-2">
-              <Database className="w-3.5 h-3.5 text-[#10B981]" /> PostgreSQL
+              <Database className="w-3.5 h-3.5 text-[var(--sg-accent)]" /> PostgreSQL
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black tabular-nums">
               {systemHealth.database} ({systemHealth.dbLatencyMs}ms)

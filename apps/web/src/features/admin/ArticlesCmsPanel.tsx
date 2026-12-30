@@ -685,7 +685,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#10B981]" /> Newsroom CMS Control Centre
+            <FileText className="w-5 h-5 text-[var(--sg-accent)]" /> Newsroom CMS Control Centre
           </h2>
           <p className="text-xs text-slate-400">
             Manual Sports Ghuru Desk, News Ghuru &amp; Amaze Times workflow — fast toggles, order control, auto-tagging &amp; revisions.
@@ -724,7 +724,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
           <button
             type="button"
             onClick={() => openNewEditor('NEWS')}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg"
           >
             <Plus className="w-4 h-4" /> New Article
           </button>
@@ -777,13 +777,13 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               <div className="w-9 h-9 rounded-xl bg-black/30 flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-black/30 text-white">
+              <span className="text-[13px] font-black px-2 py-0.5 rounded-full bg-black/30 text-white">
                 {cta}
               </span>
             </div>
             <div>
               <div className="text-sm font-black text-white">{title}</div>
-              <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">{subtitle}</div>
+              <div className="text-[13px] text-slate-300 mt-0.5 leading-snug">{subtitle}</div>
             </div>
           </button>
         ))}
@@ -800,7 +800,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
           { label: 'Total Views', value: kpis.views.toLocaleString('en-IN'), cls: 'border-cyan-500/40 text-cyan-300' },
         ].map((tile) => (
           <div key={tile.label} className={`bg-slate-900 border ${tile.cls} rounded-xl px-3 py-2.5`}>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{tile.label}</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{tile.label}</div>
             <div className="text-lg font-black tabular-nums mt-0.5">{tile.value}</div>
           </div>
         ))}
@@ -824,7 +824,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
             onClick={() => setQuickTab(key)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${
               quickTab === key
-                ? 'bg-[#10B981] text-slate-950 border-emerald-400 font-black'
+                ? 'bg-[var(--sg-accent)] text-slate-950 border-emerald-400 font-black'
                 : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
             }`}
           >
@@ -879,7 +879,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 key={p}
                 type="button"
                 onClick={() => applyDatePreset(p)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border ${
                   datePreset === p
                     ? 'bg-blue-600 text-white border-blue-500'
                     : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
@@ -895,25 +895,25 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 setDatePreset('all');
                 setDateFrom(e.target.value);
               }}
-              className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"
+              className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[13px]"
             />
             <input
               type="text"
               value={authorFilter}
               onChange={(e) => setAuthorFilter(e.target.value)}
               placeholder="Author..."
-              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px] w-32"
+              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[13px] w-32"
             />
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-300 cursor-pointer">
             <input
               type="checkbox"
               checked={allVisibleSelected}
               onChange={(e) =>
                 setSelectedIds(e.target.checked ? visibleArticles.map((a) => a.id) : [])
               }
-              className="w-3.5 h-3.5 accent-[#10B981]"
+              className="w-3.5 h-3.5 accent-[var(--sg-accent)]"
             />
             Select All Visible ({visibleArticles.length})
           </label>
@@ -922,10 +922,10 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
 
       {/* Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="bg-[#064E3B] border border-[#10B981]/50 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-black text-[#A3E635]">{selectedIds.length} article(s) selected</span>
+        <div className="bg-[var(--sg-accent-deep)] border border-emerald-500/50 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-black text-[var(--sg-lime)]">{selectedIds.length} article(s) selected</span>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => handleBulk('PUBLISH')} className="px-3 py-1.5 rounded-lg bg-[#10B981] text-slate-950 font-black">Bulk Publish</button>
+            <button type="button" onClick={() => handleBulk('PUBLISH')} className="px-3 py-1.5 rounded-lg bg-[var(--sg-accent)] text-slate-950 font-black">Bulk Publish</button>
             <button type="button" onClick={() => handleBulk('ARCHIVE')} className="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold">Bulk Archive</button>
             <button type="button" onClick={() => handleBulk('DELETE')} className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">Bulk Delete</button>
           </div>
@@ -954,7 +954,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                         e.target.checked ? [...prev, art.id] : prev.filter((x) => x !== art.id)
                       )
                     }
-                    className="mt-1.5 w-4 h-4 accent-[#10B981]"
+                    className="mt-1.5 w-4 h-4 accent-[var(--sg-accent)]"
                     aria-label={`Select ${art.title}`}
                   />
                   <img
@@ -965,23 +965,23 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                   />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${WORKFLOW_BADGE[art.status || 'PUBLISHED'] || WORKFLOW_BADGE.PUBLISHED}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-black border ${WORKFLOW_BADGE[art.status || 'PUBLISHED'] || WORKFLOW_BADGE.PUBLISHED}`}>
                         {art.status || 'PUBLISHED'}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">
                         {art.sport} • {art.category}
                       </span>
                       {art.sourceAttribution && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                           {art.sourceAttribution}
                         </span>
                       )}
                       {art.tamilStatus === 'APPROVED' && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-300">தமிழ்</span>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-300">தமிழ்</span>
                       )}
                     </div>
                     <h3 className="text-sm font-black text-white truncate">{art.title}</h3>
-                    <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-3 mt-0.5">
+                    <div className="text-[13px] text-slate-400 flex flex-wrap items-center gap-3 mt-0.5">
                       <span>By {art.authorName}</span>
                       <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {art.readTimeMinutes || 3} min</span>
                       <span className="inline-flex items-center gap-1"><Eye className="w-3 h-3" /> {art.viewsCount ?? 0} views</span>
@@ -993,7 +993,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   {/* Inline Order Box */}
                   <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-950 border border-slate-800" title="Featured display order (higher appears first)">
-                    <span className="text-[10px] font-bold text-slate-500">#</span>
+                    <span className="text-xs font-bold text-slate-500">#</span>
                     <input
                       type="number"
                       min={0}
@@ -1010,7 +1010,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                     type="button"
                     onClick={() => handleToggleFlag(art, 'isBreaking')}
                     title="Toggle Breaking News"
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                    className={`px-2 py-1.5 rounded-lg text-xs font-black border transition-colors ${
                       art.isBreaking ? 'bg-red-600 text-white border-red-500' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
                     }`}
                   >
@@ -1020,7 +1020,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                     type="button"
                     onClick={() => handleToggleFlag(art, 'isFeatured')}
                     title="Toggle Featured"
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                    className={`px-2 py-1.5 rounded-lg text-xs font-black border transition-colors ${
                       art.isFeatured ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
                     }`}
                   >
@@ -1030,13 +1030,13 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                     type="button"
                     onClick={() => handleToggleFlag(art, 'isTrending')}
                     title="Toggle Trending"
-                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                    className={`px-2 py-1.5 rounded-lg text-xs font-black border transition-colors ${
                       art.isTrending ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
                     }`}
                   >
                     <TrendingUp className="w-3 h-3 inline mr-0.5" /> TREND
                   </button>
-                  <button type="button" onClick={() => openEditEditor(art)} className="px-2.5 py-1.5 rounded-lg bg-[#064E3B] text-[#A3E635] text-xs font-bold inline-flex items-center gap-1">
+                  <button type="button" onClick={() => openEditEditor(art)} className="px-2.5 py-1.5 rounded-lg bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] text-xs font-bold inline-flex items-center gap-1">
                     <Edit3 className="w-3.5 h-3.5" /> Edit
                   </button>
                   <button
@@ -1127,7 +1127,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                         loadFiltered();
                         onChanged();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#10B981] text-slate-950 font-black"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--sg-accent)] text-slate-950 font-black"
                     >
                       Save
                     </button>
@@ -1171,7 +1171,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
         >
           {/* Quick Publication Guide Switcher (inside modal) */}
           <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-800">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Guide:</span>
+            <span className="text-[13px] font-bold uppercase tracking-wider text-slate-500 mr-1">Guide:</span>
             {([
               ['NEWS', 'News Article'],
               ['SCORECARD', 'Scorecard Story'],
@@ -1188,7 +1188,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                   if (k === 'TOURNAMENT') setForm((f) => ({ ...f, category: 'Tournament News' }));
                   if (k === 'SPOTLIGHT') setForm((f) => ({ ...f, category: 'Academy Spotlight' }));
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border ${
                   pubGuide === k
                     ? 'bg-amber-500 text-slate-950 border-amber-400 font-black'
                     : 'bg-slate-950 text-slate-300 border-slate-800 hover:text-white'
@@ -1208,7 +1208,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="Enter news headline..."
-              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white font-semibold outline-none"
+              className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white font-semibold outline-none"
             />
           </div>
 
@@ -1220,7 +1220,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               value={form.subtitle}
               onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
               placeholder="Optional one-line hook below the headline..."
-              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
             />
           </div>
 
@@ -1233,7 +1233,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               value={form.summary}
               onChange={(e) => setForm({ ...form, summary: e.target.value })}
               placeholder="Short 1–2 sentence summary shown on cards & WhatsApp previews..."
-              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
             />
           </div>
 
@@ -1241,7 +1241,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
               <label className="font-bold text-slate-200">4. Detailed Description / Full Content *</label>
-              <div className="flex flex-wrap items-center gap-1 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1 text-[13px]">
                 <button type="button" onClick={() => insertSnippet('\n## Heading\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">H2</button>
                 <button type="button" onClick={() => insertSnippet('\n> Quote\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white inline-flex items-center gap-1"><Quote className="w-3 h-3" /> Quote</button>
                 <button type="button" onClick={() => insertSnippet('\n- Item\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white inline-flex items-center gap-1"><List className="w-3 h-3" /> List</button>
@@ -1258,7 +1258,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
               placeholder="Write the full article details..."
-              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none leading-relaxed"
+              className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none leading-relaxed"
             />
           </div>
 
@@ -1271,7 +1271,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 value={form.metaDescription}
                 onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
                 placeholder="e.g. Chennai cricket, TNPL, school tournament..."
-                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
               />
             </div>
             <div>
@@ -1281,7 +1281,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 value={form.tagsText}
                 onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
                 placeholder="e.g. Cricket, Chennai, Finals"
-                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
               />
             </div>
           </div>
@@ -1295,7 +1295,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 value={form.authorName}
                 onChange={(e) => setForm({ ...form, authorName: e.target.value })}
                 placeholder="Sports Ghuru Editorial Desk"
-                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
               />
             </div>
             <div>
@@ -1305,7 +1305,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 value={form.sourceAttribution}
                 onChange={(e) => setForm({ ...form, sourceAttribution: e.target.value })}
                 placeholder="News Ghuru / Amaze Times / Sports Ghuru Desk"
-                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
               />
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 {SOURCE_PRESETS.map((src) => (
@@ -1313,7 +1313,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                     key={src}
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, sourceAttribution: src }))}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                    className={`px-2 py-0.5 rounded-md text-xs font-bold border ${
                       form.sourceAttribution === src
                         ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
                         : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
@@ -1333,7 +1333,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 rounded-xl p-3 text-white"
               >
                 {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -1343,7 +1343,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               <select
                 value={form.sport}
                 onChange={(e) => setForm({ ...form, sport: e.target.value })}
-                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 rounded-xl p-3 text-white"
               >
                 {DEFAULT_SPORTS.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
               </select>
@@ -1353,7 +1353,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
               <select
                 value={form.areaTags[0] || ''}
                 onChange={(e) => setForm({ ...form, areaTags: e.target.value ? [e.target.value] : [] })}
-                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+                className="w-full bg-[var(--sg-bg-inset)] border border-slate-700 rounded-xl p-3 text-white"
               >
                 <option value="">All Chennai</option>
                 {CHENNAI_LOCALITIES.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
@@ -1382,10 +1382,10 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 </div>
               </div>
             ) : (
-              <label className="border-2 border-dashed border-slate-700 hover:border-amber-500 bg-[#050915] rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition text-center space-y-1.5">
+              <label className="border-2 border-dashed border-slate-700 hover:border-amber-500 bg-[var(--sg-bg-inset)] rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition text-center space-y-1.5">
                 <Upload className="w-7 h-7 text-amber-400" />
                 <span className="font-bold text-slate-200 text-xs sm:text-sm">Browse Image File (Auto-Optimized)</span>
-                <span className="text-[11px] text-slate-500">JPG, PNG, WEBP — max 10MB</span>
+                <span className="text-[13px] text-slate-500">JPG, PNG, WEBP — max 10MB</span>
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange} />
               </label>
             )}
@@ -1396,14 +1396,14 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 value={form.imageUrl.startsWith('data:') ? '' : form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                 placeholder="Or paste Image URL (https://...)"
-                className="bg-[#050915] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[var(--sg-bg-inset)] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
               />
               <input
                 type="text"
                 value={form.coverCredit}
                 onChange={(e) => setForm({ ...form, coverCredit: e.target.value })}
                 placeholder="Photo credit (e.g. News Ghuru team)"
-                className="bg-[#050915] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[var(--sg-bg-inset)] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -1466,7 +1466,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
             </div>
 
             {showLinksFields && (
-              <div className="p-3.5 rounded-2xl bg-[#050915] border border-emerald-500/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[var(--sg-bg-inset)] border border-emerald-500/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                 <select value={form.linkedMatchId} onChange={(e) => setForm({ ...form, linkedMatchId: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
                   <option value="">Link Match Scorecard</option>
                   {linkOptions.matches.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
@@ -1487,7 +1487,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
             )}
 
             {showTamilFields && (
-              <div className="p-3.5 rounded-2xl bg-[#050915] border border-amber-500/30 space-y-2 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[var(--sg-bg-inset)] border border-amber-500/30 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-amber-300">தமிழ் Version (Status: {form.tamilStatus})</span>
                   {editingId && (
@@ -1507,7 +1507,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                           toast.error(err.response?.data?.error?.message || 'Fill Tamil headline & body first');
                         }
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#10B981] text-slate-950 font-black"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--sg-accent)] text-slate-950 font-black"
                     >
                       Approve Tamil
                     </button>
@@ -1520,7 +1520,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
             )}
 
             {showAdvancedFields && (
-              <div className="p-3.5 rounded-2xl bg-[#050915] border border-slate-700 space-y-2.5 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[var(--sg-bg-inset)] border border-slate-700 space-y-2.5 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="Custom Slug (optional)" className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
                   <input type="text" value={form.coverAlt} onChange={(e) => setForm({ ...form, coverAlt: e.target.value })} placeholder="Image Alt Text (accessibility)" className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
@@ -1535,7 +1535,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                   <div className="space-y-1.5 pt-2 border-t border-slate-800 max-h-40 overflow-y-auto">
                     <div className="font-bold text-slate-300 flex items-center gap-1"><History className="w-3.5 h-3.5" /> Revisions ({revisions.length})</div>
                     {revisions.map((rev) => (
-                      <div key={rev.id} className="flex items-center justify-between gap-2 text-[11px] bg-slate-900 p-2 rounded-lg">
+                      <div key={rev.id} className="flex items-center justify-between gap-2 text-[13px] bg-slate-900 p-2 rounded-lg">
                         <span className="truncate text-slate-300">v{rev.versionNumber} • {rev.title}</span>
                         <button type="button" onClick={() => handleRestoreRevision(rev.id)} className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">Restore</button>
                       </div>

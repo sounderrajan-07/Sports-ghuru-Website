@@ -251,7 +251,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               onClick={() => setTab(t.id as CurationTab)}
               className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 border ${
                 tab === t.id
-                  ? 'bg-[#064E3B] border-[#10B981]/60 text-[#A3E635]'
+                  ? 'bg-[var(--sg-accent-deep)] border-emerald-500/60 text-[var(--sg-lime)]'
                   : 'bg-slate-900 border-slate-800 text-slate-300'
               }`}
             >
@@ -270,7 +270,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               type="button"
               disabled={saving}
               onClick={saveSections}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" /> Save Order
             </button>
@@ -284,7 +284,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                   </span>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-white truncate">{s.title}</div>
-                    <div className="text-[11px] font-mono text-slate-500">{s.sectionKey}</div>
+                    <div className="text-[13px] font-mono text-slate-500">{s.sectionKey}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -349,7 +349,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               type="button"
               disabled={saving}
               onClick={saveFeatured}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" /> Save Featured Order
             </button>
@@ -361,7 +361,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                   <div className="text-xs font-bold text-white truncate">
                     {item.title || item.name || item.displayName}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[13px] text-slate-400">
                     {item.sport || item.athleteCode || item.status || 'Active'}
                   </div>
                 </div>
@@ -411,7 +411,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               <button
                 type="button"
                 onClick={saveTicker}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black"
               >
                 Save Ticker
               </button>
@@ -426,7 +426,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                 Ticker Enabled Publicly
               </label>
               <div className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold text-slate-400">Max Live Matches</span>
+                <span className="block text-xs font-bold text-slate-400">Max Live Matches</span>
                 <input
                   type="number"
                   min={1}
@@ -437,7 +437,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                 />
               </div>
               <div className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                <span className="block text-[10px] font-bold text-slate-400">Scroll Speed (sec)</span>
+                <span className="block text-xs font-bold text-slate-400">Scroll Speed (sec)</span>
                 <input
                   type="number"
                   min={8}
@@ -498,7 +498,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                   <img src={b.imageUrl} alt={b.title} className="w-16 h-10 rounded-lg object-cover bg-slate-800" />
                   <div>
                     <div className="text-xs font-bold text-white">{b.title}</div>
-                    <div className="text-[11px] text-slate-400">{b.position} • {b.audience}</div>
+                    <div className="text-[13px] text-slate-400">{b.position} • {b.audience}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -557,7 +557,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
               placeholder={`Add new ${masterCategory.toLowerCase().replace('_', ' ')}...`}
               className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"
             />
-            <button type="submit" disabled={saving} className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] text-slate-950 text-xs font-black inline-flex items-center gap-1.5">
+            <button type="submit" disabled={saving} className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] text-slate-950 text-xs font-black inline-flex items-center gap-1.5">
               <Plus className="w-4 h-4" /> Add
             </button>
           </form>
@@ -571,7 +571,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                 <button
                   type="button"
                   onClick={() => toggleMasterActive(m)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-black ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-black ${
                     m.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
                   }`}
                 >

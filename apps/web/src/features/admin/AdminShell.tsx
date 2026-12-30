@@ -28,7 +28,6 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { ThemeToggle } from '../../components/common/ThemeToggle.js';
 import { ConceptCSpeedBallLogo } from './ConceptCSpeedBallLogo.js';
 
 export type AdminSectionId =
@@ -183,7 +182,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
     <nav className="space-y-5 px-3 py-4" aria-label="Admin Navigation">
       {navGroups.map((group) => (
         <div key={group.title}>
-          <div className="px-3 mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
+          <div className="px-3 mb-1.5 text-xs font-black uppercase tracking-widest text-slate-400">
             {group.title}
           </div>
           <div className="space-y-1">
@@ -198,20 +197,20 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                     onSelectSection(item.id);
                     onPick?.();
                   }}
-                  className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
+                  className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-[15px] font-semibold flex items-center justify-between gap-2 transition-colors ${
                     active
-                      ? 'bg-[#064E3B] text-white border border-[#10B981]/50 shadow-sm'
+                      ? 'bg-[var(--sg-accent-deep)] text-[var(--text)] border border-emerald-500/50 shadow-sm'
                       : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#A3E635]' : 'text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[var(--sg-lime)]' : 'text-slate-400'}`} />
                     <span className="truncate">{item.label}</span>
                   </span>
                   {item.count !== undefined && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
-                        active ? 'bg-[#10B981]/25 text-[#A3E635]' : 'bg-slate-800 text-slate-300'
+                      className={`px-2 py-0.5 rounded-full text-xs font-black tabular-nums ${
+                        active ? 'bg-emerald-500/25 text-[var(--sg-lime)]' : 'bg-slate-800 text-slate-300'
                       }`}
                     >
                       {item.count}
@@ -227,7 +226,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#060B19] text-slate-100 flex flex-col lg:flex-row pb-20 lg:pb-0">
+    <div className="sg-admin min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col lg:flex-row pb-20 lg:pb-0">
       {/* Desktop Grouped Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-slate-900/95 border-r border-slate-800 sticky top-0 h-screen overflow-y-auto">
         <div className="px-4 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -262,7 +261,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search users, tournaments, articles, academies..."
                 aria-label="Global admin search"
-                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10B981]"
+                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[var(--sg-accent)]"
               />
               {searchQuery.trim().length >= 2 && (
                 <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-3 z-50 max-h-80 overflow-y-auto space-y-3 text-xs">
@@ -274,7 +273,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                     <>
                       {searchResults!.academies.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-black uppercase text-[#10B981] mb-1">Academies</div>
+                          <div className="text-xs font-black uppercase text-[var(--sg-accent)] mb-1">Academies</div>
                           {searchResults!.academies.map((a) => (
                             <button
                               key={a.id}
@@ -286,14 +285,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                               className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between"
                             >
                               <span className="font-bold text-white truncate">{a.name}</span>
-                              <span className="text-[10px] text-slate-400">{a.verificationStatus}</span>
+                              <span className="text-xs text-slate-400">{a.verificationStatus}</span>
                             </button>
                           ))}
                         </div>
                       )}
                       {searchResults!.tournaments.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-black uppercase text-amber-400 mb-1">Tournaments</div>
+                          <div className="text-xs font-black uppercase text-amber-400 mb-1">Tournaments</div>
                           {searchResults!.tournaments.map((t) => (
                             <button
                               key={t.id}
@@ -305,14 +304,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                               className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between"
                             >
                               <span className="font-bold text-white truncate">{t.title}</span>
-                              <span className="text-[10px] text-slate-400">{t.sport} • {t.status}</span>
+                              <span className="text-xs text-slate-400">{t.sport} • {t.status}</span>
                             </button>
                           ))}
                         </div>
                       )}
                       {searchResults!.articles.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-black uppercase text-blue-400 mb-1">Articles</div>
+                          <div className="text-xs font-black uppercase text-blue-400 mb-1">Articles</div>
                           {searchResults!.articles.map((n) => (
                             <button
                               key={n.id}
@@ -324,14 +323,14 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                               className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between"
                             >
                               <span className="font-bold text-white truncate">{n.title}</span>
-                              <span className="text-[10px] text-slate-400">{n.sport}</span>
+                              <span className="text-xs text-slate-400">{n.sport}</span>
                             </button>
                           ))}
                         </div>
                       )}
                       {searchResults!.users.length > 0 && (
                         <div>
-                          <div className="text-[10px] font-black uppercase text-cyan-400 mb-1">Users</div>
+                          <div className="text-xs font-black uppercase text-cyan-400 mb-1">Users</div>
                           {searchResults!.users.map((u) => (
                             <button
                               key={u.id}
@@ -343,7 +342,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                               className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between"
                             >
                               <span className="font-bold text-white truncate">{u.fullName}</span>
-                              <span className="text-[10px] text-slate-400">{u.role}</span>
+                              <span className="text-xs text-slate-400">{u.role}</span>
                             </button>
                           ))}
                         </div>
@@ -356,7 +355,6 @@ export const AdminShell: React.FC<AdminShellProps> = ({
 
             {/* Right Controls */}
             <div className="flex items-center gap-2 shrink-0">
-              <ThemeToggle />
               <button
                 type="button"
                 onClick={onRefresh}
@@ -374,7 +372,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
               </Link>
               <div className="hidden md:block text-right text-xs leading-tight px-1">
                 <div className="font-bold text-white">{userFullName || 'Admin'}</div>
-                <div className="text-[10px] font-bold text-[#10B981] uppercase">{userRole || 'SUPER_ADMIN'}</div>
+                <div className="text-xs font-bold text-[var(--sg-accent)] uppercase">{userRole || 'SUPER_ADMIN'}</div>
               </div>
               <button
                 type="button"
@@ -431,8 +429,8 @@ export const AdminShell: React.FC<AdminShellProps> = ({
               key={id}
               type="button"
               onClick={() => onSelectSection(id)}
-              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold ${
-                active ? 'text-[#10B981]' : 'text-slate-400'
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-bold ${
+                active ? 'text-[var(--sg-accent)]' : 'text-slate-400'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -443,7 +441,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold text-slate-400"
+          className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-bold text-slate-400"
         >
           <Menu className="w-4 h-4" />
           <span>More</span>
