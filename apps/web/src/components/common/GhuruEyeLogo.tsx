@@ -39,7 +39,7 @@ export const GhuruFullLogo: React.FC<GhuruFullLogoProps> = ({
     <img
       src="/brand/sports-ghuru-full.png"
       alt={alt}
-      className={`w-auto object-contain rounded-lg select-none shrink-0 px-1.5 py-0.5 ${className}`}
+      className={`w-auto object-contain rounded-lg select-none shrink-0 ${className}`}
       style={{ background: '#01032d' }}
       draggable={false}
     />

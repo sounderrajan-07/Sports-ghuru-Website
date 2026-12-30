@@ -132,7 +132,7 @@ export const Navbar: React.FC = () => {
             <Link to="/" className="flex items-center gap-2 group shrink-0" aria-label={customSiteName || 'Sports Ghuru Home'}>
               <GhuruFullLogo
                 alt={customSiteName || 'Sports Ghuru'}
-                className="h-9 sm:h-11 xl:h-12 group-hover:scale-[1.03] transition-transform"
+                className="h-10 sm:h-11 xl:h-12 max-w-[230px] sm:max-w-none group-hover:scale-[1.03] transition-transform"
               />
             </Link>
             <span className="hidden min-[420px]:inline-flex lg:hidden px-2 py-0.5 rounded-full sg-chip-neutral text-xs font-bold truncate max-w-[104px]">
