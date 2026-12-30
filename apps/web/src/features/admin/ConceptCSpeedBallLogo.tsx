@@ -6,15 +6,12 @@ interface ConceptCSpeedBallLogoProps {
 }
 
 /**
- * Admin Command Centre logo — upgraded to official Diamond Spark Ghuru Eye mark
- * while keeping the exported component name for drop-in compatibility.
+ * Admin Command Centre logo — renders the exact approved Diamond Spark Ghuru Eye PNG.
  */
 export const ConceptCSpeedBallLogo: React.FC<ConceptCSpeedBallLogoProps> = ({ compact = false }) => (
   <div className="flex items-center gap-2.5 min-w-0">
-    <div className="w-9 h-9 rounded-xl sg-logo-grad p-0.5 flex items-center justify-center shrink-0">
-      <div className="w-full h-full bg-[#060B19] rounded-[10px] flex items-center justify-center overflow-hidden">
-        <GhuruEyeMark size={28} className="w-7 h-7" />
-      </div>
+    <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center ring-1 ring-cyan-400/25 shrink-0" style={{ background: '#01032d' }}>
+      <GhuruEyeMark size={36} className="w-full h-full" />
     </div>
     {!compact && (
       <div className="min-w-0 leading-tight">

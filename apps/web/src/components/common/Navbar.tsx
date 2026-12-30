@@ -130,14 +130,12 @@ export const Navbar: React.FC = () => {
           {/* Logo Brand + Compact Mobile Context Pill */}
           <div className="flex items-center gap-2 min-w-0 shrink-0">
             <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl sg-logo-grad p-0.5 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <div className="w-full h-full rounded-[10px] flex items-center justify-center overflow-hidden" style={{ background: 'var(--sg-bg-main)' }}>
-                  {customLogoUrl ? (
-                    <img src={customLogoUrl} alt={customSiteName || 'Sports Ghuru'} className="w-full h-full object-cover" />
-                  ) : (
-                    <GhuruEyeMark size={30} className="w-7 h-7 sm:w-8 sm:h-8" />
-                  )}
-                </div>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl overflow-hidden flex items-center justify-center shadow-lg ring-1 ring-cyan-400/25 group-hover:scale-105 transition-transform shrink-0" style={{ background: '#01032d' }}>
+                {customLogoUrl ? (
+                  <img src={customLogoUrl} alt={customSiteName || 'Sports Ghuru'} className="w-full h-full object-cover" />
+                ) : (
+                  <GhuruEyeMark size={44} className="w-full h-full" />
+                )}
               </div>
               <div>
                 <span className="text-sm sm:text-lg xl:text-[22px] 2xl:text-2xl font-black italic tracking-tight sg-text-ink flex items-center gap-1 whitespace-nowrap">

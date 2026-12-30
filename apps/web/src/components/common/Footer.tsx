@@ -11,10 +11,8 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl sg-logo-grad p-0.5 flex items-center justify-center shrink-0">
-                <div className="w-full h-full bg-[#060B19] rounded-[10px] flex items-center justify-center overflow-hidden">
-                  <GhuruEyeMark size={30} className="w-7 h-7" />
-                </div>
+              <div className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center ring-1 ring-cyan-400/25 shrink-0" style={{ background: '#01032d' }}>
+                <GhuruEyeMark size={44} className="w-full h-full" />
               </div>
               <span className="text-2xl font-black italic tracking-tight text-white flex items-center gap-1">
                 <span>SPORTS</span>
