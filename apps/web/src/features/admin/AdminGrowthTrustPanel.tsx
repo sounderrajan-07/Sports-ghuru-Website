@@ -171,29 +171,42 @@ export const AdminGrowthTrustPanel: React.FC<Props> = ({ onDrillDown }) => {
       </div>
 
       {/* FUNNEL CARDS */}
+      {funnel.trials.monotonic === false && (
+        <div className="px-4 py-3 rounded-xl bg-red-950/60 border border-red-700/60 text-[14px] font-semibold text-red-200 flex items-center gap-2">
+          <AlertTriangle className="w-5 h-5 text-[var(--danger)] shrink-0" />
+          Data warning: Trial funnel counts are non-monotonic ({funnel.trials.enquiriesTotal} / {funnel.trials.approvedTrials} / {funnel.trials.enrolledAdmissions}). Check status mappings before reporting.
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button
           type="button"
           onClick={() => onDrillDown('trials')}
-          className="text-left bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 space-y-2 transition"
+          className="text-left bg-[var(--surface)] border border-[var(--border)] hover:border-emerald-500/40 rounded-2xl p-4 space-y-2 transition"
         >
-          <p className="text-[13px] font-black uppercase text-emerald-400 flex items-center justify-between">
+          <p className="text-[13px] font-bold uppercase text-emerald-400 flex items-center justify-between tracking-[0.04em]">
             Trial → Admission Funnel <ExternalLink className="w-3.5 h-3.5" />
           </p>
           <div className="grid grid-cols-3 gap-2 text-center pt-1">
-            <div className="bg-slate-950 rounded-xl p-2">
-              <p className="text-lg font-black text-white">{funnel.trials.enquiriesTotal ?? 0}</p>
-              <p className="text-xs text-slate-400">Enquiries</p>
+            <div className="bg-[var(--sg-bg-inset)] rounded-xl p-2.5">
+              <p className="text-2xl font-bold text-[var(--text)] tabular-nums">{funnel.trials.enquiriesTotal ?? 0}</p>
+              <p className="text-[13px] text-[var(--text-muted)]">Enquiries</p>
             </div>
-            <div className="bg-slate-950 rounded-xl p-2">
-              <p className="text-lg font-black text-amber-300">{funnel.trials.approvedTrials ?? 0}</p>
-              <p className="text-xs text-slate-400">Trials</p>
+            <div className="bg-[var(--sg-bg-inset)] rounded-xl p-2.5">
+              <p className="text-2xl font-bold text-[var(--warning)] tabular-nums">{funnel.trials.approvedTrials ?? 0}</p>
+              <p className="text-[13px] text-[var(--text-muted)]">Contacted+</p>
             </div>
-            <div className="bg-slate-950 rounded-xl p-2">
-              <p className="text-lg font-black text-emerald-400">{funnel.trials.enrolledAdmissions ?? 0}</p>
-              <p className="text-xs text-slate-400">Admissions</p>
+            <div className="bg-[var(--sg-bg-inset)] rounded-xl p-2.5">
+              <p className="text-2xl font-bold text-[var(--success)] tabular-nums">{funnel.trials.enrolledAdmissions ?? 0}</p>
+              <p className="text-[13px] text-[var(--text-muted)]">Enrolled</p>
             </div>
           </div>
+          {funnel.trials.statusBreakdown && (
+            <p className="text-xs text-[var(--text-muted)] pt-1 tabular-nums">
+              {Object.entries(funnel.trials.statusBreakdown as Record<string, number>)
+                .map(([k, v]) => `${k.replace(/_/g, ' ').toLowerCase()}: ${v}`)
+                .join(' · ')}
+            </p>
+          )}
         </button>
 
         <button

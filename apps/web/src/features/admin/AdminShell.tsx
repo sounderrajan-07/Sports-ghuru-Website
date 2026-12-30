@@ -171,6 +171,9 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           ]
         : allNavGroups;
 
+  const activeGroup = navGroups.find((g) => g.items.some((i) => i.id === activeSection));
+  const activeItem = activeGroup?.items.find((i) => i.id === activeSection);
+
   const hasSearchHits =
     searchResults &&
     (searchResults.users.length > 0 ||
@@ -261,7 +264,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search users, tournaments, articles, academies..."
                 aria-label="Global admin search"
-                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[var(--sg-accent)]"
+                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-[var(--sg-bg-inset)] border border-[var(--border)] text-[15px] text-[var(--text)] placeholder-slate-400 focus:outline-none focus:border-[var(--sg-accent)]"
               />
               {searchQuery.trim().length >= 2 && (
                 <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-3 z-50 max-h-80 overflow-y-auto space-y-3 text-xs">
@@ -388,7 +391,27 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         </header>
 
         {/* Main Workspace */}
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <div className="px-3 sm:px-6 lg:px-8 pt-4 max-w-[1440px] w-full mx-auto flex flex-wrap items-center justify-between gap-2">
+          <nav aria-label="Breadcrumb" className="text-[13px] font-semibold text-[var(--text-muted)] flex items-center gap-1.5">
+            <span>Admin</span>
+            {activeGroup && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span>{activeGroup.title}</span>
+              </>
+            )}
+            {activeItem && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span className="text-[var(--text)] font-bold">{activeItem.label}</span>
+              </>
+            )}
+          </nav>
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-[var(--sg-lime)]">
+            LIVE DB
+          </span>
+        </div>
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 pt-4 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
 
       {/* Mobile Drawer (360px+) */}

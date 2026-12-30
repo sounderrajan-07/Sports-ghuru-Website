@@ -193,7 +193,7 @@ const MainApp: React.FC = () => {
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/admin" element={<AdminPortal />} />
-            <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/*" element={<AdminPortal />} />
           </Routes>
         </Suspense>
       </div>

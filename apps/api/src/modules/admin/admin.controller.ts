@@ -3839,10 +3839,22 @@ export class AdminController {
   // --- PHASE 9: GROWTH FUNNEL & TRUST / FAKE-SCORE / DISPUTE CENTRE ---
   async getGrowthAndTrustCentre(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const REACHED_TRIAL_STATUSES = [
+        'CONTACTED',
+        'CONFIRMED',
+        'RESCHEDULED',
+        'COMPLETED',
+        'ENROLLED',
+        'NOT_ENROLLED',
+        'NO_SHOW',
+        'APPROVED',
+        'TRIAL_SCHEDULED',
+      ];
       const [
         enquiriesTotal,
         approvedTrials,
         enrolledAdmissions,
+        trialStatusGroups,
         recentTrials,
         draftsTotal,
         publishedTotal,
@@ -3857,9 +3869,13 @@ export class AdminController {
         openMatchDisputes,
         openContentReports,
       ] = await Promise.all([
+        // Stage 1: all trial enquiries recorded.
         prisma.trialRequest.count(),
-        prisma.trialRequest.count({ where: { status: { in: ['APPROVED', 'TRIAL_SCHEDULED'] } } }),
+        // Stage 2: reached contact / booking / outcome (monotonic subset of Stage 1, includes ENROLLED).
+        prisma.trialRequest.count({ where: { status: { in: REACHED_TRIAL_STATUSES } } }),
+        // Stage 3: enrolled admissions (monotonic subset of Stage 2).
         prisma.trialRequest.count({ where: { status: 'ENROLLED' } }),
+        prisma.trialRequest.groupBy({ by: ['status'], _count: { status: true } }),
         prisma.trialRequest.findMany({ orderBy: { createdAt: 'desc' }, take: 15, select: { id: true, participantName: true, sport: true, status: true, createdAt: true } }),
         prisma.tournament.count({ where: { status: 'DRAFT' } }),
         prisma.tournament.count({ where: { status: { in: ['OPEN', 'LIVE', 'COMPLETED'] } } }),
@@ -3883,6 +3899,13 @@ export class AdminController {
         }),
         prisma.contentReport.findMany({ where: { status: 'OPEN' }, orderBy: { createdAt: 'desc' }, take: 50 }),
       ]);
+
+      const trialStatusBreakdown = trialStatusGroups.reduce<Record<string, number>>((acc, row) => {
+        acc[row.status] = row._count.status;
+        return acc;
+      }, {});
+      const trialsFunnelMonotonic =
+        enquiriesTotal >= approvedTrials && approvedTrials >= enrolledAdmissions;
 
       // Duplicate phone detection
       const phoneBuckets = new Map<string, Array<{ id: string; fullName: string; email: string }>>();
@@ -3924,8 +3947,16 @@ export class AdminController {
       res.json({
         success: true,
         data: {
+          asOf: new Date().toISOString(),
           funnel: {
-            trials: { enquiriesTotal, approvedTrials, enrolledAdmissions, items: recentTrials },
+            trials: {
+              enquiriesTotal,
+              approvedTrials,
+              enrolledAdmissions,
+              monotonic: trialsFunnelMonotonic,
+              statusBreakdown: trialStatusBreakdown,
+              items: recentTrials,
+            },
             tournaments: { draftsTotal, publishedTotal, completedTotal, items: recentTournaments },
             content: { articlesPublished, aiDraftsPending, sharesAndBroadcasts, aiLogosPending },
           },

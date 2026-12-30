@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { api } from '../../lib/api.js';
 import { MatchVerificationQueuePanel } from '../../components/matches/MatchVerificationQueuePanel.js';
 import { useAuth } from '../../context/AuthContext.js';
@@ -45,11 +45,50 @@ import {
 export const AdminPortal: React.FC = () => {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Navigation tab
-  const [activeTab, setActiveTab] = useState<AdminSectionId>('overview');
+  const VALID_ADMIN_SECTIONS: AdminSectionId[] = [
+    'overview',
+    'growth-trust',
+    'news',
+    'media',
+    'banners',
+    'scores',
+    'tournaments',
+    'events',
+    'verification',
+    'users',
+    'academies',
+    'coaches',
+    'officials',
+    'programs',
+    'athletes',
+    'trials',
+    'settings',
+    'roles',
+    'audit-logs',
+  ];
+
+  const sectionFromPath = (pathname: string): AdminSectionId => {
+    const seg = pathname.replace(/^\/admin\/?/, '').split('/')[0] as AdminSectionId;
+    return VALID_ADMIN_SECTIONS.includes(seg) ? seg : 'overview';
+  };
+
+  // Navigation tab synced to /admin/<section> for deep-linking & browser back/forward
+  const [activeTab, setActiveTab] = useState<AdminSectionId>(() => sectionFromPath(location.pathname));
   const [commandCenter, setCommandCenter] = useState<CommandCenterData | null>(null);
   const [drillFilter, setDrillFilter] = useState<string | null>(null);
+
+  useEffect(() => {
+    const next = sectionFromPath(location.pathname);
+    if (next !== activeTab) setActiveTab(next);
+  }, [location.pathname]);
+
+  const goToSection = (section: AdminSectionId) => {
+    setActiveTab(section);
+    const target = section === 'overview' ? '/admin' : `/admin/${section}`;
+    if (location.pathname !== target) navigate(target);
+  };
 
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -419,7 +458,7 @@ export const AdminPortal: React.FC = () => {
 
   const handleDrillDown = (section: AdminSectionId, filterHint?: string) => {
     setDrillFilter(filterHint || null);
-    setActiveTab(section);
+    goToSection(section);
   };
 
   return (
@@ -427,7 +466,7 @@ export const AdminPortal: React.FC = () => {
       activeSection={activeTab}
       onSelectSection={(sec) => {
         setDrillFilter(null);
-        setActiveTab(sec);
+        goToSection(sec);
       }}
       counts={{
         news: newsList.length,

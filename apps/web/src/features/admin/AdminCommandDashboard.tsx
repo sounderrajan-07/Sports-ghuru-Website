@@ -151,13 +151,24 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
   return (
     <div className="space-y-6">
       {/* 1. Action Required Queue (First) */}
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+      <section className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[var(--sg-lime)]" />
-            <h2 className="text-sm sm:text-base font-black text-white">Action Required Queue</h2>
+          <div>
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-[var(--sg-lime)]" />
+              <h2 className="text-lg font-bold text-[var(--text)]">Action Required Queue</h2>
+            </div>
+            <p className="text-[13px] text-[var(--text-muted)] mt-0.5 tabular-nums">
+              Live database counts • Updated{' '}
+              {new Date().toLocaleTimeString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}{' '}
+              IST
+            </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] tabular-nums">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] tabular-nums">
             {actionRequired.totalActionItems} Open Items
           </span>
         </div>
@@ -284,7 +295,7 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
                   <span className="truncate">{k.label}</span>
                   <Icon className="w-4 h-4 text-[var(--sg-accent)] shrink-0" />
                 </div>
-                <div className="text-2xl font-black text-white mt-1.5 tabular-nums">{k.value}</div>
+                <div className="text-[28px] leading-[34px] font-bold text-[var(--text)] mt-1.5 tabular-nums">{k.value}</div>
               </button>
             );
           })}
@@ -313,9 +324,11 @@ export const AdminCommandDashboard: React.FC<AdminCommandDashboardProps> = ({ da
             <div className="divide-y divide-slate-800 text-xs">
               {recentAudit.slice(0, 8).map((log) => (
                 <div key={log.id} className="py-2.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="font-black text-white">{log.action}</span>{' '}
-                    <span className="text-slate-400">on {log.resourceType}</span>
+                  <div className="min-w-0 text-[15px]">
+                    <span className="font-semibold text-[var(--text)]">
+                      {log.action.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
+                    </span>{' '}
+                    <span className="text-[var(--text-muted)]">on {log.resourceType.replace(/_/g, ' ').toLowerCase()}</span>
                     {log.user?.fullName && (
                       <span className="text-[var(--sg-accent)] font-semibold"> • by {log.user.fullName}</span>
                     )}
