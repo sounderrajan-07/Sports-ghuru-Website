@@ -65,24 +65,18 @@ interface NavItem {
 const PRIMARY_NAV: NavItem[] = [
   { to: '/', label: 'Home', Icon: Home, iconClass: '', accent: '', match: (p) => p === '/' },
   { to: '/scores', label: 'Live Scores', liveDot: true, iconClass: '', accent: '', match: (p) => p.startsWith('/scores') },
-  { to: '/matches', label: 'Scoring', iconClass: '', accent: '', match: (p) => p.startsWith('/matches') },
-  { to: '/athletes', label: 'Athletes', iconClass: '', accent: '', match: (p) => p.startsWith('/athletes') },
-  { to: '/academies', label: 'Academies', Icon: Search, iconClass: '', accent: '', tier: 'xl', match: (p) => p.startsWith('/academies') },
+  { to: '/academies', label: 'Academies', Icon: Search, iconClass: '', accent: '', match: (p) => p.startsWith('/academies') },
+  { to: '/tournaments', label: 'Tournaments', Icon: Trophy, iconClass: '', accent: '', match: (p) => p.startsWith('/tournaments') },
+  { to: '/news', label: 'News', Icon: Newspaper, iconClass: '', accent: '', tier: 'xl', match: (p) => p.startsWith('/news') },
 ];
 
 const MORE_NAV: NavItem[] = [
-  { to: '/news', label: 'Sports News', Icon: Newspaper, iconClass: '', accent: '', match: (p) => p.startsWith('/news') },
-  { to: '/events', label: 'Events & Trials', Icon: Calendar, iconClass: '', accent: '', match: (p) => p.startsWith('/events') },
-  { to: '/leaderboards', label: 'Athlete Leaderboards', Icon: Medal, iconClass: '', accent: '', match: (p) => p.startsWith('/leaderboards') },
-  { to: '/team-leaderboard', label: 'Team Leaderboard', Icon: Trophy, iconClass: '', accent: '', match: (p) => p.startsWith('/team-leaderboard') },
-  { to: '/detailed-leaderboards', label: 'Sport Detail Leaderboards', Icon: BarChart3, iconClass: '', accent: '', match: (p) => p.startsWith('/detailed-leaderboards') },
-  { to: '/tournaments', label: 'Tournaments', Icon: Trophy, iconClass: '', accent: '', match: (p) => p.startsWith('/tournaments') },
-  { to: '/facilities', label: 'Turfs & Facilities', Icon: MapPin, iconClass: '', accent: '', match: (p) => p.startsWith('/facilities') },
+  { to: '/facilities', label: 'Turfs & Grounds', Icon: MapPin, iconClass: '', accent: '', match: (p) => p.startsWith('/facilities') },
   { to: '/coaches', label: 'Coaches', Icon: User, iconClass: '', accent: '', match: (p) => p.startsWith('/coaches') },
+  { to: '/events', label: 'Events & Trials', Icon: Calendar, iconClass: '', accent: '', match: (p) => p.startsWith('/events') },
   { to: '/camps', label: 'Holiday Camps', Icon: Tent, iconClass: '', accent: '', match: (p) => p.startsWith('/camps') },
-  { to: '/courses', label: 'Training Courses', Icon: GraduationCap, iconClass: '', accent: '', match: (p) => p.startsWith('/courses') },
-  { to: '/officials', label: 'Match Officials', Icon: ClipboardList, iconClass: '', accent: '', match: (p) => p.startsWith('/officials') },
-  { to: '/scorers', label: 'Hire a Scorer', Icon: Gauge, iconClass: '', accent: '', match: (p) => p.startsWith('/scorers') },
+  { to: '/athletes', label: 'Athletes', Icon: Medal, iconClass: '', accent: '', match: (p) => p.startsWith('/athletes') },
+  { to: '/leaderboards', label: 'Leaderboards', Icon: BarChart3, iconClass: '', accent: '', match: (p) => p.startsWith('/leaderboards') },
   { to: '/list-your-academy', label: 'List Your Academy', Icon: Building2, iconClass: '', accent: '', match: (p) => p === '/list-your-academy' },
 ];
 
@@ -220,15 +214,17 @@ export const Navbar: React.FC = () => {
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             <ThemeToggle className="hidden xl:flex" />
-            <NotificationBell />
+            {isAuthenticated && <NotificationBell />}
 
-            <button
-              type="button"
-              onClick={() => setShowCreateSheet(true)}
-              className="touch-target sg-btn-primary hidden xl:inline-flex shadow-sm whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" /> Create
-            </button>
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => setShowCreateSheet(true)}
+                className="touch-target sg-btn-primary hidden xl:inline-flex shadow-sm whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-4 h-4" /> Create
+              </button>
+            )}
 
             <Link
               to="/list-your-academy"
@@ -278,7 +274,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Compact Header Actions (< lg) */}
           <div className="flex lg:hidden items-center gap-1 sm:gap-1.5 shrink-0">
             <ThemeToggle className="hidden min-[400px]:flex" />
-            <NotificationBell />
+            {isAuthenticated && <NotificationBell />}
             <button
               type="button"
               onClick={() => setShowUserDrawer(true)}
@@ -344,20 +340,18 @@ export const Navbar: React.FC = () => {
       {mobileMenuOpen && (
         <div className="xl:hidden border-t border-[var(--border)] px-4 pt-3 pb-6 space-y-1.5 max-h-[75vh] overflow-y-auto md:w-[380px] md:ml-auto md:border-l md:shadow-2xl" style={{ background: 'var(--sg-header-bg)' }}>
           {[
-            { label: 'Match Center & Live Scoring', to: '/matches', accent: 'sg-text-ink' },
-            { label: 'Sports News & Updates', to: '/news', accent: 'sg-text-ink' },
-            { label: 'Tournaments & Cups', to: '/tournaments', accent: 'sg-text-ink' },
-            { label: 'Competitions & Events', to: '/events', accent: 'sg-text-ink' },
-            { label: 'Academies & Free Trials', to: '/academies', accent: 'sg-text-ink' },
-            { label: 'Certified Coaches', to: '/coaches', accent: 'sg-text-ink' },
-            { label: 'Turfs & Facilities', to: '/facilities', accent: 'sg-text-ink' },
-            { label: 'Holiday Camps', to: '/camps', accent: 'sg-text-ink' },
-            { label: 'Leaderboards', to: '/leaderboards', accent: 'sg-text-ink' },
             { label: 'Home', to: '/', accent: 'sg-text-ink' },
             { label: 'Live Score Center', to: '/scores', accent: 'sg-text-ink' },
+            { label: 'Academies & Free Trials', to: '/academies', accent: 'sg-text-ink' },
+            { label: 'Turfs & Grounds', to: '/facilities', accent: 'sg-text-ink' },
+            { label: 'Tournaments & Cups', to: '/tournaments', accent: 'sg-text-ink' },
+            { label: 'Sports News (EN/TA)', to: '/news', accent: 'sg-text-ink' },
+            { label: 'Certified Coaches', to: '/coaches', accent: 'sg-text-ink' },
+            { label: 'Events & Trials', to: '/events', accent: 'sg-text-ink' },
+            { label: 'Holiday Camps', to: '/camps', accent: 'sg-text-ink' },
             { label: 'Athletes', to: '/athletes', accent: 'sg-text-ink' },
-            { label: 'Player Comparison Studio', to: '/athletes/compare', accent: 'sg-text-ink' },
             { label: 'List Your Academy', to: '/list-your-academy', accent: 'sg-text-ink' },
+            ...(isAuthenticated ? [{ label: 'Match Center & Scoring', to: '/matches', accent: 'sg-text-ink' }] : []),
           ].map((item) => (
             <Link
               key={item.to}
@@ -369,16 +363,18 @@ export const Navbar: React.FC = () => {
             </Link>
           ))}
 
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setShowCreateSheet(true);
-            }}
-            className="touch-target sg-btn-primary w-full justify-start"
-          >
-            <Plus className="w-4 h-4" /> Create Match, Team, Tournament…
-          </button>
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setShowCreateSheet(true);
+              }}
+              className="touch-target sg-btn-primary w-full justify-start"
+            >
+              <Plus className="w-4 h-4" /> Create Match, Team, Tournament…
+            </button>
+          )}
 
           <button
             type="button"

@@ -34,6 +34,7 @@ import {
   AthleteTradingCard,
   getProfileTheme,
 } from '../../components/athletes/AthleteTradingCard.js';
+import { GhuruEyeMark, GhuruFullLogo } from '../../components/common/GhuruEyeLogo.js';
 
 const ACADEMY_AMENITIES = [
   'Floodlights',
@@ -285,15 +286,8 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto text-center mb-8">
-        <Link to="/" className="inline-flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-400 p-0.5 flex items-center justify-center">
-            <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center">
-              <Trophy className="w-5 h-5 text-emerald-400" />
-            </div>
-          </div>
-          <span className="text-2xl font-black text-white">
-            SPORTS<span className="text-emerald-400">GHURU</span>
-          </span>
+        <Link to="/" className="inline-flex items-center justify-center group" aria-label="Sports Ghuru Home">
+          <GhuruFullLogo className="h-12 sm:h-14 group-hover:scale-[1.02] transition-transform" />
         </Link>
         <h1 className="mt-3 text-2xl sm:text-3xl font-black text-white">{roleMeta.title}</h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-400">{roleMeta.subtitle}</p>
@@ -929,8 +923,8 @@ export const RegisterPage: React.FC = () => {
                   {photoUrl ? (
                     <img src={photoUrl} alt="Org" className="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400" loading="lazy" decoding="async" />
                   ) : (
-                    <div className="w-16 h-16 rounded-2xl bg-black/35 border-2 border-amber-400/50 flex items-center justify-center">
-                      <Trophy className="w-8 h-8 text-amber-300" />
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#01032d] border-2 border-amber-400/40 flex items-center justify-center shrink-0">
+                      <GhuruEyeMark size={64} className="w-full h-full" />
                     </div>
                   )}
                   <div className="min-w-0">

@@ -725,7 +725,7 @@ export const HomePage: React.FC = () => {
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-white">25,000+ Chennai Athletes & Parents</div>
+                  <div className="text-sm font-bold text-white">Built for Chennai Athletes &amp; Parents</div>
                   <div className="text-xs text-slate-400">Join our growing community and unlock professional sports training</div>
                 </div>
               </div>

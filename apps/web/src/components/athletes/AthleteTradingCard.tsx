@@ -1,6 +1,7 @@
 import React from 'react';
 import { LEGEND_AVATARS, PROFILE_THEMES } from '@sports-ghuru/shared';
-import { Award, Flame, MapPin, ShieldCheck, Sparkles, Trophy, Zap } from 'lucide-react';
+import { Trophy, Award, Flame, MapPin, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { GhuruEyeMark } from '../common/GhuruEyeLogo.js';
 import { findStarAvatar } from '../../lib/starAvatars.js';
 
 export interface AthleteTradingCardProps {
@@ -164,9 +165,9 @@ export const AthleteTradingCard: React.FC<AthleteTradingCardProps> = ({
               </span>
             </div>
           ) : (
-            <div className="w-24 h-24 rounded-2xl bg-slate-900/80 border-2 border-white/20 flex flex-col items-center justify-center text-slate-400">
-              <Trophy className="w-8 h-8 mb-1 opacity-70" />
-              <span className="text-xs font-bold uppercase">Athlete</span>
+            <div className="w-24 h-24 rounded-2xl bg-[#01032d] border-2 border-cyan-400/30 flex flex-col items-center justify-center p-2 overflow-hidden">
+              <GhuruEyeMark size={56} className="w-14 h-14" />
+              <span className="text-[10px] font-bold uppercase text-cyan-300 mt-0.5">Athlete</span>
             </div>
           )}
 

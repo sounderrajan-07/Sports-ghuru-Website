@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, MapPin, Sparkles, Star } from 'lucide-react';
 import { Badge } from '../common/Badge.js';
+import { GhuruEyeMark } from '../common/GhuruEyeLogo.js';
 
 const FALLBACK_COVER =
   'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80';
@@ -48,9 +49,9 @@ export const AcademyCard: React.FC<AcademyCardProps> = ({ academy, onBookTrial }
         {/* Photo banner — fixed 16/10, badges inside the frame */}
         <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 10', background: 'var(--sg-chip-bg)' }}>
           {imgError ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1" aria-label={`${academy.name} image unavailable`}>
-              <span className="text-3xl font-black sg-primary-text" aria-hidden="true">{initials}</span>
-              <span className="text-[11px] font-semibold sg-muted-text uppercase tracking-wide">Academy photo coming soon</span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#060B19]" aria-label={`${academy.name} emblem`}>
+              <GhuruEyeMark size={52} className="w-12 h-12 opacity-90" />
+              <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">{academy.primarySport || initials}</span>
             </div>
           ) : (
             <img

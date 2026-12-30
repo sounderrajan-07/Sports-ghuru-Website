@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.js';
-import { Trophy, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { GhuruFullLogo } from '../../components/common/GhuruEyeLogo.js';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -32,15 +33,8 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center gap-3 group">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-400 p-0.5 flex items-center justify-center shadow-lg shadow-blue-500/20">
-            <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center">
-              <Trophy className="w-6 h-6 text-emerald-400" />
-            </div>
-          </div>
-          <span className="text-2xl font-black tracking-tight text-white">
-            SPORTS<span className="text-emerald-400">GHURU</span>
-          </span>
+        <Link to="/" className="inline-flex items-center justify-center group" aria-label="Sports Ghuru Home">
+          <GhuruFullLogo className="h-12 sm:h-14 group-hover:scale-[1.02] transition-transform" />
         </Link>
         <h2 className="mt-4 text-2xl font-extrabold text-white">Sign In to Sports Ghuru</h2>
         <p className="mt-1 text-xs text-slate-400">
