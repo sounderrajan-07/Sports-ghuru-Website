@@ -24,7 +24,10 @@ import {
   Star,
   Trash2,
   TrendingUp,
+  Trophy,
+  Upload,
   Video,
+  Award,
 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { Modal } from '../../components/common/Modal.js';
@@ -113,7 +116,11 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
 
   // Editor modal state
   const [editorOpen, setEditorOpen] = useState(false);
-  const [editorTab, setEditorTab] = useState<'write' | 'tamil' | 'placement' | 'seo' | 'preview' | 'revisions'>('write');
+  const [pubGuide, setPubGuide] = useState<'NEWS' | 'SCORECARD' | 'TOURNAMENT' | 'SPOTLIGHT'>('NEWS');
+  const [showTamilFields, setShowTamilFields] = useState(false);
+  const [showLinksFields, setShowLinksFields] = useState(false);
+  const [showAdvancedFields, setShowAdvancedFields] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [autosaveLabel, setAutosaveLabel] = useState<string | null>(null);
@@ -194,27 +201,46 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
     return () => clearTimeout(t);
   }, [search, statusFilter, categoryFilter, sportFilter, authorFilter, dateFrom, sortBy]);
 
-  const openNewEditor = async () => {
+  const openNewEditor = async (guide: 'NEWS' | 'SCORECARD' | 'TOURNAMENT' | 'SPOTLIGHT' = 'NEWS') => {
     setEditingId(null);
-    setEditorTab('write');
+    setPubGuide(guide);
+    setShowTamilFields(false);
+    setShowLinksFields(guide !== 'NEWS');
+    setShowAdvancedFields(false);
     setRevisions([]);
     setAutosaveLabel(null);
+    const defaultCategory =
+      guide === 'SCORECARD'
+        ? 'Match Report'
+        : guide === 'TOURNAMENT'
+          ? 'Tournament News'
+          : guide === 'SPOTLIGHT'
+            ? 'Academy Spotlight'
+            : 'Match Report';
+    const defaultSource = guide === 'NEWS' ? 'News Ghuru' : 'Sports Ghuru Desk';
     setForm({
       title: '',
       slug: '',
       subtitle: '',
       summary: '',
-      content: '',
+      content:
+        guide === 'SCORECARD'
+          ? '## Match Result\n\n## Top Performers\n- Batting:\n- Bowling:\n\n## Turning Point\n'
+          : guide === 'TOURNAMENT'
+            ? '## Tournament Highlights\n\n## Standings / Next Fixtures\n'
+            : guide === 'SPOTLIGHT'
+              ? '## About the Academy / Athlete\n\n## Key Achievements\n'
+              : '',
       sport: 'Cricket',
-      category: 'Match Report',
-      status: 'DRAFT',
+      category: defaultCategory,
+      status: 'PUBLISHED',
       imageUrl: '',
       coverAlt: '',
       coverCredit: '',
       coverAspect: '16:9',
       authorName: 'Sports Ghuru Editorial Desk',
       authorRole: 'Senior Sports Correspondent',
-      sourceAttribution: '',
+      sourceAttribution: defaultSource,
       tagsText: '',
       sportTags: ['Cricket'],
       areaTags: [],
@@ -248,7 +274,18 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
 
   const openEditEditor = async (art: any) => {
     setEditingId(art.id);
-    setEditorTab('write');
+    setPubGuide(
+      art.linkedMatchId
+        ? 'SCORECARD'
+        : art.linkedTournamentId
+          ? 'TOURNAMENT'
+          : art.linkedAcademyId || art.linkedAthleteId
+            ? 'SPOTLIGHT'
+            : 'NEWS'
+    );
+    setShowTamilFields(Boolean(art.titleTa || art.contentTa));
+    setShowLinksFields(Boolean(art.linkedMatchId || art.linkedTournamentId || art.linkedAthleteId || art.linkedAcademyId));
+    setShowAdvancedFields(false);
     setAutosaveLabel(null);
     setForm({
       title: art.title || '',
@@ -480,6 +517,46 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
     }
   };
 
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image must be smaller than 10MB');
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read file'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file'));
+          img.onload = () => {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(String(reader.result));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      setForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+      toast.success('Image attached and optimized for fast loading!');
+    } catch (err: any) {
+      toast.error(err?.message || 'Image upload failed');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
     await loadFiltered();
@@ -646,12 +723,70 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
           )}
           <button
             type="button"
-            onClick={openNewEditor}
+            onClick={() => openNewEditor('NEWS')}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg"
           >
             <Plus className="w-4 h-4" /> New Article
           </button>
         </div>
+      </div>
+
+      {/* Separate Publication Guides (News / Scorecard / Tournament / Spotlight) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          {
+            key: 'NEWS' as const,
+            title: 'News Article',
+            subtitle: 'Amaze Times single-page flow • News Ghuru / Amaze Times',
+            cta: '+ Publish News',
+            Icon: FileText,
+            cls: 'from-amber-500/15 to-slate-900 border-amber-500/40 text-amber-300',
+          },
+          {
+            key: 'SCORECARD' as const,
+            title: 'Match Scorecard Story',
+            subtitle: 'Pre-filled recap template + Link live match scorecard',
+            cta: '+ Match Report',
+            Icon: Radio,
+            cls: 'from-emerald-500/15 to-slate-900 border-emerald-500/40 text-emerald-300',
+          },
+          {
+            key: 'TOURNAMENT' as const,
+            title: 'Tournament Update',
+            subtitle: 'Draws, winners & fixtures + Link tournament page',
+            cta: '+ Tournament Post',
+            Icon: Trophy,
+            cls: 'from-blue-500/15 to-slate-900 border-blue-500/40 text-blue-300',
+          },
+          {
+            key: 'SPOTLIGHT' as const,
+            title: 'Academy / Athlete Spotlight',
+            subtitle: 'Featured stories + Free Trial CTA link',
+            cta: '+ Spotlight Post',
+            Icon: Award,
+            cls: 'from-purple-500/15 to-slate-900 border-purple-500/40 text-purple-300',
+          },
+        ].map(({ key, title, subtitle, cta, Icon, cls }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => openNewEditor(key)}
+            className={`text-left p-4 rounded-2xl bg-gradient-to-br ${cls} border hover:scale-[1.01] transition-all flex flex-col justify-between gap-2.5`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="w-9 h-9 rounded-xl bg-black/30 flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+              <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-black/30 text-white">
+                {cta}
+              </span>
+            </div>
+            <div>
+              <div className="text-sm font-black text-white">{title}</div>
+              <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">{subtitle}</div>
+            </div>
+          </button>
+        ))}
       </div>
 
       {/* Live Newsroom KPI Strip */}
@@ -1004,428 +1139,432 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
         })}
       </div>
 
-      {/* Rich Editor Modal */}
+      {/* Amaze Times-Style Single-Page Article Editor Modal */}
       <Modal
         isOpen={editorOpen}
         onClose={() => setEditorOpen(false)}
-        title={editingId ? 'Edit Article' : 'Create Article'}
-        subtitle={autosaveLabel || 'Draft → In Review → Published → Archived'}
-        maxWidth="2xl"
+        title={
+          editingId
+            ? 'Edit Article'
+            : pubGuide === 'SCORECARD'
+              ? 'Publish Match Scorecard Story'
+              : pubGuide === 'TOURNAMENT'
+                ? 'Publish Tournament Update'
+                : pubGuide === 'SPOTLIGHT'
+                  ? 'Publish Academy / Athlete Spotlight'
+                  : 'Create News Article'
+        }
+        subtitle={
+          autosaveLabel ||
+          (pubGuide === 'NEWS'
+            ? 'Single-page fast publishing (Amaze Times workflow)'
+            : `Guide: ${pubGuide} • All fields in one clean scrollable form`)
+        }
+        maxWidth="3xl"
       >
-        <div className="space-y-4 text-xs">
-          {/* Sub-tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <div className="flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => setEditorTab('write')} className={`px-3 py-1.5 rounded-lg font-bold ${editorTab === 'write' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                Editor
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSaveArticle('PUBLISHED');
+          }}
+          className="space-y-4 text-xs sm:text-sm"
+        >
+          {/* Quick Publication Guide Switcher (inside modal) */}
+          <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-800">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Guide:</span>
+            {([
+              ['NEWS', 'News Article'],
+              ['SCORECARD', 'Scorecard Story'],
+              ['TOURNAMENT', 'Tournament Update'],
+              ['SPOTLIGHT', 'Spotlight'],
+            ] as const).map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setPubGuide(k);
+                  if (k !== 'NEWS') setShowLinksFields(true);
+                  if (k === 'SCORECARD') setForm((f) => ({ ...f, category: 'Match Report' }));
+                  if (k === 'TOURNAMENT') setForm((f) => ({ ...f, category: 'Tournament News' }));
+                  if (k === 'SPOTLIGHT') setForm((f) => ({ ...f, category: 'Academy Spotlight' }));
+                }}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                  pubGuide === k
+                    ? 'bg-amber-500 text-slate-950 border-amber-400 font-black'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:text-white'
+                }`}
+              >
+                {lbl}
               </button>
-              <button type="button" onClick={() => setEditorTab('tamil')} className={`px-3 py-1.5 rounded-lg font-bold ${editorTab === 'tamil' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                தமிழ் Translation
-              </button>
-              <button type="button" onClick={() => setEditorTab('placement')} className={`px-3 py-1.5 rounded-lg font-bold ${editorTab === 'placement' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                Schedule &amp; Pin
-              </button>
-              <button type="button" onClick={() => setEditorTab('seo')} className={`px-3 py-1.5 rounded-lg font-bold ${editorTab === 'seo' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                SEO, Share &amp; Stats
-              </button>
-              <button type="button" onClick={() => setEditorTab('preview')} className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 ${editorTab === 'preview' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                <Smartphone className="w-3.5 h-3.5" /> 360px Preview
-              </button>
-              {editingId && (
-                <button type="button" onClick={() => setEditorTab('revisions')} className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 ${editorTab === 'revisions' ? 'bg-[#064E3B] text-[#A3E635]' : 'bg-slate-800 text-slate-300'}`}>
-                  <History className="w-3.5 h-3.5" /> Revisions ({revisions.length})
-                </button>
-              )}
-            </div>
-            <span className="text-[11px] text-slate-400">Status: <strong className="text-white">{form.status}</strong></span>
+            ))}
           </div>
 
-          {editorTab === 'write' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Headline *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Slug</label>
-                  <input
-                    type="text"
-                    value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    placeholder="auto-generated-from-title"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
-                  />
-                </div>
-              </div>
+          {/* 1. Headline */}
+          <div>
+            <label className="font-bold text-slate-200 block mb-1">1. Headline (Title) *</label>
+            <input
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Enter news headline..."
+              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white font-semibold outline-none"
+            />
+          </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Subtitle / Dek</label>
-                <input
-                  type="text"
-                  value={form.subtitle}
-                  onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                  placeholder="One-line editorial hook below the headline"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
-                />
-              </div>
+          {/* 2. Subtitle */}
+          <div>
+            <label className="font-bold text-slate-200 block mb-1">2. Subtitle</label>
+            <input
+              type="text"
+              value={form.subtitle}
+              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+              placeholder="Optional one-line hook below the headline..."
+              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+            />
+          </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Category *</label>
-                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                    {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Primary Sport *</label>
-                  <select value={form.sport} onChange={(e) => setForm({ ...form, sport: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                    {DEFAULT_SPORTS.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Workflow Status</label>
-                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                    <option value="DRAFT">Draft</option>
-                    <option value="IN_REVIEW">In Review</option>
-                    <option value="PUBLISHED">Published</option>
-                    <option value="ARCHIVED">Archived</option>
-                  </select>
-                </div>
-              </div>
+          {/* 3. Short Description / Summary */}
+          <div>
+            <label className="font-bold text-slate-200 block mb-1">3. Short Description / Summary *</label>
+            <textarea
+              rows={2}
+              required
+              value={form.summary}
+              onChange={(e) => setForm({ ...form, summary: e.target.value })}
+              placeholder="Short 1–2 sentence summary shown on cards & WhatsApp previews..."
+              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+            />
+          </div>
 
-              {/* Cover Image + Crop + Alt + Credit */}
-              <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
-                <div className="font-bold text-[#10B981]">Cover Media, Crop &amp; Attribution</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="Cover Image URL *" className="sm:col-span-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                  <select value={form.coverAspect} onChange={(e) => setForm({ ...form, coverAspect: e.target.value })} className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                    <option value="16:9">Crop 16:9</option>
-                    <option value="4:3">Crop 4:3</option>
-                    <option value="1:1">Crop 1:1</option>
-                  </select>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input type="text" value={form.coverAlt} onChange={(e) => setForm({ ...form, coverAlt: e.target.value })} placeholder="Cover alt text (accessibility)" className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                  <input type="text" value={form.coverCredit} onChange={(e) => setForm({ ...form, coverCredit: e.target.value })} placeholder="Photo credit (e.g. Sports Ghuru Lens)" className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                </div>
+          {/* 4. Detailed Description / Full Content */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label className="font-bold text-slate-200">4. Detailed Description / Full Content *</label>
+              <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                <button type="button" onClick={() => insertSnippet('\n## Heading\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">H2</button>
+                <button type="button" onClick={() => insertSnippet('\n> Quote\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white inline-flex items-center gap-1"><Quote className="w-3 h-3" /> Quote</button>
+                <button type="button" onClick={() => insertSnippet('\n- Item\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white inline-flex items-center gap-1"><List className="w-3 h-3" /> List</button>
+                <button type="button" onClick={() => insertSnippet('\n[video:https://youtube.com/...]\n')} className="px-2 py-0.5 rounded bg-slate-800 text-white inline-flex items-center gap-1"><Video className="w-3 h-3" /> Video</button>
+                {pubGuide === 'SCORECARD' && (
+                  <button type="button" onClick={() => insertSnippet('\n[scorecard:MATCH_ID]\n')} className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold inline-flex items-center gap-1"><Radio className="w-3 h-3" /> Scorecard</button>
+                )}
               </div>
+            </div>
+            <textarea
+              ref={bodyRef}
+              rows={6}
+              required
+              value={form.content}
+              onChange={(e) => setForm({ ...form, content: e.target.value })}
+              placeholder="Write the full article details..."
+              className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none leading-relaxed"
+            />
+          </div>
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">Summary</label>
-                <textarea rows={2} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              </div>
+          {/* 5. SEO Description & 6. Tags / Hashtags */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">5. SEO Description / Keywords</label>
+              <input
+                type="text"
+                value={form.metaDescription}
+                onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+                placeholder="e.g. Chennai cricket, TNPL, school tournament..."
+                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">6. Tags (comma-separated)</label>
+              <input
+                type="text"
+                value={form.tagsText}
+                onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
+                placeholder="e.g. Cricket, Chennai, Finals"
+                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              />
+            </div>
+          </div>
 
-              {/* Rich Text Toolbar + Body */}
-              <div>
-                <div className="flex flex-wrap items-center gap-1 mb-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1.5">
-                  <button type="button" onClick={() => insertSnippet('\n## Heading\n')} className="px-2 py-1 rounded bg-slate-800 text-white font-bold">H2</button>
-                  <button type="button" onClick={() => insertSnippet('\n### Subheading\n')} className="px-2 py-1 rounded bg-slate-800 text-white font-bold">H3</button>
-                  <button type="button" onClick={() => insertSnippet('**bold**')} className="px-2 py-1 rounded bg-slate-800 text-white font-bold">B</button>
-                  <button type="button" onClick={() => insertSnippet('\n> Pull quote\n')} className="px-2 py-1 rounded bg-slate-800 text-white inline-flex items-center gap-1"><Quote className="w-3 h-3" /> Quote</button>
-                  <button type="button" onClick={() => insertSnippet('\n- Bullet item\n')} className="px-2 py-1 rounded bg-slate-800 text-white inline-flex items-center gap-1"><List className="w-3 h-3" /> List</button>
-                  <button type="button" onClick={() => insertSnippet('\n![Alt](https://...)\n')} className="px-2 py-1 rounded bg-slate-800 text-white inline-flex items-center gap-1"><ImageIcon className="w-3 h-3" /> Image</button>
-                  <button type="button" onClick={() => insertSnippet('\n[video:https://youtube.com/...]\n')} className="px-2 py-1 rounded bg-slate-800 text-white inline-flex items-center gap-1"><Video className="w-3 h-3" /> Video</button>
-                  <button type="button" onClick={() => insertSnippet('\n[scorecard:MATCH_ID]\n')} className="px-2 py-1 rounded bg-slate-800 text-[#A3E635] inline-flex items-center gap-1"><Radio className="w-3 h-3" /> Scorecard</button>
-                </div>
-                <textarea
-                  ref={bodyRef}
-                  rows={6}
-                  value={form.content}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  placeholder="Write article body (supports headings, quotes, lists, inline images, video & scorecard embeds)..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono text-xs"
-                />
-              </div>
-
-              {/* Tags, Area Tags, Author, Related Links */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Free Tags (comma-separated)</label>
-                  <input type="text" value={form.tagsText} onChange={(e) => setForm({ ...form, tagsText: e.target.value })} placeholder="Chennai, Kabaddi, Finals" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">Chennai Area Tag</label>
-                  <select
-                    value={form.areaTags[0] || ''}
-                    onChange={(e) => setForm({ ...form, areaTags: e.target.value ? [e.target.value] : [] })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+          {/* 7. Writer / Author & Source Credit */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">7. Writer / Author Name</label>
+              <input
+                type="text"
+                value={form.authorName}
+                onChange={(e) => setForm({ ...form, authorName: e.target.value })}
+                placeholder="Sports Ghuru Editorial Desk"
+                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              />
+            </div>
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">Source Credit</label>
+              <input
+                type="text"
+                value={form.sourceAttribution}
+                onChange={(e) => setForm({ ...form, sourceAttribution: e.target.value })}
+                placeholder="News Ghuru / Amaze Times / Sports Ghuru Desk"
+                className="w-full bg-[#050915] border border-slate-700 focus:border-amber-500 rounded-xl p-3 text-white outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {SOURCE_PRESETS.map((src) => (
+                  <button
+                    key={src}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, sourceAttribution: src }))}
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                      form.sourceAttribution === src
+                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+                        : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                    }`}
                   >
-                    <option value="">All Chennai</option>
-                    {CHENNAI_LOCALITIES.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
-                  </select>
+                    {src}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 8. Category, Sport & Chennai Area */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">8. Category *</label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+              >
+                {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">Primary Sport *</label>
+              <select
+                value={form.sport}
+                onChange={(e) => setForm({ ...form, sport: e.target.value })}
+                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+              >
+                {DEFAULT_SPORTS.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="font-bold text-slate-200 block mb-1">Chennai Area</label>
+              <select
+                value={form.areaTags[0] || ''}
+                onChange={(e) => setForm({ ...form, areaTags: e.target.value ? [e.target.value] : [] })}
+                className="w-full bg-[#050915] border border-slate-700 rounded-xl p-3 text-white"
+              >
+                <option value="">All Chennai</option>
+                {CHENNAI_LOCALITIES.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {/* 9. Image File Upload (Amaze Times style drag/browse + live preview + URL fallback) */}
+          <div className="space-y-2">
+            <label className="font-bold text-slate-200 block">9. Cover Image (Upload File or Paste URL) *</label>
+            {form.imageUrl ? (
+              <div className="relative rounded-2xl overflow-hidden border border-slate-700 aspect-video max-h-52 bg-slate-900 group">
+                <img src={form.imageUrl} alt={form.coverAlt || form.title || 'Preview'} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3">
+                  <label className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs cursor-pointer inline-flex items-center gap-1.5">
+                    <Upload className="w-4 h-4" /> Replace Image
+                    <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange} />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, imageUrl: '' })}
+                    className="bg-red-600 hover:bg-red-500 text-white font-black px-3.5 py-2 rounded-xl text-xs"
+                  >
+                    Remove
+                  </button>
                 </div>
               </div>
+            ) : (
+              <label className="border-2 border-dashed border-slate-700 hover:border-amber-500 bg-[#050915] rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition text-center space-y-1.5">
+                <Upload className="w-7 h-7 text-amber-400" />
+                <span className="font-bold text-slate-200 text-xs sm:text-sm">Browse Image File (Auto-Optimized)</span>
+                <span className="text-[11px] text-slate-500">JPG, PNG, WEBP — max 10MB</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handleImageFileChange} />
+              </label>
+            )}
+            {uploadingImage && <span className="text-xs font-bold text-amber-400 block">Optimizing &amp; attaching image…</span>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={form.imageUrl.startsWith('data:') ? '' : form.imageUrl}
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                placeholder="Or paste Image URL (https://...)"
+                className="bg-[#050915] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={form.coverCredit}
+                onChange={(e) => setForm({ ...form, coverCredit: e.target.value })}
+                placeholder="Photo credit (e.g. News Ghuru team)"
+                className="bg-[#050915] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input type="text" value={form.authorName} onChange={(e) => setForm({ ...form, authorName: e.target.value })} placeholder="Author Name" className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                <div className="space-y-1.5">
-                  <input type="text" value={form.sourceAttribution} onChange={(e) => setForm({ ...form, sourceAttribution: e.target.value })} placeholder="Source attribution (e.g. News Ghuru / Amaze Times)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                  <div className="flex flex-wrap gap-1.5">
-                    {SOURCE_PRESETS.map((src) => (
-                      <button
-                        key={src}
-                        type="button"
-                        onClick={() => setForm((f) => ({ ...f, sourceAttribution: src }))}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
-                          form.sourceAttribution === src
-                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
-                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
-                        }`}
-                      >
-                        {src}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+          {/* 10. Simple Placement Checkboxes (Exact Amaze Times trio) */}
+          <div className="flex flex-wrap gap-5 pt-2 pb-1 font-bold text-xs text-slate-200">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isBreaking}
+                onChange={(e) => setForm({ ...form, isBreaking: e.target.checked })}
+                className="accent-red-500 w-4 h-4"
+              />
+              <span>Breaking News</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isFeatured}
+                onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
+                className="accent-amber-500 w-4 h-4"
+              />
+              <span>Lead Hero (Featured)</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isTrending}
+                onChange={(e) => setForm({ ...form, isTrending: e.target.checked })}
+                className="accent-emerald-500 w-4 h-4"
+              />
+              <span>Top Story (Trending)</span>
+            </label>
+          </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <select value={form.linkedMatchId} onChange={(e) => setForm({ ...form, linkedMatchId: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-xl px-2 py-2 text-white">
-                  <option value="">Link Match</option>
+          {/* Optional Expandable Sections (keeps News publishing ultra fast!) */}
+          <div className="space-y-2 pt-2 border-t border-slate-800">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLinksFields((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${showLinksFields ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+              >
+                {showLinksFields ? '− Hide' : '+ Link'} Match / Tournament / Academy
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTamilFields((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${showTamilFields ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+              >
+                {showTamilFields ? '− Hide' : '+ Add'} தமிழ் Translation
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAdvancedFields((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${showAdvancedFields ? 'bg-blue-500/20 text-blue-300 border-blue-500/40' : 'bg-slate-900 text-slate-300 border-slate-700'}`}
+              >
+                {showAdvancedFields ? '− Hide' : '+ Show'} Schedule / SEO / Revisions
+              </button>
+            </div>
+
+            {showLinksFields && (
+              <div className="p-3.5 rounded-2xl bg-[#050915] border border-emerald-500/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <select value={form.linkedMatchId} onChange={(e) => setForm({ ...form, linkedMatchId: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
+                  <option value="">Link Match Scorecard</option>
                   {linkOptions.matches.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
                 </select>
-                <select value={form.linkedTournamentId} onChange={(e) => setForm({ ...form, linkedTournamentId: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-xl px-2 py-2 text-white">
+                <select value={form.linkedTournamentId} onChange={(e) => setForm({ ...form, linkedTournamentId: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
                   <option value="">Link Tournament</option>
                   {linkOptions.tournaments.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
                 </select>
-                <select value={form.linkedAthleteId} onChange={(e) => setForm({ ...form, linkedAthleteId: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-xl px-2 py-2 text-white">
+                <select value={form.linkedAthleteId} onChange={(e) => setForm({ ...form, linkedAthleteId: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
                   <option value="">Link Athlete</option>
                   {linkOptions.athletes.map((a) => <option key={a.id} value={a.id}>{a.displayName}</option>)}
                 </select>
-                <select value={form.linkedAcademyId} onChange={(e) => setForm({ ...form, linkedAcademyId: e.target.value })} className="bg-slate-950 border border-slate-800 rounded-xl px-2 py-2 text-white">
+                <select value={form.linkedAcademyId} onChange={(e) => setForm({ ...form, linkedAcademyId: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white">
                   <option value="">Link Academy</option>
                   {linkOptions.academies.map((ac) => <option key={ac.id} value={ac.id}>{ac.name}</option>)}
                 </select>
               </div>
+            )}
 
-              {/* Publish Checklist */}
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                <div className="font-bold text-slate-300 mb-1.5">Publish Checklist</div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {checklist.map((c) => (
-                    <div key={c.label} className={`flex items-center gap-1.5 ${c.ok ? 'text-[#10B981]' : 'text-amber-400'}`}>
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>{c.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap justify-end gap-2 pt-2">
-                <button type="button" disabled={saving} onClick={() => handleSaveArticle()} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold inline-flex items-center gap-1.5">
-                  <Save className="w-3.5 h-3.5" /> Save {form.status}
-                </button>
-                <button type="button" disabled={saving} onClick={() => handleSaveArticle('IN_REVIEW')} className="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
-                  Submit for Review
-                </button>
-                <button type="button" disabled={saving} onClick={() => handleSaveArticle('PUBLISHED')} className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black">
-                  Publish Now
-                </button>
-              </div>
-            </div>
-          )}
-
-          {editorTab === 'tamil' && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800">
-                <div>
-                  <div className="font-black text-white">Linked Tamil Version (தமிழ்)</div>
-                  <div className="text-[11px] text-slate-400">Status: <strong className="text-[#A3E635]">{form.tamilStatus}</strong> — Editor approval required before Tamil renders publicly.</div>
-                </div>
-                {editingId && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await api.patch(`/admin/news/${editingId}`, buildPayload());
-                        const res = await api.patch(`/admin/news/${editingId}/tamil-approve`);
-                        if (res.data?.success) {
-                          setForm((f) => ({ ...f, tamilStatus: 'APPROVED' }));
-                          toast.success('Tamil version approved for public display!');
-                          loadFiltered();
-                          onChanged();
+            {showTamilFields && (
+              <div className="p-3.5 rounded-2xl bg-[#050915] border border-amber-500/30 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-amber-300">தமிழ் Version (Status: {form.tamilStatus})</span>
+                  {editingId && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await api.patch(`/admin/news/${editingId}`, buildPayload());
+                          const res = await api.patch(`/admin/news/${editingId}/tamil-approve`);
+                          if (res.data?.success) {
+                            setForm((f) => ({ ...f, tamilStatus: 'APPROVED' }));
+                            toast.success('Tamil version approved!');
+                            loadFiltered();
+                            onChanged();
+                          }
+                        } catch (err: any) {
+                          toast.error(err.response?.data?.error?.message || 'Fill Tamil headline & body first');
                         }
-                      } catch (err: any) {
-                        toast.error(err.response?.data?.error?.message || 'Fill Tamil headline & body first');
-                      }
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-[#10B981] text-slate-950 font-black"
-                  >
-                    Approve Tamil
-                  </button>
-                )}
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#10B981] text-slate-950 font-black"
+                    >
+                      Approve Tamil
+                    </button>
+                  )}
+                </div>
+                <input type="text" value={form.titleTa} onChange={(e) => setForm({ ...form, titleTa: e.target.value, tamilStatus: form.tamilStatus === 'NONE' ? 'DRAFT' : form.tamilStatus })} placeholder="தலைப்பு (Tamil Headline)" className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <textarea rows={2} value={form.summaryTa} onChange={(e) => setForm({ ...form, summaryTa: e.target.value })} placeholder="சுருக்கம் (Tamil Summary)" className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                <textarea rows={4} value={form.contentTa} onChange={(e) => setForm({ ...form, contentTa: e.target.value, tamilStatus: form.tamilStatus === 'NONE' ? 'DRAFT' : form.tamilStatus })} placeholder="முழு செய்தி (Tamil Body)" className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
               </div>
-              <input type="text" value={form.titleTa} onChange={(e) => setForm({ ...form, titleTa: e.target.value, tamilStatus: form.tamilStatus === 'NONE' ? 'DRAFT' : form.tamilStatus })} placeholder="தலைப்பு (Tamil Headline)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <input type="text" value={form.subtitleTa} onChange={(e) => setForm({ ...form, subtitleTa: e.target.value })} placeholder="துணைத் தலைப்பு (Tamil Subtitle)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <textarea rows={2} value={form.summaryTa} onChange={(e) => setForm({ ...form, summaryTa: e.target.value })} placeholder="சுருக்கம் (Tamil Summary)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <textarea rows={6} value={form.contentTa} onChange={(e) => setForm({ ...form, contentTa: e.target.value, tamilStatus: form.tamilStatus === 'NONE' ? 'DRAFT' : form.tamilStatus })} placeholder="முழு செய்தி (Tamil Body)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-            </div>
-          )}
+            )}
 
-          {editorTab === 'placement' && (
-            <div className="space-y-3">
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <div className="font-black text-white">Scheduled Publishing (Asia/Kolkata)</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
-                  <input type="datetime-local" value={form.scheduledAt} onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })} className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                  <button type="button" disabled={saving || !form.scheduledAt} onClick={() => handleSaveArticle('SCHEDULED')} className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black">
+            {showAdvancedFields && (
+              <div className="p-3.5 rounded-2xl bg-[#050915] border border-slate-700 space-y-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="Custom Slug (optional)" className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  <input type="text" value={form.coverAlt} onChange={(e) => setForm({ ...form, coverAlt: e.target.value })} placeholder="Image Alt Text (accessibility)" className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                  <input type="datetime-local" value={form.scheduledAt} onChange={(e) => setForm({ ...form, scheduledAt: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+                  <button type="button" disabled={saving || !form.scheduledAt} onClick={() => handleSaveArticle('SCHEDULED')} className="px-3 py-2 rounded-xl bg-blue-600 disabled:opacity-50 text-white font-bold">
                     Schedule Publish (IST)
                   </button>
                 </div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center gap-2 text-white font-bold">
-                  <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="accent-[#10B981]" />
-                  Pin to Homepage Featured
-                </label>
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Featured Order (0 = First)</label>
-                  <input type="number" min={0} value={form.featuredOrder} onChange={(e) => setForm({ ...form, featuredOrder: Number(e.target.value) })} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white" />
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center gap-2 text-white font-bold">
-                  <input type="checkbox" checked={form.isBreaking} onChange={(e) => setForm({ ...form, isBreaking: e.target.checked })} className="accent-red-500" />
-                  Show in Breaking News Ticker
-                </label>
-                <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Breaking Expiry (IST)</label>
-                  <input type="datetime-local" value={form.breakingExpiresAt} onChange={(e) => setForm({ ...form, breakingExpiresAt: e.target.value })} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white" />
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                <label className="block font-bold text-slate-300 mb-1">Trending Mode</label>
-                <select value={form.trendingOverride} onChange={(e) => setForm({ ...form, trendingOverride: e.target.value as any })} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white">
-                  <option value="auto">Auto (Ranked by Real Views)</option>
-                  <option value="true">Manual Override: Force Trending</option>
-                  <option value="false">Manual Override: Exclude from Trending</option>
-                </select>
-              </div>
-            </div>
-          )}
-
-          {editorTab === 'seo' && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
-                  <div className="text-[10px] uppercase text-slate-400 font-bold">Real Views</div>
-                  <div className="text-xl font-black text-white tabular-nums">{analytics.viewsCount}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
-                  <div className="text-[10px] uppercase text-slate-400 font-bold">Unique Readers</div>
-                  <div className="text-xl font-black text-[#10B981] tabular-nums">{analytics.uniqueReadersCount}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
-                  <div className="text-[10px] uppercase text-slate-400 font-bold">Shares</div>
-                  <div className="text-xl font-black text-[#A3E635] tabular-nums">{analytics.sharesCount}</div>
-                </div>
-              </div>
-              <input type="text" value={form.metaTitle} onChange={(e) => setForm({ ...form, metaTitle: e.target.value })} placeholder="SEO Meta Title (defaults to headline)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <textarea rows={2} value={form.metaDescription} onChange={(e) => setForm({ ...form, metaDescription: e.target.value })} placeholder="SEO Meta Description (<=160 chars)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <input type="url" value={form.ogImageUrl} onChange={(e) => setForm({ ...form, ogImageUrl: e.target.value })} placeholder="OG Social Image URL (defaults to cover image)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-              <label className="flex items-center gap-2 text-slate-200 font-bold">
-                <input type="checkbox" checked={form.sitemapInclude} onChange={(e) => setForm({ ...form, sitemapInclude: e.target.checked })} className="accent-[#10B981]" />
-                Include in Sitemap
-              </label>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const txt = `🏆 ${form.title}\n${form.subtitle || form.summary}\nRead on Sports Ghuru: ${window.location.origin}/news/${form.slug}`;
-                    navigator.clipboard.writeText(txt);
-                    toast.success('WhatsApp / Instagram share text copied!');
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-[#064E3B] text-[#A3E635] font-bold"
-                >
-                  Copy WhatsApp / IG Text
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = 1080;
-                    canvas.height = 1080;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) return;
-                    ctx.fillStyle = '#060B19';
-                    ctx.fillRect(0, 0, 1080, 1080);
-                    ctx.fillStyle = '#064E3B';
-                    ctx.fillRect(60, 60, 960, 140);
-                    ctx.fillStyle = '#A3E635';
-                    ctx.font = 'bold 34px "Noto Sans Tamil", Inter, sans-serif';
-                    ctx.fillText(`SPORTS GHURU • ${form.sport.toUpperCase()}`, 100, 145);
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.font = 'bold 54px "Noto Sans Tamil", Inter, sans-serif';
-                    ctx.fillText(form.title.slice(0, 42), 80, 380);
-                    ctx.fillStyle = '#10B981';
-                    ctx.font = 'bold 32px Inter, sans-serif';
-                    ctx.fillText(form.category, 80, 960);
-                    const a = document.createElement('a');
-                    a.href = canvas.toDataURL('image/png');
-                    a.download = `${form.slug || 'article'}-poster.png`;
-                    a.click();
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold"
-                >
-                  Download Share Poster PNG
-                </button>
-              </div>
-            </div>
-          )}
-
-          {editorTab === 'preview' && (
-            <div className="flex justify-center">
-              <div className="w-[360px] max-w-full bg-slate-950 border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
-                <div className="text-[10px] font-black uppercase text-[#10B981]">{form.sport} • {form.category}</div>
-                <h3 className="text-lg font-black text-white leading-snug">{form.title || 'Untitled Article'}</h3>
-                {form.subtitle && <p className="text-xs text-slate-300 font-medium">{form.subtitle}</p>}
-                <div className="text-[11px] text-slate-400">By {form.authorName}</div>
-                {form.imageUrl && (
-                  <figure className="space-y-1">
-                    <img src={form.imageUrl} alt={form.coverAlt || form.title} className="w-full h-44 object-cover rounded-2xl" />
-                    {form.coverCredit && <figcaption className="text-[10px] text-slate-500">Photo: {form.coverCredit}</figcaption>}
-                  </figure>
-                )}
-                {form.summary && <p className="text-xs font-semibold text-slate-200">{form.summary}</p>}
-                <div className="text-xs text-slate-300 whitespace-pre-line leading-relaxed">{form.content}</div>
-              </div>
-            </div>
-          )}
-
-          {editorTab === 'revisions' && (
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {revisions.length === 0 ? (
-                <p className="text-slate-400 py-4 text-center">No revision history yet.</p>
-              ) : (
-                revisions.map((rev) => (
-                  <div key={rev.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="font-black text-white">v{rev.versionNumber} • {rev.title}</div>
-                      <div className="text-[11px] text-slate-400">
-                        {rev.status} • {rev.editedByName || 'Editor'} • {rev.note} •{' '}
-                        {new Date(rev.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                {editingId && revisions.length > 0 && (
+                  <div className="space-y-1.5 pt-2 border-t border-slate-800 max-h-40 overflow-y-auto">
+                    <div className="font-bold text-slate-300 flex items-center gap-1"><History className="w-3.5 h-3.5" /> Revisions ({revisions.length})</div>
+                    {revisions.map((rev) => (
+                      <div key={rev.id} className="flex items-center justify-between gap-2 text-[11px] bg-slate-900 p-2 rounded-lg">
+                        <span className="truncate text-slate-300">v{rev.versionNumber} • {rev.title}</span>
+                        <button type="button" onClick={() => handleRestoreRevision(rev.id)} className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">Restore</button>
                       </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRestoreRevision(rev.id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#064E3B] text-[#A3E635] font-bold inline-flex items-center gap-1 shrink-0"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" /> Restore
-                    </button>
+                    ))}
                   </div>
-                ))
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Amaze Times-Style Full-Width Action Bar */}
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-3 border-t border-slate-800">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSaveArticle('DRAFT')}
+              className="sm:w-44 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm disabled:opacity-50"
+            >
+              Save as Draft
+            </button>
+            <button
+              type="submit"
+              disabled={saving || uploadingImage}
+              className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-red-600/25 disabled:opacity-50 transition"
+            >
+              {saving ? 'Publishing Article...' : editingId ? 'Save & Publish Changes' : 'Save / Publish Article'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );
