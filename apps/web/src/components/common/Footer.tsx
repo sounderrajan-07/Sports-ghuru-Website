@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, ShieldCheck } from 'lucide-react';
-import { GhuruEyeMark } from './GhuruEyeLogo.js';
+import { GhuruFullLogo } from './GhuruEyeLogo.js';
 
 export const Footer: React.FC = () => {
   return (
@@ -10,16 +10,8 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center ring-1 ring-cyan-400/25 shrink-0" style={{ background: '#01032d' }}>
-                <GhuruEyeMark size={44} className="w-full h-full" />
-              </div>
-              <span className="text-2xl font-black italic tracking-tight text-white flex items-center gap-1">
-                <span>SPORTS</span>
-                <span className="bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-                  GHURU
-                </span>
-              </span>
+            <Link to="/" className="inline-flex items-center group" aria-label="Sports Ghuru Home">
+              <GhuruFullLogo className="h-12 sm:h-14 group-hover:scale-[1.02] transition-transform" />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               Play. Celebrate. Showcase. Chennai&apos;s multi-sport platform for live scoring across 12 sports, verified

@@ -30,7 +30,7 @@ import { NotificationBell } from './NotificationBell.js';
 import { CreateActionSheet } from './CreateActionSheet.js';
 import { UserDrawer } from './UserDrawer.js';
 import { ThemeToggle } from './ThemeToggle.js';
-import { GhuruEyeMark } from './GhuruEyeLogo.js';
+import { GhuruFullLogo } from './GhuruEyeLogo.js';
 
 function getPageContextLabel(pathname: string): string {
   if (pathname === '/') return 'Home';
@@ -129,31 +129,11 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between gap-2 h-16 sm:h-[72px] xl:h-20">
           {/* Logo Brand + Compact Mobile Context Pill */}
           <div className="flex items-center gap-2 min-w-0 shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-xl overflow-hidden flex items-center justify-center shadow-lg ring-1 ring-cyan-400/25 group-hover:scale-105 transition-transform shrink-0" style={{ background: '#01032d' }}>
-                {customLogoUrl ? (
-                  <img src={customLogoUrl} alt={customSiteName || 'Sports Ghuru'} className="w-full h-full object-cover" />
-                ) : (
-                  <GhuruEyeMark size={44} className="w-full h-full" />
-                )}
-              </div>
-              <div>
-                <span className="text-sm sm:text-lg xl:text-[22px] 2xl:text-2xl font-black italic tracking-tight sg-text-ink flex items-center gap-1 whitespace-nowrap">
-                  {customSiteName ? (
-                    customSiteName
-                  ) : (
-                    <>
-                      <span>SPORTS</span>
-                      <span className="bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-                        GHURU
-                      </span>
-                    </>
-                  )}
-                </span>
-                <span className="hidden 2xl:block text-[10px] uppercase font-extrabold tracking-widest sg-muted-text -mt-0.5 whitespace-nowrap">
-                  {customTagline}
-                </span>
-              </div>
+            <Link to="/" className="flex items-center gap-2 group shrink-0" aria-label={customSiteName || 'Sports Ghuru Home'}>
+              <GhuruFullLogo
+                alt={customSiteName || 'Sports Ghuru'}
+                className="h-9 sm:h-11 xl:h-12 group-hover:scale-[1.03] transition-transform"
+              />
             </Link>
             <span className="hidden min-[420px]:inline-flex lg:hidden px-2 py-0.5 rounded-full sg-chip-neutral text-xs font-bold truncate max-w-[104px]">
               {pageLabel}
