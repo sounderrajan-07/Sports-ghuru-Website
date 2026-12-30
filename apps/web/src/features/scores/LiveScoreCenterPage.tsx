@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api.js';
-import { CheckCircle2, Radio, RefreshCw, ShieldCheck, Trophy } from 'lucide-react';
+import { CheckCircle2, Radio, RefreshCw, ShieldCheck, Trophy, Tv2, X } from 'lucide-react';
+import QRCode from 'qrcode';
 import { MatchCard } from '../../components/ui/MatchCard.js';
 import { EmptyState, ErrorState } from '../../components/ui/States.js';
 import { PageHeader } from '../../components/ui/PageHeader.js';
@@ -34,6 +35,16 @@ export const LiveScoreCenterPage: React.FC = () => {
   const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const tvMode = searchParams.get('tv') === '1';
+  const [tvQr, setTvQr] = useState<string>('');
+
+  useEffect(() => {
+    if (!tvMode || typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/scores`;
+    QRCode.toDataURL(shareUrl, { width: 180, margin: 1, color: { dark: '#060B19', light: '#FFFFFF' } })
+      .then((u) => setTvQr(u))
+      .catch(() => setTvQr(''));
+  }, [tvMode]);
 
   useEffect(() => {
     const sp = searchParams.get('sport');
@@ -120,15 +131,87 @@ export const LiveScoreCenterPage: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
   const paginatedMatches = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  if (tvMode) {
+    const liveAndRecent = matches.slice(0, 6);
+    return (
+      <div className="fixed inset-0 z-[100] bg-[#060B19] text-slate-100 p-6 sm:p-10 overflow-y-auto flex flex-col justify-between gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-emerald-400">
+              <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+              Sports Ghuru · TV / Ground Display
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black text-white mt-1">Live Multi-Sport Scoreboard</h1>
+          </div>
+          <div className="flex items-center gap-4">
+            {tvQr && (
+              <div className="bg-white p-1.5 rounded-xl flex items-center gap-2 text-slate-950">
+                <img src={tvQr} alt="Scan to follow live scores" className="w-16 h-16" />
+                <div className="pr-2 text-[10px] font-black leading-tight uppercase">
+                  Scan to Follow<br />Live on Phone
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const next = new URLSearchParams(searchParams);
+                next.delete('tv');
+                setSearchParams(next);
+              }}
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white inline-flex items-center gap-1.5"
+            >
+              <X className="w-4 h-4" /> Exit TV Mode
+            </button>
+          </div>
+        </div>
+
+        {liveAndRecent.length === 0 ? (
+          <div className="flex-1 flex items-center justify-center text-center text-slate-400">
+            <div>
+              <Tv2 className="w-12 h-12 mx-auto mb-3 text-emerald-400" />
+              <p className="text-xl font-black text-white">Waiting for Live Matches</p>
+              <p className="text-sm mt-1">Auto-refreshing every 15 seconds · Scan QR to check schedules</p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 flex-1 content-start">
+            {liveAndRecent.map((m) => (
+              <MatchCard key={m.id} match={m} />
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-3">
+          <span>Play. Celebrate. Showcase. · Sports Ghuru (12 Sports)</span>
+          <span className="tabular-nums">Auto-sync: 15s · Last updated {lastUpdated.toLocaleTimeString()}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-brand-midnight text-slate-100 pb-safe-nav">
       <PageHeader
         kicker="MULTI-SPORT LIVE MATCH CENTER"
         kickerIcon={<Radio className="w-4 h-4 text-red-500" />}
         title="Live Scores, Fixtures & Results"
-        subtitle="Real-time match telemetry, countdowns, and rule-verified scorecards across all 7 Sports Ghuru scoring sports."
+        subtitle="Real-time match telemetry, countdowns, and rule-verified scorecards across all 12 Sports Ghuru scoring sports."
         actions={
           <>
+            <button
+              type="button"
+              onClick={() => {
+                const next = new URLSearchParams(searchParams);
+                next.set('tv', '1');
+                setSearchParams(next);
+              }}
+              className="touch-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-xs font-bold text-blue-300 border border-blue-500/40"
+              title="Open full-screen ground / TV display mode"
+            >
+              <Tv2 className="w-3.5 h-3.5" />
+              <span>TV Mode</span>
+            </button>
             <button
               type="button"
               onClick={() => fetchScores(true)}

@@ -39,6 +39,13 @@ const CATEGORY_FILTERS = [
   { id: 'FEATURE', label: '⭐ Features' },
 ];
 
+const SOURCE_FILTERS = [
+  { id: 'ALL', label: 'All Sources' },
+  { id: 'Sports Ghuru', label: 'Sports Ghuru Desk' },
+  { id: 'News Ghuru', label: 'News Ghuru' },
+  { id: 'Amaze Times', label: 'Amaze Times' },
+];
+
 export const NewsListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSport = searchParams.get('sport') || 'ALL';
@@ -49,6 +56,7 @@ export const NewsListPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedSport, setSelectedSport] = useState<string>(initialSport);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedSource, setSelectedSource] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
@@ -108,8 +116,17 @@ export const NewsListPage: React.FC = () => {
     setSearchParams(newParams);
   };
 
-  const featuredLead = articles.length > 0 ? articles[0] : null;
-  const remainingArticles = articles.length > 0 ? articles.slice(1) : [];
+  const filteredArticles =
+    selectedSource === 'ALL'
+      ? articles
+      : articles.filter((a) =>
+          String(a.sourceAttribution || 'Sports Ghuru')
+            .toLowerCase()
+            .includes(selectedSource.toLowerCase())
+        );
+
+  const featuredLead = filteredArticles.length > 0 ? filteredArticles[0] : null;
+  const remainingArticles = filteredArticles.length > 0 ? filteredArticles.slice(1) : [];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
@@ -173,6 +190,27 @@ export const NewsListPage: React.FC = () => {
                 }`}
               >
                 {c.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Editorial Source Filter (App News / News Ghuru / Amaze Times) */}
+          <div className="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">
+              Source:
+            </span>
+            {SOURCE_FILTERS.map((src) => (
+              <button
+                key={src.id}
+                type="button"
+                onClick={() => setSelectedSource(src.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors ${
+                  selectedSource === src.id
+                    ? 'bg-amber-400 text-slate-950 border-amber-300'
+                    : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                {src.label}
               </button>
             ))}
           </div>

@@ -36,6 +36,7 @@ import { scorerRoutes } from './modules/scorers/scorers.routes.js';
 import { curationRoutes } from './modules/curation/curation.routes.js';
 import { aiStudioRoutes } from './modules/ai-studio/ai-studio.routes.js';
 import { inviteRoutes } from './modules/invites/invites.routes.js';
+import { ogRoutes } from './modules/og/og.routes.js';
 import { getPublicSettingsPayload } from './modules/settings/settings.service.js';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -206,6 +207,9 @@ export function createApp() {
   app.use('/api/v1/curation', curationRoutes);
   app.use('/api/v1/ai-studio', aiStudioRoutes);
   app.use('/api/v1/invites', inviteRoutes);
+  app.use('/api/v1/og', ogRoutes);
+  // Crawler rewrite target from vercel.json (WhatsApp / Facebook / X / Telegram / LinkedIn previews)
+  app.use('/', ogRoutes);
 
   // Read-only public platform settings (includes Phase 1 animation kill-switch & per-sport flags)
   app.get('/api/v1/settings/public', async (_req: Request, res: Response, next: NextFunction) => {

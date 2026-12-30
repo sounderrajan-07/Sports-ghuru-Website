@@ -305,6 +305,37 @@ export const NewsDetailPage: React.FC = () => {
           </div>
         )}
 
+        {/* Direct Linked Entity Shortcuts (Match / Tournament / Academy) */}
+        {(article.linkedMatchId || article.linkedTournamentId || article.linkedAcademyId) && (
+          <div className="mt-8 flex flex-wrap items-center gap-2.5 p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-xs">
+            <span className="font-black uppercase tracking-wider text-slate-400 mr-1">Related on Sports Ghuru:</span>
+            {article.linkedMatchId && (
+              <Link
+                to={`/matches/${article.linkedMatchId}`}
+                className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold hover:bg-emerald-500/25 transition-colors"
+              >
+                Open Match Scorecard →
+              </Link>
+            )}
+            {article.linkedTournamentId && (
+              <Link
+                to="/tournaments"
+                className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold hover:bg-amber-500/25 transition-colors"
+              >
+                Explore Tournaments →
+              </Link>
+            )}
+            {article.linkedAcademyId && (
+              <Link
+                to="/academies"
+                className="px-3.5 py-2 rounded-xl bg-blue-500/15 border border-blue-500/35 text-blue-300 font-bold hover:bg-blue-500/25 transition-colors"
+              >
+                View Academies →
+              </Link>
+            )}
+          </div>
+        )}
+
         {/* Callout: Book Academy Trial */}
         <div className="mt-12 bg-gradient-to-r from-blue-950/80 to-slate-900 border border-blue-800/50 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl">
           <div>

@@ -34,6 +34,19 @@
       }
     },
     {
+      "source": "/(news|tournaments|academies|matches|athletes)/:key",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(whatsapp|facebookexternalhit|twitterbot|linkedinbot|telegrambot|slackbot|discordbot).*"
+        }
+      ],
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "web"
