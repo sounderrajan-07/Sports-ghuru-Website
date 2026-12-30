@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Set theme before first paint (no flash): stored preference wins,
+      // default 'system' follows prefers-color-scheme. Mirrors PreferencesContext.
+      try {
+        var pref = (JSON.parse(localStorage.getItem('sports_ghuru_preferences_v1') || '{}').theme) || 'system';
+        var light = pref === 'light' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <meta name="theme-color" content="#060B19" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Sports Ghuru — Live Multi-Sport Scoring, Athletes &amp; Tournaments</title>
+    <meta
+      name="description"
+      content="Sports Ghuru: rule-driven live scoring across 12 sports, verified athlete passports, tournament hosting, free academy trials, and English & Tamil sports news."
+    />
+    <!-- Social / search visibility -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sports Ghuru" />
+    <meta property="og:title" content="Sports Ghuru — Live Scoring, Athletes, Academies & Tournaments" />
+    <meta
+      property="og:description"
+      content="Play. Celebrate. Showcase. Live scoring across 12 sports, free academy trials, tournaments, and English & Tamil sports news."
+    />
+    <meta property="og:image" content="/brand/sports-ghuru-eye.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sports Ghuru — Live Scoring, Athletes, Academies & Tournaments" />
+    <meta
+      name="twitter:description"
+      content="Play. Celebrate. Showcase. Live scoring across 12 sports, free academy trials, tournaments, and English & Tamil sports news."
+    />
+    <meta name="twitter:image" content="/brand/sports-ghuru-eye.jpg" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Subset weights (was 400-900): font-black (900) now falls back to 800. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[var(--bg)] text-slate-100 font-sans antialiased min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
