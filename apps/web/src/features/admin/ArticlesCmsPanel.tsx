@@ -14,11 +14,14 @@ import {
   Plus,
   Quote,
   Radio,
+  RefreshCw,
   RotateCcw,
   Save,
   Search,
   Send,
   Smartphone,
+  Sparkles,
+  Star,
   Trash2,
   TrendingUp,
   Video,
@@ -27,6 +30,36 @@ import { api } from '../../lib/api.js';
 import { Modal } from '../../components/common/Modal.js';
 import { useToast } from '../../context/ToastContext.js';
 import { CHENNAI_LOCALITIES, DEFAULT_SPORTS } from '@sports-ghuru/shared';
+
+const SOURCE_PRESETS = ['Sports Ghuru Desk', 'News Ghuru', 'Amaze Times'];
+
+const AREA_KEYWORDS: Array<{ name: string; kws: string[] }> = [
+  { name: 'Anna Nagar', kws: ['anna nagar', 'அண்ணா நகர்'] },
+  { name: 'Velachery', kws: ['velachery', 'வேளச்சேரி'] },
+  { name: 'Adyar', kws: ['adyar', 'அடையாறு', 'besant nagar'] },
+  { name: 'T. Nagar', kws: ['t. nagar', 't nagar', 'தி.நகர்', 'nungambakkam'] },
+  { name: 'Mogappair', kws: ['mogappair', 'மொகப்பேர்'] },
+  { name: 'Ambattur', kws: ['ambattur', 'அம்பத்தூர்'] },
+  { name: 'OMR', kws: ['omr', 'perungudi', 'sholinganallur', 'பெருங்குடி'] },
+  { name: 'Tambaram', kws: ['tambaram', 'தாம்பரம்'] },
+  { name: 'Porur', kws: ['porur', 'போரூர்'] },
+  { name: 'Guindy', kws: ['guindy', 'கிண்டி'] },
+  { name: 'Mylapore', kws: ['mylapore', 'மயிலாப்பூர்'] },
+  { name: 'Chepauk', kws: ['chepauk', 'சேப்பாக்கம்'] },
+];
+
+const SPORT_KEYWORDS: Array<{ name: string; kws: string[] }> = [
+  { name: 'Cricket', kws: ['cricket', 'ipl', 'csk', 'tnca', 'கிரிக்கெட்', 'சிஎஸ்கே'] },
+  { name: 'Kabaddi', kws: ['kabaddi', 'pkl', 'thalaivas', 'கபடி', 'தலைவாஸ்'] },
+  { name: 'Football', kws: ['football', 'futsal', 'cfc', 'கால்பந்து'] },
+  { name: 'Badminton', kws: ['badminton', 'bwf', 'பாட்மிண்டன்', 'பூப்பந்து'] },
+  { name: 'Tennis', kws: ['tennis', 'atp', 'டென்னிஸ்'] },
+  { name: 'Basketball', kws: ['basketball', 'கூடைப்பந்து'] },
+  { name: 'Volleyball', kws: ['volleyball', 'வாலிபால்', 'கைப்பந்து'] },
+  { name: 'Chess', kws: ['chess', 'fide', 'செஸ்', 'சதுரங்கம்'] },
+  { name: 'Athletics', kws: ['athletics', 'marathon', 'தடகளம்', 'மாரத்தான்'] },
+  { name: 'Hockey', kws: ['hockey', 'ஹாக்கி'] },
+];
 
 const ARTICLE_CATEGORIES = [
   'Match Report',
@@ -61,6 +94,13 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
   const [sportFilter, setSportFilter] = useState('ALL');
   const [authorFilter, setAuthorFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
+  const [datePreset, setDatePreset] = useState<'all' | 'today' | 'yesterday' | 'week'>('all');
+  const [sourceFilter, setSourceFilter] = useState('ALL');
+  const [quickTab, setQuickTab] = useState<'ALL' | 'PUBLISHED' | 'BREAKING' | 'FEATURED' | 'IN_REVIEW' | 'DRAFT' | 'SCHEDULED' | 'ARCHIVED'>('ALL');
+  const [editedOrders, setEditedOrders] = useState<Record<string, number>>({});
+  const [savingOrders, setSavingOrders] = useState(false);
+  const [autoTagging, setAutoTagging] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [sortBy, setSortBy] = useState('newest');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [quickEditId, setQuickEditId] = useState<string | null>(null);
@@ -168,7 +208,7 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
       sport: 'Cricket',
       category: 'Match Report',
       status: 'DRAFT',
-      imageUrl: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1200&q=80',
+      imageUrl: '',
       coverAlt: '',
       coverCredit: '',
       coverAspect: '16:9',
@@ -440,73 +480,309 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
     }
   };
 
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadFiltered();
+    setRefreshing(false);
+  };
+
+  const handleToggleFlag = async (art: any, field: 'isBreaking' | 'isTrending' | 'isFeatured') => {
+    const nextVal = !art[field];
+    try {
+      await api.patch(`/admin/news/${art.id}`, { [field]: nextVal });
+      setArticles((prev) => prev.map((a) => (a.id === art.id ? { ...a, [field]: nextVal } : a)));
+      toast.success(`${field === 'isBreaking' ? 'Breaking' : field === 'isTrending' ? 'Trending' : 'Featured'} ${nextVal ? 'enabled' : 'removed'}`);
+      onChanged();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error?.message || 'Failed to update flag');
+    }
+  };
+
+  const handleSaveOrders = async () => {
+    const entries = Object.entries(editedOrders);
+    if (entries.length === 0) return;
+    setSavingOrders(true);
+    try {
+      const items = entries.map(([id, featuredOrder]) => {
+        const art = articles.find((a) => a.id === id);
+        return {
+          id,
+          isFeatured: art ? Boolean(art.isFeatured) || Number(featuredOrder) > 0 : true,
+          featuredOrder: Number(featuredOrder) || 0,
+        };
+      });
+      await api.patch('/admin/news/featured-order', { items });
+      toast.success(`Saved display order for ${items.length} article(s)`);
+      setEditedOrders({});
+      await loadFiltered();
+      onChanged();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error?.message || 'Failed to save order');
+    } finally {
+      setSavingOrders(false);
+    }
+  };
+
+  const handleAutoTagAreas = async () => {
+    setAutoTagging(true);
+    let updated = 0;
+    try {
+      for (const art of articles) {
+        const hay = `${art.title || ''} ${art.summary || ''} ${art.content || ''}`.toLowerCase();
+        const existingAreas: string[] = Array.isArray(art.areaTags) ? art.areaTags : [];
+        const existingSports: string[] = Array.isArray(art.sportTags) ? art.sportTags : [];
+        const matchedAreas = AREA_KEYWORDS.filter((x) => x.kws.some((k) => hay.includes(k))).map((x) => x.name);
+        const matchedSports = SPORT_KEYWORDS.filter((x) => x.kws.some((k) => hay.includes(k))).map((x) => x.name);
+        const nextAreas = Array.from(new Set([...existingAreas, ...matchedAreas]));
+        const nextSports = Array.from(new Set([...existingSports, ...matchedSports]));
+        if (nextAreas.length > existingAreas.length || nextSports.length > existingSports.length) {
+          await api.patch(`/admin/news/${art.id}`, { areaTags: nextAreas, sportTags: nextSports });
+          updated++;
+        }
+      }
+      toast.success(updated > 0 ? `Auto-tagged ${updated} article(s) with areas & sports` : 'All articles already tagged');
+      if (updated > 0) {
+        await loadFiltered();
+        onChanged();
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.error?.message || 'Auto-tag failed');
+    } finally {
+      setAutoTagging(false);
+    }
+  };
+
+  const kpis = useMemo(() => {
+    const total = articles.length;
+    const published = articles.filter((a) => (a.status || 'PUBLISHED') === 'PUBLISHED').length;
+    const reviewDraft = articles.filter((a) => a.status === 'DRAFT' || a.status === 'IN_REVIEW').length;
+    const breaking = articles.filter((a) => Boolean(a.isBreaking)).length;
+    const featured = articles.filter((a) => Boolean(a.isFeatured)).length;
+    const scheduled = articles.filter((a) => a.status === 'SCHEDULED').length;
+    const archived = articles.filter((a) => a.status === 'ARCHIVED').length;
+    const draft = articles.filter((a) => a.status === 'DRAFT').length;
+    const inReview = articles.filter((a) => a.status === 'IN_REVIEW').length;
+    const views = articles.reduce((sum, a) => sum + Number(a.viewsCount || 0), 0);
+    return { total, published, reviewDraft, breaking, featured, scheduled, archived, draft, inReview, views };
+  }, [articles]);
+
+  const applyDatePreset = (preset: 'all' | 'today' | 'yesterday' | 'week') => {
+    setDatePreset(preset);
+    if (preset === 'all') {
+      setDateFrom('');
+      return;
+    }
+    const now = new Date();
+    if (preset === 'yesterday') now.setDate(now.getDate() - 1);
+    if (preset === 'week') now.setDate(now.getDate() - 7);
+    setDateFrom(now.toISOString().split('T')[0]);
+  };
+
+  const visibleArticles = useMemo(() => {
+    const list = articles.filter((a) => {
+      if (quickTab === 'PUBLISHED' && (a.status || 'PUBLISHED') !== 'PUBLISHED') return false;
+      if (quickTab === 'BREAKING' && !a.isBreaking) return false;
+      if (quickTab === 'FEATURED' && !a.isFeatured) return false;
+      if (quickTab === 'IN_REVIEW' && a.status !== 'IN_REVIEW') return false;
+      if (quickTab === 'DRAFT' && a.status !== 'DRAFT') return false;
+      if (quickTab === 'SCHEDULED' && a.status !== 'SCHEDULED') return false;
+      if (quickTab === 'ARCHIVED' && a.status !== 'ARCHIVED') return false;
+      if (sourceFilter !== 'ALL') {
+        const src = String(a.sourceAttribution || 'Sports Ghuru Desk').toLowerCase();
+        if (!src.includes(sourceFilter.toLowerCase())) return false;
+      }
+      return true;
+    });
+    if (sortBy === 'order') {
+      return [...list].sort((a, b) => Number(b.featuredOrder || 0) - Number(a.featuredOrder || 0));
+    }
+    return list;
+  }, [articles, quickTab, sourceFilter, sortBy]);
+
+  const allVisibleSelected =
+    visibleArticles.length > 0 && visibleArticles.every((a) => selectedIds.includes(a.id));
+
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Header & Power Actions (Amaze Times-style Newsroom Controls) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#10B981]" /> Articles &amp; News CMS
+            <FileText className="w-5 h-5 text-[#10B981]" /> Newsroom CMS Control Centre
           </h2>
           <p className="text-xs text-slate-400">
-            Write, review, publish, archive, manage revisions, and preview mobile layout.
+            Manual Sports Ghuru Desk, News Ghuru &amp; Amaze Times workflow — fast toggles, order control, auto-tagging &amp; revisions.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openNewEditor}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg"
-        >
-          <Plus className="w-4 h-4" /> New Article
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs inline-flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-emerald-400' : ''}`} /> Refresh
+          </button>
+          <button
+            type="button"
+            onClick={handleAutoTagAreas}
+            disabled={autoTagging}
+            className="min-h-[40px] px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs inline-flex items-center gap-1.5"
+            title="Auto-tag articles with Chennai areas and EN/TA sports keywords"
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${autoTagging ? 'animate-spin' : ''}`} />
+            {autoTagging ? 'Tagging…' : 'Auto-Tag Areas'}
+          </button>
+          {Object.keys(editedOrders).length > 0 && (
+            <button
+              type="button"
+              onClick={handleSaveOrders}
+              disabled={savingOrders}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs inline-flex items-center gap-1.5"
+            >
+              <Save className="w-3.5 h-3.5" />
+              {savingOrders ? 'Saving…' : `Save Order (${Object.keys(editedOrders).length})`}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={openNewEditor}
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-400 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shadow-lg"
+          >
+            <Plus className="w-4 h-4" /> New Article
+          </button>
+        </div>
       </div>
 
-      {/* Filters & Sort */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
-        <div className="relative lg:col-span-2">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search headline, dek, author..."
-            className="w-full min-h-[40px] pl-9 pr-3 rounded-xl bg-slate-950 border border-slate-800 text-white"
-          />
+      {/* Live Newsroom KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        {[
+          { label: 'Total', value: kpis.total, cls: 'border-slate-700 text-white' },
+          { label: 'Published', value: kpis.published, cls: 'border-emerald-500/40 text-emerald-300' },
+          { label: 'Draft / Review', value: kpis.reviewDraft, cls: 'border-amber-500/40 text-amber-300' },
+          { label: 'Breaking Now', value: kpis.breaking, cls: 'border-red-500/40 text-red-300' },
+          { label: 'Featured', value: kpis.featured, cls: 'border-blue-500/40 text-blue-300' },
+          { label: 'Total Views', value: kpis.views.toLocaleString('en-IN'), cls: 'border-cyan-500/40 text-cyan-300' },
+        ].map((tile) => (
+          <div key={tile.label} className={`bg-slate-900 border ${tile.cls} rounded-xl px-3 py-2.5`}>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{tile.label}</div>
+            <div className="text-lg font-black tabular-nums mt-0.5">{tile.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Quick Status Tabs (Live Counts) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        {([
+          ['ALL', `All (${kpis.total})`],
+          ['PUBLISHED', `Published (${kpis.published})`],
+          ['BREAKING', `Breaking (${kpis.breaking})`],
+          ['FEATURED', `Featured (${kpis.featured})`],
+          ['IN_REVIEW', `In Review (${kpis.inReview})`],
+          ['DRAFT', `Draft (${kpis.draft})`],
+          ['SCHEDULED', `Scheduled (${kpis.scheduled})`],
+          ['ARCHIVED', `Archived (${kpis.archived})`],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setQuickTab(key)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-colors ${
+              quickTab === key
+                ? 'bg-[#10B981] text-slate-950 border-emerald-400 font-black'
+                : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Filters, Date Chips, Source Filter & Sort */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div className="relative lg:col-span-2">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search headline, dek, author..."
+              className="w-full min-h-[40px] pl-9 pr-3 rounded-xl bg-slate-950 border border-slate-800 text-white"
+            />
+          </div>
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            <option value="ALL">All Categories</option>
+            {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select value={sportFilter} onChange={(e) => setSportFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            <option value="ALL">All Sports</option>
+            {DEFAULT_SPORTS.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
+          </select>
+          <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            <option value="ALL">All Sources</option>
+            {SOURCE_PRESETS.map((src) => <option key={src} value={src}>{src}</option>)}
+          </select>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            <option value="newest">Sort: Newest</option>
+            <option value="order">Sort: Display Order</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="views">Sort: Most Viewed</option>
+            <option value="title">Sort: Title A–Z</option>
+          </select>
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
-          <option value="ALL">All Statuses</option>
-          <option value="DRAFT">Draft</option>
-          <option value="IN_REVIEW">In Review</option>
-          <option value="PUBLISHED">Published</option>
-          <option value="ARCHIVED">Archived</option>
-        </select>
-        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
-          <option value="ALL">All Categories</option>
-          {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select value={sportFilter} onChange={(e) => setSportFilter(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
-          <option value="ALL">All Sports</option>
-          {DEFAULT_SPORTS.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
-        </select>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white">
-          <option value="newest">Sort: Newest</option>
-          <option value="oldest">Sort: Oldest</option>
-          <option value="views">Sort: Most Viewed</option>
-          <option value="title">Sort: Title A–Z</option>
-        </select>
-        <input
-          type="text"
-          value={authorFilter}
-          onChange={(e) => setAuthorFilter(e.target.value)}
-          placeholder="Filter by author..."
-          className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white lg:col-span-2"
-        />
-        <input
-          type="date"
-          value={dateFrom}
-          onChange={(e) => setDateFrom(e.target.value)}
-          className="min-h-[40px] px-3 rounded-xl bg-slate-950 border border-slate-800 text-white"
-        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              ['all', 'All Dates'],
+              ['today', 'Today'],
+              ['yesterday', 'Yesterday'],
+              ['week', 'Last 7 Days'],
+            ] as const).map(([p, lbl]) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => applyDatePreset(p)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                  datePreset === p
+                    ? 'bg-blue-600 text-white border-blue-500'
+                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => {
+                setDatePreset('all');
+                setDateFrom(e.target.value);
+              }}
+              className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"
+            />
+            <input
+              type="text"
+              value={authorFilter}
+              onChange={(e) => setAuthorFilter(e.target.value)}
+              placeholder="Author..."
+              className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px] w-32"
+            />
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allVisibleSelected}
+              onChange={(e) =>
+                setSelectedIds(e.target.checked ? visibleArticles.map((a) => a.id) : [])
+              }
+              className="w-3.5 h-3.5 accent-[#10B981]"
+            />
+            Select All Visible ({visibleArticles.length})
+          </label>
+        </div>
       </div>
 
       {/* Bulk Action Bar */}
@@ -523,9 +799,14 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
 
       {/* Articles List (Card-responsive on 360px, rich row on desktop) */}
       <div className="space-y-3">
-        {articles.map((art) => {
+        {visibleArticles.length === 0 ? (
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+            No articles match the current tab/filters. Click <strong className="text-white">New Article</strong> to add one.
+          </div>
+        ) : visibleArticles.map((art) => {
           const isChecked = selectedIds.includes(art.id);
           const isQuick = quickEditId === art.id;
+          const orderVal = editedOrders[art.id] !== undefined ? editedOrders[art.id] : Number(art.featuredOrder || 0);
           return (
             <div key={art.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -555,8 +836,14 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
                         {art.sport} • {art.category}
                       </span>
-                      {art.isBreaking && <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-600/20 text-red-300">BREAKING</span>}
-                      {art.isTrending && <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">TRENDING</span>}
+                      {art.sourceAttribution && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                          {art.sourceAttribution}
+                        </span>
+                      )}
+                      {art.tamilStatus === 'APPROVED' && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-300">தமிழ்</span>
+                      )}
                     </div>
                     <h3 className="text-sm font-black text-white truncate">{art.title}</h3>
                     <div className="text-[11px] text-slate-400 flex flex-wrap items-center gap-3 mt-0.5">
@@ -569,6 +856,51 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {/* Inline Order Box */}
+                  <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-950 border border-slate-800" title="Featured display order (higher appears first)">
+                    <span className="text-[10px] font-bold text-slate-500">#</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={999}
+                      value={orderVal}
+                      onChange={(e) =>
+                        setEditedOrders((prev) => ({ ...prev, [art.id]: Number(e.target.value) || 0 }))
+                      }
+                      className="w-10 bg-transparent text-xs font-bold text-white text-center outline-none"
+                    />
+                  </div>
+                  {/* 1-Click Inline Breaking / Featured / Trending Pills */}
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFlag(art, 'isBreaking')}
+                    title="Toggle Breaking News"
+                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                      art.isBreaking ? 'bg-red-600 text-white border-red-500' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                    }`}
+                  >
+                    <Flame className="w-3 h-3 inline mr-0.5" /> BREAK
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFlag(art, 'isFeatured')}
+                    title="Toggle Featured"
+                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                      art.isFeatured ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                    }`}
+                  >
+                    <Star className="w-3 h-3 inline mr-0.5" /> FEAT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleFlag(art, 'isTrending')}
+                    title="Toggle Trending"
+                    className={`px-2 py-1.5 rounded-lg text-[10px] font-black border transition-colors ${
+                      art.isTrending ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                    }`}
+                  >
+                    <TrendingUp className="w-3 h-3 inline mr-0.5" /> TREND
+                  </button>
                   <button type="button" onClick={() => openEditEditor(art)} className="px-2.5 py-1.5 rounded-lg bg-[#064E3B] text-[#A3E635] text-xs font-bold inline-flex items-center gap-1">
                     <Edit3 className="w-3.5 h-3.5" /> Edit
                   </button>
@@ -833,7 +1165,25 @@ export const ArticlesCmsPanel: React.FC<ArticlesCmsPanelProps> = ({ initialArtic
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input type="text" value={form.authorName} onChange={(e) => setForm({ ...form, authorName: e.target.value })} placeholder="Author Name" className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
-                <input type="text" value={form.sourceAttribution} onChange={(e) => setForm({ ...form, sourceAttribution: e.target.value })} placeholder="Source attribution (optional)" className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
+                <div className="space-y-1.5">
+                  <input type="text" value={form.sourceAttribution} onChange={(e) => setForm({ ...form, sourceAttribution: e.target.value })} placeholder="Source attribution (e.g. News Ghuru / Amaze Times)" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white" />
+                  <div className="flex flex-wrap gap-1.5">
+                    {SOURCE_PRESETS.map((src) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, sourceAttribution: src }))}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                          form.sourceAttribution === src
+                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+                            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
+                        }`}
+                      >
+                        {src}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
