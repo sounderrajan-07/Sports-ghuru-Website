@@ -20,10 +20,6 @@ import {
 } from '../../animations/kit/index.js';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
 import { CelebrationStage } from '../../components/animation/CelebrationStage.js';
-import {
-  SixPrototypeStage,
-  type SixMomentSample,
-} from '../../components/animation/SixPrototypeStage.js';
 import type { CelebrationEventPayload, CelebrationEventType } from '../../lib/celebrationEngine.js';
 import type { CelebrationVariant, DeviceMotionTier } from '../../lib/motionTokens.js';
 import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
@@ -70,16 +66,19 @@ const CARD_BADGE_FALLBACK: Record<string, React.ReactNode> = {
   ),
 };
 
-const SIX_BENCHMARK_SAMPLE: SixMomentSample = {
+const SIX_BENCHMARK_EVENT: Omit<CelebrationEventPayload, 'eventId' | 'timestamp'> = {
+  matchId: 'showcase-six-benchmark',
+  sport: 'Cricket',
+  eventType: 'SIX',
   playerName: 'Vignesh R (Sample)',
   teamName: 'Chennai XI (Sample)',
   teamShort: 'CXI',
-  teamColorKey: 'yellow',
+  teamColor: '#2563eb',
   photoUrl: ORIGINAL_SAMPLE_CREST_URL,
   playerScore: '34* (11)',
   teamScoreBefore: 47,
   teamScoreAfter: 53,
-  wickets: 1,
+  wicketsAfter: 1,
   oversDisplay: '3.0',
   runRateAfter: '17.7',
 };
@@ -92,8 +91,6 @@ const HUB_LOADING = (
 
 export const CelebrationAndCoinTossDemo: React.FC = () => {
   const [stageEvent, setStageEvent] = useState<CelebrationEventPayload | null>(null);
-  const [sixActive, setSixActive] = useState(false);
-  const [lastSkipMs, setLastSkipMs] = useState<number | null>(null);
 
   // Default to crisp opaque 'public' / 'scorer' quality stage so normal mode matches fast crisp feel!
   const [lang, setLang] = useState<'en' | 'ta'>('en');
@@ -130,14 +127,16 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
   }, []);
 
   const playSixBenchmark = () => {
-    setStageEvent(null);
     setTapCount((c) => c + 1);
-    setSixActive(true);
-    trackShowcaseEvent('demo_six_benchmark_play', { lang, tier: deviceTier });
+    setStageEvent({
+      ...SIX_BENCHMARK_EVENT,
+      eventId: `demo-six-benchmark-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+    });
+    trackShowcaseEvent('demo_six_benchmark_play', { lang, tier: deviceTier, variant: stageVariant });
   };
 
   const playMoment = (m: (typeof DEMO_MOMENTS)[number]) => {
-    setSixActive(false);
     setTapCount((c) => c + 1);
     const spec = PROTO3_EVENT_MAP[m.id];
     trackShowcaseEvent('demo_celebration_tap', { moment_id: m.id, lang, variant: stageVariant });
@@ -176,29 +175,11 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
 
   return (
     <div className="space-y-8 text-base">
-      {/* Opaque backdrop wrapper so background cards NEVER bleed through celebrations */}
+      {/* Exact Sports Ghuru CelebrationStage — powers BOTH the SIX benchmark AND all 16 sport cards! */}
       <CelebrationStage
         event={stageEvent}
         variant={stageVariant}
         onComplete={() => setStageEvent(null)}
-      />
-
-      {/* LOCKED SIX BENCHMARK (SixPrototypeStage — crisp solid stadium backdrop!) */}
-      <SixPrototypeStage
-        active={sixActive}
-        moment={SIX_BENCHMARK_SAMPLE}
-        lang={lang}
-        intensity={effectiveReduced ? 'Subtle' : 'Full'}
-        variant={stageVariant === 'scorer' ? 'scorer' : 'public'}
-        reducedMotion={effectiveReduced}
-        tier={effectiveReduced ? 'low' : deviceTier}
-        soundEnabled={soundOn}
-        hapticsEnabled={hapticsOn}
-        showDevReadout={true}
-        onExit={(ms) => {
-          setSixActive(false);
-          if (typeof ms === 'number') setLastSkipMs(Math.round(ms));
-        }}
       />
 
       {/* 1. CELEBRATIONS + PROTOTYPE CONTROLS */}
@@ -219,16 +200,11 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
             </h3>
             <p className="text-sm text-[#f5c542] font-semibold">
               {ta
-                ? 'SIX அடிச்சா ஸ்கிரீன் அதிரும் — SixPrototypeStage + CelebrationStage (SAMPLE).'
-                : 'SIX adicha screen adhiranum — exact Sports Ghuru WAAPI stages + locked SIX benchmark (SAMPLE).'}
+                ? 'SIX அடிச்சா ஸ்கிரீன் அதிரும் — நம்ம சொந்த Sports Ghuru CelebrationStage (SAMPLE).'
+                : 'SIX adicha screen adhiranum — our exact Sports Ghuru WAAPI CelebrationStage (SAMPLE).'}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {lastSkipMs !== null && (
-              <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs font-bold text-emerald-200 tabular-nums">
-                Last skip: {lastSkipMs}ms
-              </div>
-            )}
             <div className="px-4 py-2 rounded-2xl bg-[#060b19] border border-[#f5c542]/40 text-right">
               <div className="text-xs font-bold text-[#94a3b8] uppercase tracking-wider">Demo Taps</div>
               <div className="text-2xl font-extrabold text-[#f5c542] tabular-nums">{tapCount}</div>
@@ -295,17 +271,17 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
           </button>
         </div>
 
-        {/* Locked SIX Benchmark Banner (crisp UTF-8!) */}
+        {/* Signature SIX Benchmark Banner — fires our exact Sports Ghuru CelebrationStage */}
         <div className="relative z-10 rounded-2xl bg-gradient-to-r from-[#172554] via-[#060b19] to-[#064e3b] border border-[#f5c542]/50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
-              Locked Benchmark · SixPrototypeStage
+              Signature Benchmark · Sports Ghuru SIX!
             </div>
             <div className="text-lg sm:text-xl font-bold text-white">
-              {ta ? 'சிக்ஸர்! 47/1 → 53/1 (சாதனை மாதிரி)' : 'SIX! 47/1 → 53/1 — Anticipation, Hero Slam & Count-Up'}
+              {ta ? 'சிக்ஸர்! 47/1 → 53/1 — நம்ம சொந்த ஸ்டேஜ்' : 'SIX! 47/1 → 53/1 — Bat Swing, Ball Arc, Sunburst & Confetti'}
             </div>
             <p className="text-sm text-slate-300">
-              SAMPLE · Vignesh R 34* (11) · tap anywhere or X to test &lt;300ms skip latency.
+              SAMPLE · Vignesh R 34* (11) · exact Sports Ghuru celebration with Tamil slam &amp; share pill.
             </p>
           </div>
           <button
@@ -314,7 +290,7 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
             className="min-h-[48px] px-6 rounded-xl bg-[#f5c542] hover:bg-amber-300 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 shrink-0"
           >
             <Play className="w-4 h-4 fill-current" />
-            {ta ? 'SIX பெஞ்ச்மார்க் இயக்கு' : 'Play Exact SIX Benchmark'}
+            {ta ? 'SIX கொண்டாட்டம் இயக்கு' : 'Play Exact SIX Celebration'}
           </button>
         </div>
 
