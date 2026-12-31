@@ -70,8 +70,9 @@
   color: var(--sgp-ink);
   --accent: var(--sgp-yellow);
   --accent-2: var(--sgp-orange);
-  background:
-    radial-gradient(620px 460px at 50% 34%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 64%),
+  background-color: #050d22;
+  background-image:
+    radial-gradient(620px 460px at 50% 34%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 64%),
     linear-gradient(175deg, #0c2150 0%, var(--sgp-navy) 52%, #040c20 100%);
   container-type: inline-size;
   user-select: none;

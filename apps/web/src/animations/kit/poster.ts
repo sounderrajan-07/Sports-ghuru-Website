@@ -722,27 +722,30 @@ export async function generatePosterBlob(
   const section = (key: string): Section =>
     sections.get(key) as Section;
 
-  /* Header ------------------------------------------------------- */
+  /* Header — real Diamond Spark Ghuru Eye PNG logo ----------------- */
   {
     const s = section("header");
     const cy = s.y + s.height / 2;
-    const label = "S P O R T S   G H U R U";
-    const fontSize = fitSingleLineSize(ctx, label, 800, 44, contentW, 24);
+    const label = "SPORTS GHURU";
+    const fontSize = fitSingleLineSize(ctx, label, 800, 50, contentW - 110, 26);
     setFont(ctx, 800, fontSize);
-    ctx.fillStyle = WHITE;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    // Diamond sits left of the wordmark when there is room.
     const textW = ctx.measureText(label).width;
-    drawDiamondSpark(
-      ctx,
-      centreX - textW / 2 - 64,
-      cy,
-      Math.min(30, s.height * 0.26),
-    );
-    ctx.fillText(label, centreX + 18, cy);
+    const logoSize = Math.min(82, s.height * 0.72);
+    const gap = 22;
+    const totalW = logoSize + gap + textW;
+    const startX = centreX - totalW / 2;
+    const brandImg = await loadImage("/brand/sports-ghuru-mark.png");
+    if (brandImg) {
+      ctx.drawImage(brandImg, startX, cy - logoSize / 2, logoSize, logoSize);
+    } else {
+      drawDiamondSpark(ctx, startX + logoSize / 2, cy, Math.min(30, s.height * 0.26));
+    }
+    ctx.fillStyle = WHITE;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, startX + logoSize + gap, cy);
     // Accent rule under the header.
-    const ruleW = Math.min(contentW, textW + 190);
+    const ruleW = Math.min(contentW, totalW + 140);
     const ruleGrad = ctx.createLinearGradient(
       centreX - ruleW / 2,
       0,
@@ -935,22 +938,22 @@ export async function generatePosterBlob(
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
 
-    const handleSize = fitSingleLineSize(ctx, handle, 800, 52, textW, 24);
+    const handleSize = fitSingleLineSize(ctx, handle, 800, 46, textW, 24);
     setFont(ctx, 800, handleSize);
     ctx.fillStyle = WHITE;
-    ctx.fillText(handle, textX, s.y + s.height * 0.34);
+    ctx.fillText(handle, textX, s.y + s.height * 0.24);
 
-    const scanLabel = "Scan to view profile";
-    const scanSize = fitSingleLineSize(ctx, scanLabel, 600, 36, textW, 20);
+    const scanLabel = "Scan to open Sports Ghuru";
+    const scanSize = fitSingleLineSize(ctx, scanLabel, 600, 32, textW, 20);
     setFont(ctx, 600, scanSize);
     ctx.fillStyle = rgba(hexToRgb(CYAN) as Rgb, 0.95);
-    ctx.fillText(scanLabel, textX, s.y + s.height * 0.56);
+    ctx.fillText(scanLabel, textX, s.y + s.height * 0.54);
 
-    const footerSize = fitSingleLineSize(ctx, footer, 600, 34, textW, 18);
+    const footerSize = fitSingleLineSize(ctx, footer, 600, 30, textW, 18);
     setFont(ctx, 600, footerSize);
     ctx.fillStyle = "rgba(255,255,255,0.72)";
     if (ctx.measureText(footer).width <= textW) {
-      ctx.fillText(footer, textX, s.y + s.height * 0.78);
+      ctx.fillText(footer, textX, s.y + s.height * 0.8);
     } else {
       // Wrap left-aligned rather than truncating the footer.
       ctx.textBaseline = "top";

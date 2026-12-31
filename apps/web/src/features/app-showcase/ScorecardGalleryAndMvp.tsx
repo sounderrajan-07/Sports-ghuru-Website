@@ -714,14 +714,27 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
               setFinaleEmbedded(true);
               setFinaleOpen(true);
             }}
-            className="w-full min-h-[140px] rounded-2xl bg-[#060b19] border border-dashed border-amber-400/40 hover:border-amber-400 text-center p-6 flex flex-col items-center justify-center gap-2 transition-colors"
+            className="w-full rounded-2xl border border-[#f5c542]/45 hover:border-[#f5c542] text-left p-6 sm:p-8 transition-all flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl"
+            style={{ background: 'linear-gradient(125deg, #271a05 0%, #060b19 52%, #052e27 100%)' }}
           >
-            <Play className="w-8 h-8 text-amber-400" />
-            <span className="text-base font-bold text-white">
-              Tap to launch the 3-phase After-Match Finale (SAMPLE Chennai XI Win)
-            </span>
-            <span className="text-sm text-[#94a3b8]">
-              Winner slam EN/TA → MVP points count-up → Downloadable 1080×1350 PNG
+            <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+              <div className="w-20 h-20 rounded-3xl bg-[#f5c542]/15 border border-[#f5c542]/50 flex items-center justify-center shrink-0 shadow-[0_0_40px_rgba(245,197,66,0.28)]">
+                <Trophy className="w-10 h-10 text-[#f5c542]" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#f5c542]">
+                  SAMPLE · 3-Phase Finale Experience
+                </div>
+                <div className="as-display-italic text-2xl sm:text-3xl font-bold text-white uppercase leading-tight">
+                  Chennai XI Won by 14 Runs · MVP 88 pts
+                </div>
+                <p className="text-sm text-[#94a3b8]">
+                  Phase 1: Trophy &amp; Winner Slam (EN/TA) → Phase 2: MVP Points Count-Up → Phase 3: 1080×1350 Scorecard PNG
+                </p>
+              </div>
+            </div>
+            <span className="min-h-[48px] px-6 rounded-xl bg-[#f5c542] hover:bg-amber-300 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 shrink-0">
+              <Play className="w-4 h-4 fill-current" /> Launch Finale
             </span>
           </button>
         )}

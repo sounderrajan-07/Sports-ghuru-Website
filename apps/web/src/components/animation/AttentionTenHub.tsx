@@ -195,31 +195,42 @@ export const AttentionTenHub: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto pr-0.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-0.5">
         {ATT_ITEMS.map((item) => (
           <button
             key={item.key}
             type="button"
             onClick={() => setActive(item.key)}
-            className="relative overflow-hidden rounded-2xl p-3.5 text-left text-white shadow-xl border border-white/25 active:scale-[0.97] transition flex flex-col gap-1 min-h-[126px]"
-            style={{ background: item.bg }}
+            className="group relative overflow-hidden rounded-2xl p-4 text-left bg-[#0b1220] hover:bg-[#111c33] border border-slate-700/80 hover:border-cyan-400/60 shadow-lg active:scale-[0.98] transition flex flex-col gap-1.5 min-h-[126px]"
           >
-            {/* Huge subtle background rank numeral matching recording Frame 1 */}
+            {/* Subtle top accent stripe matching hook colour */}
             <span
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -top-2 right-2 font-black leading-none text-black/20 text-[76px]"
+              className="absolute inset-x-0 top-0 h-1.5"
+              style={{ background: item.bg }}
+            />
+            {/* Soft corner glow */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-20 blur-2xl group-hover:opacity-35 transition-opacity"
+              style={{ background: item.bg }}
+            />
+            {/* Huge subtle background rank numeral */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -bottom-2 right-3 font-black leading-none text-slate-700/35 text-[72px]"
               style={{ fontFamily: 'var(--sgp-display)' }}
             >
               {item.rank}
             </span>
-            <span className="relative z-10 inline-flex self-start px-2 py-0.5 rounded-full bg-black/25 text-[9.5px] font-black uppercase tracking-wider">
+            <span className="relative z-10 inline-flex self-start px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
               #{item.rank}
             </span>
-            <span className="relative z-10 font-bold uppercase text-lg leading-[1.02] text-white drop-shadow pr-6" style={{ fontFamily: 'var(--sgp-display)' }}>
+            <span className="relative z-10 font-bold uppercase text-xl leading-tight text-white pr-8" style={{ fontFamily: 'var(--sgp-display)' }}>
               {item.title}
             </span>
-            <span className="relative z-10 text-[11px] font-bold text-white/95 drop-shadow-sm" lang="ta">{item.ta}</span>
-            <span className="relative z-10 text-[9.5px] font-extrabold uppercase tracking-wide text-white/85 mt-auto pt-1">{item.desc}</span>
+            <span className="relative z-10 text-xs font-bold text-cyan-300" lang="ta">{item.ta}</span>
+            <span className="relative z-10 text-xs font-semibold text-slate-300 mt-auto pt-1">{item.desc}</span>
           </button>
         ))}
       </div>

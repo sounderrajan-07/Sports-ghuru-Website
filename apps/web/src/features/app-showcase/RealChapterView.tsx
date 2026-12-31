@@ -426,19 +426,31 @@ export const RealChapterView: React.FC<{
     case 'celebrations':
     default:
       return (
-        <div className="rounded-2xl bg-[#060b19] border border-slate-700 p-5 space-y-4 text-center">
-          <div className="flex items-center justify-center gap-3">
-            <HeroObject kind="cricket-ball" size={48} />
-            <HeroObject kind="trophy" size={52} />
-            <HeroObject kind="football" size={46} />
+        <div
+          className="rounded-2xl border border-[#f5c542]/35 p-6 space-y-4 text-center"
+          style={{ background: 'linear-gradient(145deg, #0d214a 0%, #060b19 55%, #072d28 100%)' }}
+        >
+          <div className="flex items-center justify-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-[#0b1220] border border-slate-700 flex items-center justify-center shadow-lg">
+              <HeroObject kind="cricket-ball" size={44} />
+            </div>
+            <div className="w-20 h-20 rounded-2xl bg-[#f5c542]/15 border border-[#f5c542]/50 flex items-center justify-center shadow-xl">
+              <HeroObject kind="trophy" size={52} />
+            </div>
+            <div className="w-16 h-16 rounded-2xl bg-[#0b1220] border border-slate-700 flex items-center justify-center shadow-lg">
+              <HeroObject kind="football" size={44} />
+            </div>
           </div>
-          <div className="text-lg font-bold text-white font-['Oswald'] uppercase">
+          <div className="as-display-italic text-xl font-bold text-white uppercase">
             136 Kit Animations · 7 Clocks · Top 10 Hooks
           </div>
+          <p className="text-xs text-[#94a3b8]">
+            Exact Sports Ghuru WAAPI celebrations with EN/தமிழ் hero slams and tap-to-skip.
+          </p>
           <button
             type="button"
             onClick={onJumpToDemos}
-            className="min-h-[44px] px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2"
+            className="min-h-[44px] px-5 rounded-xl bg-[#f5c542] hover:bg-amber-300 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2"
           >
             <Play className="w-4 h-4 fill-current" /> Launch Live Celebration Arena
           </button>

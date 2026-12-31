@@ -14,6 +14,7 @@ import {
   Star,
   Trophy,
   Users,
+  X,
 } from 'lucide-react';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
 import { HeroObject, type HeroKind } from '../../animations/kit/index.js';
@@ -81,6 +82,7 @@ export const AppShowcasePage: React.FC = () => {
   const [popupSource, setPopupSource] = useState('hero_cta');
   const [popupTrigger, setPopupTrigger] = useState<'cta' | 'timed' | 'exit_intent'>('cta');
   const [showSticky, setShowSticky] = useState(false);
+  const [stickyDismissed, setStickyDismissed] = useState(false);
   const [alreadyNotified, setAlreadyNotified] = useState(false);
   const [activeRole, setActiveRole] = useState(ROLE_ITEMS[0].id);
   const [openRoleMobile, setOpenRoleMobile] = useState(ROLE_ITEMS[0].id);
@@ -344,26 +346,26 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. MARQUEE 12-SPORT STRIP (Real HeroObject artwork, tap fires CelebrationStage!) */}
-      <section className="py-6 border-y border-slate-800 bg-[#0b1220] overflow-hidden space-y-3">
+      {/* 2. MARQUEE 12-SPORT STRIP (Sleek Diamond Spark broadcast ribbon — tap fires CelebrationStage!) */}
+      <section className="py-5 border-y border-cyan-400/15 bg-gradient-to-r from-[#071226] via-[#0b1830] to-[#062426] overflow-hidden space-y-3">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#94a3b8]">
-            Tap any sport to fire its real celebration{' '}
-            <span className="text-cyan-300 normal-case tracking-normal">· Un sport, un moment.</span>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-300 flex items-center gap-2">
+            <span className="w-2 h-2 rotate-45 bg-[#f5c542] inline-block" aria-hidden="true" />
+            12 Sports · Tap Any Sport to Play Its Real Celebration
           </p>
           <button
             type="button"
             onClick={() => setMarqueePaused((p) => !p)}
             aria-label={marqueePaused ? 'Resume 12-sport marquee' : 'Pause 12-sport marquee'}
-            className="min-h-[36px] px-3 rounded-full bg-[#0f172a] border border-slate-700 text-xs font-bold text-cyan-200 inline-flex items-center gap-1.5"
+            className="min-h-[34px] px-3 rounded-full bg-[#060b19] border border-slate-700 hover:border-cyan-400/60 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5"
           >
-            {marqueePaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            {marqueePaused ? 'Play Strip' : 'Pause Strip'}
+            {marqueePaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+            {marqueePaused ? 'Play' : 'Pause'}
           </button>
         </div>
         <div className="as-marquee-wrap">
           <div
-            className="as-marquee-track gap-3 pr-3"
+            className="as-marquee-track gap-4 pr-4"
             style={{ animationPlayState: marqueePaused ? 'paused' : undefined }}
           >
             {[...EXACT_12_SPORTS, ...EXACT_12_SPORTS].map((sport, i) => {
@@ -375,10 +377,14 @@ export const AppShowcasePage: React.FC = () => {
                   aria-hidden={i >= EXACT_12_SPORTS.length}
                   tabIndex={i >= EXACT_12_SPORTS.length ? -1 : 0}
                   onClick={() => fireMarqueeSport(sport)}
-                  className="min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 inline-flex items-center gap-2.5 text-sm font-bold text-[#f8fafc] whitespace-nowrap transition-colors shrink-0"
+                  className="group min-h-[46px] pl-2 pr-4 py-1.5 rounded-full bg-[#060b19]/90 hover:bg-[#11203b] border border-slate-700/80 hover:border-[#f5c542]/70 inline-flex items-center gap-2.5 text-white whitespace-nowrap transition-colors shrink-0"
                 >
-                  <HeroObject kind={meta.hero} size={28} />
-                  <span>{sport}</span>
+                  <span className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 border border-slate-700 flex items-center justify-center shrink-0">
+                    <HeroObject kind={meta.hero} size={22} />
+                  </span>
+                  <span className="as-display-italic text-base font-bold uppercase tracking-wide group-hover:text-[#f5c542] transition-colors">
+                    {sport}
+                  </span>
                 </button>
               );
             })}
@@ -490,9 +496,9 @@ export const AppShowcasePage: React.FC = () => {
               <div
                 key={ch.id}
                 id={`chapter-${ch.id}`}
-                className="as-reveal as-panel p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+                className="as-reveal as-panel p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center overflow-hidden min-w-0"
               >
-                <div className={`lg:col-span-7 space-y-3.5 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                <div className={`lg:col-span-7 min-w-0 space-y-3.5 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">{ch.eyebrow}</span>
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${bm.className}`}>
@@ -636,52 +642,91 @@ export const AppShowcasePage: React.FC = () => {
             ))}
           </div>
 
-          <div className="as-panel p-6 sm:p-8 max-w-4xl mx-auto grid grid-cols-12 gap-6 items-center">
-            {/* Role Phone Visual */}
-            <div className="col-span-4 flex justify-center">
-              <div className="w-[180px] aspect-[9/16] rounded-[28px] border-4 border-slate-700 bg-[#060b19] p-3 flex flex-col items-center justify-between text-center shadow-2xl">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
-                  {currentRole.label}
-                </span>
-                <div className="space-y-2 flex flex-col items-center">
-                  <HeroObject
-                    kind={
-                      currentRole.id === 'player'
-                        ? 'cricket-ball'
-                        : currentRole.id === 'parent'
-                          ? 'heart'
-                          : currentRole.id === 'coach'
-                            ? 'cap'
-                            : currentRole.id === 'organiser'
-                              ? 'trophy'
-                              : currentRole.id === 'scorer'
-                                ? 'clock'
-                                : 'shield'
-                    }
-                    size={62}
-                  />
-                  <div className="text-xs font-bold text-white leading-snug">
-                    {currentRole.headline}
+          <div className="as-panel p-6 sm:p-8 max-w-5xl mx-auto grid grid-cols-12 gap-8 items-center">
+            {/* Rich Multi-Row Role Phone Dashboard Preview */}
+            <div className="col-span-5 flex justify-center">
+              <div className="w-[230px] rounded-[34px] p-[3px] bg-gradient-to-b from-slate-400/50 via-slate-700/50 to-slate-900 shadow-2xl">
+                <div className="rounded-[31px] bg-[#060b19] p-3.5 space-y-3 min-h-[360px] flex flex-col justify-between">
+                  {/* Top app header */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <GhuruEyeMark size={18} className="w-4.5 h-4.5" />
+                      <span className="text-xs font-extrabold text-white uppercase tracking-wider">
+                        {currentRole.label}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-xs font-extrabold text-emerald-300">
+                      SAMPLE
+                    </span>
+                  </div>
+
+                  {/* Hero metric band */}
+                  <div
+                    className="rounded-2xl p-3 border border-slate-700/80 flex items-center gap-3"
+                    style={{ background: 'linear-gradient(135deg, #0f254e 0%, #06282a 100%)' }}
+                  >
+                    <HeroObject
+                      kind={
+                        currentRole.id === 'player'
+                          ? 'cricket-ball'
+                          : currentRole.id === 'parent'
+                            ? 'heart'
+                            : currentRole.id === 'coach'
+                              ? 'cap'
+                              : currentRole.id === 'organiser'
+                                ? 'trophy'
+                                : currentRole.id === 'scorer'
+                                  ? 'clock'
+                                  : 'shield'
+                      }
+                      size={38}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-[#f5c542] uppercase">Sports Ghuru</div>
+                      <div className="text-xs font-bold text-white leading-tight truncate">
+                        {currentRole.label} Hub
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Realistic mini-rows tailored to role bullets */}
+                  <div className="space-y-2 flex-1">
+                    {currentRole.bullets.map((b, i) => (
+                      <div
+                        key={b}
+                        className="px-2.5 py-2 rounded-xl bg-[#0f172a] border border-slate-800 flex items-center gap-2 text-left"
+                      >
+                        <span className={`w-5 h-5 rounded-md text-xs font-black flex items-center justify-center shrink-0 ${i === 0 ? 'bg-emerald-500/20 text-emerald-300' : i === 1 ? 'bg-cyan-500/20 text-cyan-300' : 'bg-[#f5c542]/20 text-[#f5c542]'}`}>
+                          {i + 1}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-200 leading-tight line-clamp-2">
+                          {b}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="h-8 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] flex items-center justify-center text-xs font-extrabold text-slate-950">
+                    {currentRole.ctaLabel}
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-xs font-extrabold text-emerald-300">
-                  SAMPLE
-                </span>
               </div>
             </div>
 
-            <div className="col-span-8 space-y-4 text-left">
+            <div className="col-span-7 space-y-4 text-left">
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${BADGE_META[currentRole.badge].className}`}>
                 {BADGE_META[currentRole.badge].label}
               </span>
-              <h3 className="as-display text-3xl font-bold text-white uppercase">
+              <h3 className="as-display-italic text-3xl sm:text-4xl font-bold text-white uppercase leading-tight">
                 {currentRole.headline}
               </h3>
-              <p className="text-sm text-cyan-300 font-semibold">{currentRole.tanglish}</p>
-              <div className="space-y-2 pt-1">
+              <p className="text-base text-cyan-300 font-semibold">{currentRole.tanglish}</p>
+              <div className="space-y-2.5 pt-1">
                 {currentRole.bullets.map((b) => (
-                  <div key={b} className="p-3 rounded-xl bg-[#060b19] border border-slate-800 text-sm font-semibold text-slate-200 flex items-center gap-2.5">
-                    <Trophy className="w-4 h-4 text-[#f5c542] shrink-0" />
+                  <div key={b} className="p-3.5 rounded-xl bg-[#060b19] border border-slate-800 text-sm font-semibold text-slate-100 flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-lg bg-[#f5c542]/15 border border-[#f5c542]/40 flex items-center justify-center shrink-0">
+                      <Trophy className="w-4 h-4 text-[#f5c542]" />
+                    </span>
                     <span>{b}</span>
                   </div>
                 ))}
@@ -892,24 +937,34 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* STICKY MINI BAR (compact, sleek pill — never blocks reading) */}
-      {showSticky && (
-        <div className="fixed bottom-16 lg:bottom-3 inset-x-0 z-40 px-3 pointer-events-none flex justify-center">
-          <div className="pointer-events-auto w-full max-w-[420px] rounded-full bg-[#0a1626]/92 border border-cyan-400/35 backdrop-blur-md shadow-xl pl-3 pr-1.5 py-1.5 flex items-center justify-between gap-2.5">
+      {/* STICKY MINI BAR — Compact bottom-right corner on desktop (NEVER covers centred CTAs/tables!) + dismiss X */}
+      {showSticky && !stickyDismissed && (
+        <div className="fixed bottom-16 lg:bottom-4 inset-x-0 z-40 px-3 lg:px-5 pointer-events-none flex justify-center lg:justify-end">
+          <div className="pointer-events-auto w-full max-w-[390px] lg:max-w-[360px] rounded-full bg-[#0b1220]/95 border border-cyan-400/35 backdrop-blur-md shadow-2xl pl-3 pr-1.5 py-1.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <GhuruEyeMark size={24} className="w-6 h-6 shrink-0" />
-              <div className="text-xs sm:text-sm font-extrabold text-white truncate flex items-center gap-1.5">
+              <GhuruEyeMark size={22} className="w-5.5 h-5.5 shrink-0" />
+              <div className="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
                 Sports Ghuru App
                 <span className="px-1.5 py-0.5 rounded-full bg-[#f5c542] text-slate-950 text-xs font-black leading-none">SOON</span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => openNotify('sticky_cta')}
-              className="as-grad-btn min-h-[36px] px-4 rounded-full text-xs font-extrabold shrink-0"
-            >
-              {alreadyNotified ? 'On List ✓' : 'Notify Me'}
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => openNotify('sticky_cta')}
+                className="min-h-[34px] px-3.5 rounded-full bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] text-slate-950 text-xs font-extrabold"
+              >
+                {alreadyNotified ? 'On List' : 'Notify Me'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStickyDismissed(true)}
+                aria-label="Dismiss app bar"
+                className="w-8 h-8 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       )}
