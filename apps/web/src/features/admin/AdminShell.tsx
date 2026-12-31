@@ -35,6 +35,7 @@ export type AdminSectionId =
   | 'overview'
   | 'growth-trust'
   | 'app-launch'
+  | 'avatars'
   | 'news'
   | 'media'
   | 'banners'
@@ -123,6 +124,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
         { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
         { id: 'growth-trust', label: 'Growth & Trust', icon: ShieldAlert },
         { id: 'app-launch', label: 'App Launch List', icon: Smartphone },
+        { id: 'avatars', label: 'Avatar Moderation', icon: ShieldAlert },
       ],
     },
     {

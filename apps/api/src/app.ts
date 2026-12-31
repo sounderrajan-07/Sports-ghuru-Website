@@ -37,6 +37,7 @@ import { curationRoutes } from './modules/curation/curation.routes.js';
 import { aiStudioRoutes } from './modules/ai-studio/ai-studio.routes.js';
 import { inviteRoutes } from './modules/invites/invites.routes.js';
 import { appLaunchRoutes, appLaunchAdminRoutes } from './modules/app-launch/app-launch.routes.js';
+import { avatarStudioRoutes, avatarModerationAdminRoutes } from './modules/avatar-studio/avatar-studio.routes.js';
 import { ogRoutes } from './modules/og/og.routes.js';
 import { getPublicSettingsPayload } from './modules/settings/settings.service.js';
 
@@ -210,6 +211,8 @@ export function createApp() {
   app.use('/api/v1/invites', inviteRoutes);
   app.use('/api/v1/app-launch', appLaunchRoutes);
   app.use('/api/v1/admin/app-launch', appLaunchAdminRoutes);
+  app.use('/api/v1/avatar-studio', avatarStudioRoutes);
+  app.use('/api/v1/admin/avatars', avatarModerationAdminRoutes);
   app.use('/api/v1/og', ogRoutes);
   // Crawler rewrite target from vercel.json (WhatsApp / Facebook / X / Telegram / LinkedIn previews)
   app.use('/', ogRoutes);

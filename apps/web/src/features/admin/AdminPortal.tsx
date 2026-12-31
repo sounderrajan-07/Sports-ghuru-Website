@@ -10,6 +10,7 @@ import { AdminShell, AdminSectionId } from './AdminShell.js';
 import { AdminCommandDashboard, CommandCenterData } from './AdminCommandDashboard.js';
 import { AdminGrowthTrustPanel } from './AdminGrowthTrustPanel.js';
 import { AppLaunchSubscribersPanel } from './AppLaunchSubscribersPanel.js';
+import { AvatarModerationPanel } from './AvatarModerationPanel.js';
 import { ArticlesCmsPanel } from './ArticlesCmsPanel.js';
 import { MediaLibraryPanel } from './MediaLibraryPanel.js';
 import { AdminQueuesPanel } from './AdminQueuesPanel.js';
@@ -52,6 +53,7 @@ export const AdminPortal: React.FC = () => {
     'overview',
     'growth-trust',
     'app-launch',
+    'avatars',
     'news',
     'media',
     'banners',
@@ -522,6 +524,7 @@ export const AdminPortal: React.FC = () => {
         )}
 
         {activeTab === 'app-launch' && <AppLaunchSubscribersPanel />}
+        {activeTab === 'avatars' && <AvatarModerationPanel />}
 
         {/* TAB 1: NEWS MANAGEMENT */}
         {activeTab === 'news' && (

@@ -1732,5 +1732,38 @@ model AppLaunchSubscriber {
   @@index([role])
 }
 
+model AthleteAvatar {
+  id                 String    @id @default(uuid())
+  userId             String    @unique
+  displayName        String    @default("")
+  sport              String    @default("Cricket")
+  jerseyNumber       String?
+  haloColor          String    @default("#06b6d4")
+  teamColor          String    @default("#1d4ed8")
+  area               String?
+  originalDataUrl    String?
+  framedDataUrl      String?
+  posterCacheDataUrl String?
+  isPrivate          Boolean   @default(true)
+  publicOptIn        Boolean   @default(false)
+  consentAt          DateTime  @default(now())
+  consentVersion     String    @default("avatar-v1-2026-12")
+  isUnder18          Boolean   @default(false)
+  guardianName       String?
+  guardianConsentAt  DateTime?
+  moderationStatus   String    @default("PRIVATE") // PRIVATE | PENDING_REVIEW | APPROVED | REJECTED
+  moderationReason   String?
+  moderatedByUserId  String?
+  moderatedAt        DateTime?
+  reportCount        Int       @default(0)
+  lastReportReason   String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([moderationStatus, updatedAt])
+  @@index([publicOptIn, moderationStatus])
+}
+
+
 
 
