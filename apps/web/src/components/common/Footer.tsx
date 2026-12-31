@@ -21,6 +21,14 @@ export const Footer: React.FC = () => {
               <ShieldCheck className="w-4 h-4 shrink-0" />
               Verified Academies &amp; Guardian-First Child Safety
             </div>
+            <div>
+              <Link
+                to="/app"
+                className="inline-flex items-center gap-2 text-xs font-extrabold text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/35 px-3.5 py-2 rounded-xl transition-colors"
+              >
+                Sports Ghuru App — Coming Soon on Google Play →
+              </Link>
+            </div>
             <div className="text-xs text-slate-500 pt-1">
               Editorial partners:{' '}
               <span className="text-slate-300 font-semibold">News Ghuru</span> &amp;{' '}

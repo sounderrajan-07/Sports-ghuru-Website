@@ -17,6 +17,7 @@ import { AnimationProvider } from './animations/kit/AnimationProvider.js';
 // Static per-section titles/descriptions (detail pages override via useSeo).
 const ROUTE_SEO: Array<[RegExp, string, string]> = [
   [/^\/$/, DEFAULT_TITLE, DEFAULT_DESCRIPTION],
+  [/^\/app/, 'Sports Ghuru App — Coming Soon', 'The Sports Ghuru app is launching soon. Live scoring for 12 sports, 136 celebrations, MVP posters and academy trials.'],
   [/^\/news\//, 'Sports News', 'Latest Tamil Nadu sports news, results and stories.'],
   [/^\/news/, 'Sports News', 'Latest Tamil Nadu sports news, results and stories.'],
   [/^\/scores/, 'Live Scores', 'Live scores and fixtures across cricket, football, kabaddi, badminton, tennis, basketball and volleyball.'],
@@ -113,6 +114,7 @@ const NotificationsPage = lazyNamed(() => import('./features/notifications/Notif
 const CoursesPage = lazyNamed(() => import('./features/courses/CoursesPage.js'), 'CoursesPage');
 const CourseDetailPage = lazyNamed(() => import('./features/courses/CoursesPage.js'), 'CourseDetailPage');
 const OfficialsPage = lazyNamed(() => import('./features/officials/OfficialsPage.js'), 'OfficialsPage');
+const AppShowcasePage = lazyNamed(() => import('./features/app-showcase/AppShowcasePage.js'), 'AppShowcasePage');
 const PrivacyPolicyPage = lazyNamed(() => import('./features/legal/LegalPages.js'), 'PrivacyPolicyPage');
 const TermsOfServicePage = lazyNamed(() => import('./features/legal/LegalPages.js'), 'TermsOfServicePage');
 const RefundPolicyPage = lazyNamed(() => import('./features/legal/LegalPages.js'), 'RefundPolicyPage');
@@ -220,6 +222,9 @@ const MainApp: React.FC = () => {
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/app" element={featureFlags.app_showcase_enabled === false ? <Navigate to="/" replace /> : <AppShowcasePage />} />
+            <Route path="/download" element={<Navigate to="/app" replace />} />
+            <Route path="/mobile-app" element={<Navigate to="/app" replace />} />
             <Route path="/news" element={<NewsListPage />} />
             <Route path="/news/:slug" element={<NewsDetailPage />} />
             <Route path="/scores" element={<LiveScoreCenterPage />} />

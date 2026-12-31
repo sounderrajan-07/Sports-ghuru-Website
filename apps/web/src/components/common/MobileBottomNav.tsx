@@ -10,6 +10,7 @@ import {
   MapPin,
   Trophy,
   PlayCircle,
+  Smartphone,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { BottomSheet } from '../ui/BottomSheet.js';
@@ -68,13 +69,16 @@ export const MobileBottomNav: React.FC = () => {
         </Link>
 
         <Link
-          to="/scores"
-          className={`touch-target flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors min-w-[56px] ${
-            path.startsWith('/scores') ? 'sg-nav-active bg-[var(--sg-chip-bg)]' : 'text-slate-400 hover:text-slate-200'
+          to="/app"
+          className={`touch-target relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors min-w-[56px] ${
+            path.startsWith('/app') ? 'text-amber-300 bg-amber-400/15' : 'text-amber-300/90 hover:text-amber-200'
           }`}
         >
-          <Radio className={`w-5 h-5 ${path.startsWith('/scores') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-xs font-bold tracking-tight">Scores</span>
+          <span className="absolute -top-0.5 right-0.5 px-1 rounded bg-amber-400 text-slate-950 text-[9px] font-black leading-tight">
+            SOON
+          </span>
+          <Smartphone className="w-5 h-5 stroke-2" />
+          <span className="text-xs font-bold tracking-tight">App</span>
         </Link>
 
         {/* Central Book / Play Trigger (Web conversion focus) */}
@@ -95,13 +99,13 @@ export const MobileBottomNav: React.FC = () => {
         </button>
 
         <Link
-          to="/news"
+          to="/scores"
           className={`touch-target flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl transition-colors min-w-[56px] ${
-            path.startsWith('/news') ? 'sg-nav-active bg-[var(--sg-chip-bg)]' : 'text-slate-400 hover:text-slate-200'
+            path.startsWith('/scores') ? 'sg-nav-active bg-[var(--sg-chip-bg)]' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Newspaper className={`w-5 h-5 ${path.startsWith('/news') ? 'stroke-[2.5]' : 'stroke-2'}`} />
-          <span className="text-xs font-bold tracking-tight">News</span>
+          <Radio className={`w-5 h-5 ${path.startsWith('/scores') ? 'stroke-[2.5]' : 'stroke-2'}`} />
+          <span className="text-xs font-bold tracking-tight">Scores</span>
         </Link>
 
         <Link

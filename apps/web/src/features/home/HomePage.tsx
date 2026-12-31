@@ -1060,17 +1060,15 @@ export const HomePage: React.FC = () => {
               Sports Ghuru Android App — Offline Scoring, Celebrations &amp; Instant Alerts
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              The website stays open forever with zero login wall. Our dedicated mobile app for ground-level offline scoring, full-screen celebrations, and push notifications is publishing in 1 month.
+              The website stays open forever with zero login wall. Explore the dedicated Sports Ghuru app showcase for live scoring across 12 sports, 136 celebrations, MVP posters, and academy trials — launching soon.
             </p>
           </div>
-          <a
-            href={`https://wa.me/${((import.meta as any).env?.VITE_SUPPORT_WHATSAPP || '919840112233').replace(/[^\d]/g, '')}?text=${encodeURIComponent('Hi Sports Ghuru, please notify me when the Android app launches on Play Store!')}`}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/app"
             className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-black text-xs inline-flex items-center justify-center gap-2 shrink-0 transition-all"
           >
-            <MessageCircle className="w-4 h-4" /> Notify Me on WhatsApp
-          </a>
+            <Smartphone className="w-4 h-4" /> Explore App Showcase
+          </Link>
         </div>
       </section>
 

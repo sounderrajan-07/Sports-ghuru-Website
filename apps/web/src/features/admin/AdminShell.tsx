@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Search,
   Settings,
+  Smartphone,
   Shield,
   ShieldAlert,
   ShieldCheck,
@@ -33,6 +34,7 @@ import { ConceptCSpeedBallLogo } from './ConceptCSpeedBallLogo.js';
 export type AdminSectionId =
   | 'overview'
   | 'growth-trust'
+  | 'app-launch'
   | 'news'
   | 'media'
   | 'banners'
@@ -120,6 +122,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       items: [
         { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
         { id: 'growth-trust', label: 'Growth & Trust', icon: ShieldAlert },
+        { id: 'app-launch', label: 'App Launch List', icon: Smartphone },
       ],
     },
     {

@@ -1707,4 +1707,30 @@ model Invite {
   @@index([mobileHash, createdAt])
 }
 
+model AppLaunchSubscriber {
+  id             String   @id @default(uuid())
+  name           String?
+  mobileE164     String?  @unique
+  email          String?  @unique
+  role           String   @default("player") // player, coach, academy_owner, tournament_organiser, scorer, parent, fan
+  channel        String   @default("whatsapp") // whatsapp, sms, email
+  platform       String   @default("android") // android
+  sportsJson     String   @default("[]")
+  city           String?
+  consentVersion String   @default("v1-2026-12")
+  consentAt      DateTime @default(now())
+  sourceCta      String   @default("hero_cta")
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  status         String   @default("subscribed") // subscribed, notified, unsubscribed, bounced
+  ipHash         String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([role])
+}
+
+
 

@@ -9,6 +9,7 @@ import { AdminLoginPage } from './AdminLoginPage.js';
 import { AdminShell, AdminSectionId } from './AdminShell.js';
 import { AdminCommandDashboard, CommandCenterData } from './AdminCommandDashboard.js';
 import { AdminGrowthTrustPanel } from './AdminGrowthTrustPanel.js';
+import { AppLaunchSubscribersPanel } from './AppLaunchSubscribersPanel.js';
 import { ArticlesCmsPanel } from './ArticlesCmsPanel.js';
 import { MediaLibraryPanel } from './MediaLibraryPanel.js';
 import { AdminQueuesPanel } from './AdminQueuesPanel.js';
@@ -50,6 +51,7 @@ export const AdminPortal: React.FC = () => {
   const VALID_ADMIN_SECTIONS: AdminSectionId[] = [
     'overview',
     'growth-trust',
+    'app-launch',
     'news',
     'media',
     'banners',
@@ -518,6 +520,8 @@ export const AdminPortal: React.FC = () => {
         {activeTab === 'growth-trust' && (
           <AdminGrowthTrustPanel onDrillDown={handleDrillDown} />
         )}
+
+        {activeTab === 'app-launch' && <AppLaunchSubscribersPanel />}
 
         {/* TAB 1: NEWS MANAGEMENT */}
         {activeTab === 'news' && (

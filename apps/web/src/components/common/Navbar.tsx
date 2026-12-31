@@ -23,6 +23,7 @@ import {
   Building2,
   MapPin,
   BarChart3,
+  Smartphone,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { PersonalizeModal } from './PersonalizeModal.js';
@@ -33,6 +34,7 @@ import { GhuruFullLogo } from './GhuruEyeLogo.js';
 
 function getPageContextLabel(pathname: string): string {
   if (pathname === '/') return 'Home';
+  if (pathname.startsWith('/app')) return 'App';
   if (pathname.startsWith('/scores')) return 'Live Scores';
   if (pathname.startsWith('/matches')) return 'Match Center';
   if (pathname.startsWith('/teams')) return 'Teams';
@@ -58,11 +60,13 @@ interface NavItem {
   accent: string;
   tier?: 'xl';
   liveDot?: boolean;
+  soonPill?: boolean;
   match: (pathname: string) => boolean;
 }
 
 const PRIMARY_NAV: NavItem[] = [
   { to: '/', label: 'Home', Icon: Home, iconClass: '', accent: '', match: (p) => p === '/' },
+  { to: '/app', label: 'App', Icon: Smartphone, iconClass: 'text-amber-300', accent: '', soonPill: true, match: (p) => p.startsWith('/app') },
   { to: '/scores', label: 'Live Scores', liveDot: true, iconClass: '', accent: '', match: (p) => p.startsWith('/scores') },
   { to: '/academies', label: 'Academies', Icon: Search, iconClass: '', accent: '', match: (p) => p.startsWith('/academies') },
   { to: '/tournaments', label: 'Tournaments', Icon: Trophy, iconClass: '', accent: '', match: (p) => p.startsWith('/tournaments') },
@@ -145,7 +149,7 @@ export const Navbar: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 aria-current={item.match(location.pathname) ? 'page' : undefined}
-                className={`shrink-0 px-3 py-2.5 text-sm xl:text-[13px] 2xl:text-sm 2xl:px-4 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 ${item.tier === 'xl' ? 'hidden xl:flex ' : ''} hover:bg-[var(--sg-chip-bg)] ${item.match(location.pathname) ? 'sg-nav-active' : 'sg-text-ink'}`}
+                className={`shrink-0 px-3 py-2.5 text-sm xl:text-[13px] 2xl:text-sm 2xl:px-4 font-bold rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 ${item.tier === 'xl' ? 'hidden xl:flex ' : ''} ${item.soonPill ? 'bg-amber-400/10 border border-amber-400/35 hover:bg-amber-400/20' : 'hover:bg-[var(--sg-chip-bg)]'} ${item.match(location.pathname) ? 'sg-nav-active' : 'sg-text-ink'}`}
               >
                 {item.liveDot ? (
                   <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -156,6 +160,11 @@ export const Navbar: React.FC = () => {
                   <item.Icon className={`w-3.5 h-3.5 shrink-0 ${item.iconClass}`} aria-hidden="true" />
                 ) : null}
                 {item.label}
+                {item.soonPill && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold leading-none tracking-wider">
+                    SOON
+                  </span>
+                )}
               </Link>
             ))}
             <div className="relative shrink-0">
