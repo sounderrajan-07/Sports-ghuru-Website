@@ -266,81 +266,118 @@ export const AppShowcasePage: React.FC = () => {
     <div className="app-showcase min-h-screen pb-20 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
-      {/* 1. HERO (Matches exact PLAY. SCORE. SHOWCASE. design!) */}
-      <section ref={heroRef} className="relative overflow-x-clip pt-10 pb-14 sm:pt-14 sm:pb-20 px-4 sm:px-6 lg:px-8">
+      {/* 1. HERO — Stadium Night Launch Stage (Full above-the-fold fit!) */}
+      <section
+        ref={heroRef}
+        className="as-hero-stage relative overflow-x-clip overflow-y-clip pt-7 pb-10 sm:pt-9 sm:pb-12 lg:pt-10 lg:pb-12 px-4 sm:px-6 lg:px-8"
+      >
         <div className="as-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
-        <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left as-hero-enter">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-[0.16em]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              Launching Soon on Google Play
+        <div className="as-hero-beams" aria-hidden="true"><i /><i /><i /></div>
+        <div className="as-hero-slashes" aria-hidden="true" />
+
+        {/* Giant subtle GhuruEyeMark watermark anchoring right stadium depth */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:flex items-center justify-center absolute right-[4%] top-1/2 -translate-y-1/2 opacity-[0.06] scale-[4.2]"
+        >
+          <GhuruEyeMark size={120} />
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          <div className="lg:col-span-6 space-y-4 sm:space-y-5 text-center lg:text-left as-hero-enter">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold uppercase tracking-[0.16em] shadow-[0_0_24px_rgba(16,185,129,0.2)]">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              Launching Soon on Google Play · Chennai
             </div>
 
-            <h1 className="as-display-italic text-[52px] sm:text-[68px] lg:text-[84px] leading-[0.94] font-bold uppercase">
-              <span className="block text-[#f8fafc]">PLAY.</span>
-              <span className="block as-grad-text">SCORE.</span>
-              <span className="block text-[#f5c542]">SHOWCASE.</span>
-            </h1>
+            <div className="space-y-2">
+              <h1 className="as-display-italic text-[52px] sm:text-[66px] lg:text-[78px] leading-[0.9] font-bold uppercase tracking-tight">
+                <span className="block text-[#f8fafc] drop-shadow-[0_6px_24px_rgba(255,255,255,0.12)]">
+                  PLAY.
+                </span>
+                <span className="block as-grad-text drop-shadow-[0_10px_28px_rgba(6,182,212,0.28)]">
+                  SCORE.
+                </span>
+                <span className="block text-[#f5c542] as-hero-gold-underline">
+                  SHOWCASE.
+                </span>
+              </h1>
+              <p className="text-sm sm:text-base font-bold text-cyan-200/95 pt-1" lang="ta">
+                உங்கள் ஆட்டம். உங்கள் அடையாளம். Every match feels like a final.
+              </p>
+            </div>
 
-            <p className="text-base sm:text-lg text-[#94a3b8] leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Chennai&apos;s own multi-sport app is almost here.{' '}
-              <strong className="text-[#f8fafc]">Live scoring for 12 sports</strong>, athlete passports, academy trials, turf booking, tournaments, posters and celebrations that make every match feel like a final — in{' '}
-              <strong className="text-[#f8fafc]">English, Tamil &amp; Tanglish</strong>.
+            <p className="text-sm sm:text-[16px] text-slate-300 leading-relaxed max-w-lg mx-auto lg:mx-0">
+              Chennai&apos;s own multi-sport app brings{' '}
+              <strong className="text-white">live scoring for 12 sports</strong>,{' '}
+              <strong className="text-[#f5c542]">136 real celebrations</strong>, HD MVP posters, athlete passports &amp; academy trials — in{' '}
+              <strong className="text-white">English, Tamil &amp; Tanglish</strong>.
             </p>
 
-            {/* Primary CTAs — Store control is a <button>, ZERO external store URLs */}
+            {/* Clear Primary → Secondary → Tertiary CTA hierarchy */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1 justify-center lg:justify-start">
               <button
                 type="button"
                 onClick={() => openNotify('hero_cta')}
-                className="min-h-[58px] px-5 rounded-2xl bg-[#0b1220] hover:bg-slate-800 border border-slate-600 text-left inline-flex items-center justify-center sm:justify-start gap-3 transition shadow-xl"
+                className="as-grad-btn min-h-[54px] px-6 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-[0_14px_34px_rgba(6,182,212,0.34)]"
               >
-                <GooglePlayTriangleIcon className="w-6 h-6 shrink-0" />
+                <Bell className="w-4 h-4 shrink-0" />
+                Notify Me on Launch
+              </button>
+              <button
+                type="button"
+                onClick={() => openNotify('hero_cta')}
+                className="min-h-[54px] px-5 rounded-2xl bg-[#0b1220]/90 hover:bg-slate-800 border border-[#f5c542]/45 text-left inline-flex items-center justify-center sm:justify-start gap-2.5 transition shadow-lg"
+              >
+                <GooglePlayTriangleIcon className="w-5 h-5 shrink-0" />
                 <span className="leading-tight">
                   <span className="block text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
-                    Soon Available On
+                    Soon On
                   </span>
-                  <span className="block text-base font-extrabold text-white">
+                  <span className="block text-sm font-extrabold text-white">
                     Google Play
                   </span>
                 </span>
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm">
               <a
                 href="#inside"
-                className="min-h-[58px] px-6 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-[#f8fafc] font-bold text-sm inline-flex items-center justify-center gap-2 transition"
+                className="font-bold text-slate-200 hover:text-white inline-flex items-center gap-1 transition"
               >
                 Take the app tour ↓
               </a>
-            </div>
-
-            <div className="pt-0.5">
-              <Link to="/" className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1">
-                Already on the web? Explore Sports Ghuru <ArrowRight className="w-4 h-4" />
+              <span className="hidden sm:inline text-slate-600" aria-hidden="true">|</span>
+              <Link to="/" className="font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1">
+                Already on the web? Explore <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {/* Exact Count-Gate Fact Chips (Owner Update v3: Create Your Avatar) */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-2 justify-center lg:justify-start">
+            {/* Bold Above-The-Fold Fact Stat Strip (Oswald tabular numbers!) */}
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 pt-2 max-w-lg mx-auto lg:mx-0">
               {[
-                '12 Sports',
-                '136 Celebrations',
-                'Create Your Avatar',
-                'Chennai-First',
-              ].map((chip) => (
-                <span
-                  key={chip}
-                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-sm font-bold text-[#f8fafc] tabular-nums"
+                { value: '12', label: 'Sports', accent: 'text-white' },
+                { value: '136', label: 'Celebrations', accent: 'text-[#f5c542]' },
+                { value: 'DIY', label: 'Your Avatar', accent: 'text-cyan-300' },
+                { value: 'CHN', label: 'Built First', accent: 'text-emerald-300' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="px-2 py-2.5 rounded-2xl bg-[#0b1220]/85 border border-slate-700/80 text-center shadow-inner"
                 >
-                  {chip}
-                </span>
+                  <div className={`as-display-italic text-2xl sm:text-[26px] font-bold leading-none tabular-nums ${stat.accent}`}>
+                    {stat.value}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-slate-400 truncate">
+                    {stat.label}
+                  </div>
+                </div>
               ))}
             </div>
-            <p className="text-xs text-[#94a3b8]">
-              Honest build facts verified from source. Zero fake ratings, reviews, or download counts.
-            </p>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6 flex justify-center lg:justify-center">
             <PhoneMockup />
           </div>
         </div>

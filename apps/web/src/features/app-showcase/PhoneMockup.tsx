@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Clock, MapPin, Pause, Play, Radio, RotateCcw } from 'lucide-react';
+import { Clock, Pause, Play, Radio, RotateCcw, Sparkles, Zap } from 'lucide-react';
 import { AvatarReactions, generatePosterBlob } from '../../animations/kit/index.js';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
 import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
@@ -15,7 +15,7 @@ const SLIDES = [
 export const PhoneMockup: React.FC = () => {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: -3 });
+  const [tilt, setTilt] = useState({ rx: 2, ry: -7 });
   const [posterResultUrl, setPosterResultUrl] = useState('');
   const [posterMvpUrl, setPosterMvpUrl] = useState('');
   const [raidSecs, setRaidSecs] = useState(30);
@@ -116,8 +116,8 @@ export const PhoneMockup: React.FC = () => {
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || reducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const rx = (0.5 - (e.clientY - rect.top) / rect.height) * 6;
-    const ry = -3 + ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+    const rx = 2 + (0.5 - (e.clientY - rect.top) / rect.height) * 6;
+    const ry = -7 + ((e.clientX - rect.left) / rect.width - 0.5) * 10;
     setTilt({ rx, ry });
   };
 
@@ -129,35 +129,78 @@ export const PhoneMockup: React.FC = () => {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[390px] select-none flex flex-col items-center gap-3.5"
+      className="relative mx-auto w-full max-w-[460px] select-none flex flex-col items-center gap-3"
       style={{ perspective: '1300px' }}
       onPointerMove={handleMove}
-      onPointerLeave={() => setTilt({ rx: 0, ry: -3 })}
+      onPointerLeave={() => setTilt({ rx: 2, ry: -7 })}
     >
-      {/* Non-overlapping status chips cleanly ABOVE phone bezel (ZERO screen overlap at ALL widths!) */}
-      <div className="flex flex-wrap items-center justify-center gap-2 z-20">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0b1220] border border-slate-700 shadow-lg text-xs font-extrabold text-white">
-          <Radio className="w-3.5 h-3.5 text-[#ef4444]" />
-          <span className="text-[#ef4444]">SAMPLE</span> · Chennai XI 186/4
-        </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0b1220] border border-[#f5c542]/50 shadow-lg text-xs font-extrabold text-[#f5c542]">
-          <Award className="w-3.5 h-3.5" /> IT&apos;S A SIX!
-        </span>
-        <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0b1220] border border-emerald-400/45 shadow-lg text-xs font-extrabold text-emerald-300">
-          <MapPin className="w-3.5 h-3.5" /> 12 Sports
-        </span>
-      </div>
-
-      {/* Realistic Titanium Smartphone Chassis */}
-      <div className="relative w-[min(78vw,312px)] sm:w-[322px]">
-        {/* Ambient Diamond Spark halo */}
+      {/* Realistic Titanium Smartphone Chassis with Flanking Floating HUD Cards (ZERO screen overlap!) */}
+      <div className="relative w-[min(74vw,274px)] sm:w-[288px]">
+        {/* Ambient Diamond Spark stadium spotlight halo */}
         <div
-          className="as-orb-drift absolute -inset-8 rounded-full blur-3xl pointer-events-none opacity-75"
+          className="as-orb-drift absolute -inset-12 rounded-full blur-3xl pointer-events-none opacity-85"
           style={{
             background:
-              'radial-gradient(circle at 28% 22%, rgba(37,99,235,0.55), transparent 55%), radial-gradient(circle at 75% 75%, rgba(16,185,129,0.5), transparent 55%), radial-gradient(circle at 65% 20%, rgba(245,197,66,0.28), transparent 50%)',
+              'radial-gradient(circle at 30% 24%, rgba(6,182,212,0.58), transparent 54%), radial-gradient(circle at 74% 72%, rgba(16,185,129,0.52), transparent 54%), radial-gradient(circle at 60% 18%, rgba(245,197,66,0.34), transparent 48%)',
           }}
           aria-hidden="true"
+        />
+
+        {/* Subtle geometric orbital stadium ring behind phone */}
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute -inset-x-10 inset-y-8 rounded-full border border-cyan-400/15 rotate-[-14deg]"
+        />
+        <div
+          aria-hidden="true"
+          className="hidden sm:block pointer-events-none absolute -inset-x-14 inset-y-16 rounded-full border border-[#f5c542]/12 rotate-[12deg]"
+        />
+
+        {/* Floating Broadcast Card 1: Top-Left Live Scoreboard (lg+ only, cleanly outside bezel!) */}
+        <div className="hidden lg:flex as-hud-card as-chip-a flex-col gap-0.5 absolute -left-20 xl:-left-28 top-12 z-20 px-3.5 py-2.5 rounded-2xl border border-slate-600/70 min-w-[162px]">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#ef4444]">
+            <span className="w-2 h-2 rounded-full bg-[#ef4444] animate-pulse" />
+            Sample · T20 Live
+          </div>
+          <div className="text-sm font-extrabold text-white whitespace-nowrap">
+            Chennai XI <span className="text-[#f5c542]">186/4</span>
+          </div>
+          <div className="text-xs font-semibold text-slate-400 whitespace-nowrap">
+            18.4 ov · CRR 9.96
+          </div>
+        </div>
+
+        {/* Floating Broadcast Card 2: Mid-Right Celebration Burst (lg+ only, cleanly outside bezel!) */}
+        <div className="hidden lg:flex as-hud-card as-chip-b items-center gap-2.5 absolute -right-14 xl:-right-24 top-[40%] z-20 px-3.5 py-2.5 rounded-2xl border border-[#f5c542]/55">
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ffe45c] to-[#d99a00] text-[#07122b] flex items-center justify-center shrink-0 shadow-lg">
+            <Zap className="w-4 h-4 fill-current" />
+          </span>
+          <div className="leading-tight whitespace-nowrap">
+            <div className="as-display-italic text-base font-bold text-[#f5c542] uppercase">
+              It&apos;s a Six!
+            </div>
+            <div className="text-xs font-bold text-slate-300">136 Celebrations</div>
+          </div>
+        </div>
+
+        {/* Floating Broadcast Card 3: Bottom-Left Avatar & Posters (lg+ only, cleanly outside bezel!) */}
+        <div className="hidden lg:flex as-hud-card as-chip-c items-center gap-2.5 absolute -left-16 xl:-left-24 bottom-14 z-20 px-3.5 py-2.5 rounded-2xl border border-emerald-400/45">
+          <span className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4" />
+          </span>
+          <div className="leading-tight whitespace-nowrap">
+            <div className="text-xs font-extrabold text-white">Create Your Avatar</div>
+            <div className="text-xs font-semibold text-emerald-300">1080×1350 HD Posters</div>
+          </div>
+        </div>
+
+        {/* Pedestal ground reflection glow beneath phone */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 w-[88%] h-8 rounded-full blur-xl opacity-75"
+          style={{
+            background: 'radial-gradient(ellipse, rgba(6,182,212,0.55) 0%, rgba(16,185,129,0.28) 45%, transparent 75%)',
+          }}
         />
 
         <div className="as-phone-float relative z-10">
@@ -402,6 +445,20 @@ export const PhoneMockup: React.FC = () => {
           {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
           {paused ? 'Play' : 'Pause'}
         </button>
+      </div>
+
+      {/* Compact badge strip for tablet/mobile where side floating cards hide */}
+      <div className="flex lg:hidden flex-wrap items-center justify-center gap-2 pt-0.5">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0b1220] border border-slate-700 text-xs font-extrabold text-white">
+          <span className="w-2 h-2 rounded-full bg-[#ef4444]" />
+          SAMPLE · 186/4
+        </span>
+        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0b1220] border border-[#f5c542]/50 text-xs font-extrabold text-[#f5c542]">
+          <Zap className="w-3 h-3 fill-current" /> IT&apos;S A SIX!
+        </span>
+        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0b1220] border border-emerald-400/45 text-xs font-extrabold text-emerald-300">
+          <Sparkles className="w-3 h-3" /> HD Posters
+        </span>
       </div>
     </div>
   );
