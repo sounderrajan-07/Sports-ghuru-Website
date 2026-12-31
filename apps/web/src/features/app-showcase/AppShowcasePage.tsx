@@ -31,6 +31,7 @@ import {
 } from './ComingSoonNotifyModal.js';
 import { AvatarIconStudio, CelebrationAndCoinTossDemo } from './ShowcaseDemos.js';
 import { ScorecardGalleryAndMvp } from './ScorecardGalleryAndMvp.js';
+import { ChapterVisualCard } from './ChapterVisualCard.js';
 import './appShowcase.css';
 
 const LOOP_STEPS = [
@@ -393,20 +394,7 @@ export const AppShowcasePage: React.FC = () => {
                 </div>
 
                 <div className={`lg:col-span-5 ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
-                  <div className="rounded-2xl bg-[#050b14] border border-sky-300/20 p-5 space-y-3">
-                    <div className="flex items-center justify-between text-xs font-extrabold">
-                      <span className="text-amber-300 tracking-wider">{ch.sampleTag}</span>
-                      <GhuruEyeMark size={22} className="w-5.5 h-5.5" />
-                    </div>
-                    <div className="text-lg font-extrabold text-white">{ch.sampleTitle}</div>
-                    <div className="space-y-1.5 pt-1">
-                      {ch.sampleLines.map((ln) => (
-                        <div key={ln} className="px-3 py-2 rounded-xl bg-white/5 text-[13px] text-slate-200 border border-white/10">
-                          {ln}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <ChapterVisualCard ch={ch} />
                 </div>
               </div>
             );
@@ -597,23 +585,21 @@ export const AppShowcasePage: React.FC = () => {
         </p>
       </section>
 
-      {/* STICKY MINI BAR */}
+      {/* STICKY MINI BAR (compact, sleek pill — never blocks reading) */}
       {showSticky && (
-        <div className="fixed bottom-16 lg:bottom-4 inset-x-0 z-40 px-3 pointer-events-none flex justify-center">
-          <div className="pointer-events-auto w-full max-w-[560px] rounded-2xl bg-[#0a1626]/95 border border-cyan-400/35 backdrop-blur-md shadow-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <GhuruEyeMark size={28} className="w-7 h-7 shrink-0" />
-              <div className="min-w-0">
-                <div className="text-sm font-extrabold text-white truncate flex items-center gap-1.5">
-                  Sports Ghuru App
-                  <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-xs font-extrabold">SOON</span>
-                </div>
+        <div className="fixed bottom-16 lg:bottom-3 inset-x-0 z-40 px-3 pointer-events-none flex justify-center">
+          <div className="pointer-events-auto w-full max-w-[420px] rounded-full bg-[#0a1626]/92 border border-cyan-400/35 backdrop-blur-md shadow-xl pl-3 pr-1.5 py-1.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <GhuruEyeMark size={24} className="w-6 h-6 shrink-0" />
+              <div className="text-xs sm:text-sm font-extrabold text-white truncate flex items-center gap-1.5">
+                Sports Ghuru App
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black leading-none">SOON</span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => openNotify('sticky_cta')}
-              className="as-grad-btn min-h-[42px] px-4 rounded-xl text-xs sm:text-sm font-extrabold shrink-0"
+              className="as-grad-btn min-h-[36px] px-4 rounded-full text-xs font-extrabold shrink-0"
             >
               {alreadyNotified ? 'On List ✓' : 'Notify Me'}
             </button>

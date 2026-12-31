@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Clock, Flame, Search, Sparkles, X } from 'lucide-react';
+import { Clock, Flame, Play, Search, Sparkles, X } from 'lucide-react';
 import {
   ANIMATION_REGISTRY,
   DEFAULT_SETTINGS,
   CelebrationOverlay,
   CoinToss,
+  HeroObject,
   type AnimationEntry,
 } from '../../animations/kit/index.js';
 import { STAR_AVATARS, type StarAvatarItem } from '../../lib/starAvatars.js';
@@ -29,7 +30,8 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
     scoreLine: string;
   } | null>(null);
   const [tapCount, setTapCount] = useState(0);
-  const [showToss, setShowToss] = useState(false);
+  // Open by default because Coin Toss is a locked owner visual benchmark!
+  const [showToss, setShowToss] = useState(true);
 
   const playMoment = (m: (typeof DEMO_MOMENTS)[number]) => {
     const entry = ANIMATION_REGISTRY.find((e) => e.id === m.id);
@@ -60,70 +62,104 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         />
       )}
 
-      <div className="as-glass p-5 sm:p-7 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* COLORFUL 16-MOMENT ARENA DECK (with REAL HeroObject SVG artwork + exact sport palettes!) */}
+      <div className="as-glass p-5 sm:p-7 space-y-5 relative overflow-hidden">
+        <div
+          className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-30"
+          style={{ background: 'radial-gradient(circle, #06b6d4, #2563eb, transparent)' }}
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> Interactive · Live Kit Registry
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600/30 to-emerald-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-extrabold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Our Real 136-Entry Animation Kit
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
-              Tap One. Feel the Arena.
+              Tap Any Moment. Feel the Stadium Explode.
             </h3>
-            <p className="text-sm text-cyan-300 font-semibold mt-0.5">
-              SIX adicha screen adhiranum — real benchmark animations from our 136-entry kit.
+            <p className="text-sm text-amber-300 font-semibold mt-0.5">
+              SIX adicha screen adhiranum — real full-screen celebrations across all 12 sports!
             </p>
           </div>
-          <div className="text-right">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Demo Taps (This Session)</div>
+          <div className="px-4 py-2 rounded-2xl bg-[#050b14]/80 border border-amber-400/35 text-right">
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">Demo Taps</div>
             <div className="text-2xl font-extrabold text-amber-300 tabular-nums">{tapCount}</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {DEMO_MOMENTS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => playMoment(m)}
-              className={`min-h-[56px] p-3 rounded-2xl border text-left transition active:scale-[0.97] ${
-                m.id === 'core.cricket.six'
-                  ? 'as-grad-btn border-cyan-300/60 shadow-[0_0_24px_rgba(6,182,212,0.3)]'
-                  : 'bg-[#0a1626] border-sky-300/15 hover:border-cyan-400/50 text-white'
-              }`}
-            >
-              <div className="text-xs font-bold text-cyan-200/90 uppercase tracking-wider">{m.sport}</div>
-              <div className="text-[15px] font-extrabold text-white mt-0.5">{m.label}</div>
-            </button>
-          ))}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {DEMO_MOMENTS.map((m) => {
+            const entry = ANIMATION_REGISTRY.find((e) => e.id === m.id);
+            const c1 = entry?.colors.primary ?? '#0B3D91';
+            const c2 = entry?.colors.secondary ?? '#00C2FF';
+            const c3 = entry?.colors.accent ?? '#FFC400';
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => playMoment(m)}
+                className="group relative overflow-hidden min-h-[126px] p-3.5 rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1 active:scale-[0.97] flex flex-col justify-between"
+                style={{
+                  background: `linear-gradient(145deg, ${c1}ee 0%, ${c2}66 75%, #050b14 100%)`,
+                  borderColor: `${c3}77`,
+                  boxShadow: `0 10px 28px ${c1}44`,
+                }}
+              >
+                <div className="flex items-start justify-between gap-2 w-full">
+                  <span className="px-2 py-0.5 rounded-full bg-black/45 text-[11px] font-extrabold uppercase tracking-wider text-white/90">
+                    {m.sport}
+                  </span>
+                  <span className="w-7 h-7 rounded-full bg-black/45 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                  </span>
+                </div>
+                <div className="flex items-end justify-between gap-1 mt-1">
+                  <div className="min-w-0">
+                    <div className="text-base font-extrabold text-white leading-tight drop-shadow">
+                      {m.label}
+                    </div>
+                    <div className="text-xs font-bold text-amber-200 truncate">{m.tamil}</div>
+                  </div>
+                  {entry && (
+                    <div className="shrink-0 -mr-1 -mb-1 group-hover:scale-110 transition-transform drop-shadow-lg">
+                      <HeroObject kind={entry.hero} size={46} />
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        <p className="text-xs text-slate-400">
-          Sound is <strong className="text-slate-200">OFF by default</strong>. Tap anywhere during playback to skip. Playing exact registry IDs (16 shown of 136 total).
+        <p className="relative z-10 text-xs text-slate-300">
+          Every card plays the <strong className="text-cyan-300">exact full-screen component</strong> from{' '}
+          <code className="text-amber-300">apps/web/src/animations/kit/</code>. Sound is{' '}
+          <strong className="text-white">OFF by default</strong> · tap anywhere to skip.
         </p>
       </div>
 
-      {/* Exact Coin Toss Benchmark Demo */}
+      {/* Exact Coin Toss Benchmark Demo (open by default!) */}
       <div className="as-glass p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
               Approved Benchmark · core.cricket.coin-toss
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-white mt-2">
               Match-Day Coin Toss Ceremony
             </h3>
-            <p className="text-sm text-slate-300">Call Heads or Tails, watch the 8-turn flip &amp; proof code.</p>
+            <p className="text-sm text-slate-300">Call Heads or Tails, watch the 8-turn flip, bounce ripples &amp; proof code.</p>
           </div>
           <button
             type="button"
             onClick={() => setShowToss((v) => !v)}
-            className="as-grad-btn min-h-[48px] px-5 rounded-xl font-bold text-[15px]"
+            className="as-grad-btn min-h-[44px] px-5 rounded-xl font-bold text-sm"
           >
-            {showToss ? 'Hide Coin Toss' : 'Launch Coin Toss'}
+            {showToss ? 'Collapse Toss' : 'Launch Coin Toss'}
           </button>
         </div>
         {showToss && (
-          <div className="rounded-2xl overflow-hidden bg-[#050b14] border border-sky-300/15 p-3">
+          <div className="rounded-2xl overflow-hidden bg-[#050b14] border border-amber-400/25 p-2 sm:p-4">
             <CoinToss
               teamA={{ name: 'Chennai XI (Sample)', colour: '#2563eb', captain: 'Captain A' }}
               teamB={{ name: 'Marina CC (Sample)', colour: '#10b981', captain: 'Captain B' }}
@@ -133,15 +169,18 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         )}
       </div>
 
-      {/* 7 Live Clocks + Top 10 Attention Hooks */}
+      {/* 7 Live Clocks + Top 10 Attention Hooks (COLORFUL Palette Cards with HeroObjects!) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="as-glass p-5 space-y-3">
+        <div className="as-glass p-5 space-y-3.5">
           <div className="flex items-center gap-2 text-cyan-300 font-extrabold text-sm uppercase tracking-wider">
-            <Clock className="w-4 h-4" /> 7 Live Match Clocks
+            <Clock className="w-4 h-4" /> 7 Live Match Clocks (Tap to Play)
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {CLOCK_IDS.map((cid) => {
               const entry = ANIMATION_REGISTRY.find((e) => e.id === cid);
+              const c1 = entry?.colors.primary ?? '#0e7490';
+              const c2 = entry?.colors.secondary ?? '#06b6d4';
+              const c3 = entry?.colors.accent ?? '#facc15';
               return (
                 <button
                   key={cid}
@@ -155,22 +194,33 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
                       scoreLine: '00:05',
                     })
                   }
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0a1626] border border-sky-300/15 hover:border-cyan-400/50 text-[13px] font-bold text-slate-200"
+                  className="rounded-xl p-3 border text-left flex items-center justify-between gap-2 transition hover:-translate-y-0.5 active:scale-[0.97]"
+                  style={{
+                    background: `linear-gradient(135deg, ${c1}cc 0%, ${c2}44 100%)`,
+                    borderColor: `${c3}55`,
+                  }}
                 >
-                  {entry?.nameEn || cid}
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-extrabold text-white truncate">{entry?.nameEn || cid}</div>
+                    <div className="text-xs text-white/80 capitalize">{entry?.subcategory || 'clock'}</div>
+                  </div>
+                  {entry && <HeroObject kind={entry.hero} size={34} />}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="as-glass p-5 space-y-3">
+        <div className="as-glass p-5 space-y-3.5">
           <div className="flex items-center gap-2 text-amber-300 font-extrabold text-sm uppercase tracking-wider">
-            <Flame className="w-4 h-4" /> Top 10 Daily Attention Hooks
+            <Flame className="w-4 h-4" /> Top 10 Daily Attention Hooks (Tap to Play)
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {ATTENTION_IDS.map((aid) => {
               const entry = ANIMATION_REGISTRY.find((e) => e.id === aid);
+              const c1 = entry?.colors.primary ?? '#5b21b6';
+              const c2 = entry?.colors.secondary ?? '#7c3aed';
+              const c3 = entry?.colors.accent ?? '#fb923c';
               return (
                 <button
                   key={aid}
@@ -184,9 +234,17 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
                       scoreLine: 'Live Hook',
                     })
                   }
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#0a1626] border border-amber-400/20 hover:border-amber-400/60 text-[13px] font-bold text-slate-200"
+                  className="rounded-xl p-3 border text-left flex items-center justify-between gap-2 transition hover:-translate-y-0.5 active:scale-[0.97]"
+                  style={{
+                    background: `linear-gradient(135deg, ${c1}cc 0%, ${c2}44 100%)`,
+                    borderColor: `${c3}55`,
+                  }}
                 >
-                  {entry?.nameEn || aid}
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-extrabold text-white truncate">{entry?.nameEn || aid}</div>
+                    <div className="text-xs text-white/80 truncate">{entry?.nameTa}</div>
+                  </div>
+                  {entry && <HeroObject kind={entry.hero} size={32} />}
                 </button>
               );
             })}
@@ -226,7 +284,7 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
     <div className="as-glass p-5 sm:p-7 space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
             {publicAvatars.length} Public Star Icons · 3D Studio
           </span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
@@ -260,7 +318,7 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
               onClick={() => setSelectedSport(sp)}
               className={`min-h-[38px] px-3 py-1 rounded-xl text-[13px] font-bold border transition ${
                 selectedSport === sp
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
                   : 'bg-[#0a1626] border-sky-300/15 text-slate-300 hover:border-cyan-400/40'
               }`}
             >
@@ -276,13 +334,13 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
             key={av.id}
             type="button"
             onClick={() => setPreview(av)}
-            className="group rounded-2xl p-2 bg-[#0a1626] border border-sky-300/15 hover:border-cyan-400/60 flex flex-col items-center gap-1.5 transition"
+            className="group rounded-2xl p-2 bg-gradient-to-b from-[#0e203b] to-[#081222] border border-sky-300/20 hover:border-cyan-400/70 flex flex-col items-center gap-1.5 transition"
           >
             <img
               src={av.url}
               alt={`${av.name} — ${av.sport}`}
               loading="lazy"
-              className="w-14 h-14 rounded-xl object-cover bg-slate-900 group-hover:scale-105 transition-transform"
+              className="w-14 h-14 rounded-xl object-cover bg-slate-900 group-hover:scale-105 transition-transform ring-1 ring-white/15"
             />
             <span className="text-xs font-bold text-slate-200 truncate w-full text-center">
               {av.name.split(' ')[0]}
@@ -303,7 +361,7 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
           onClick={() => setPreview(null)}
         >
           <div
-            className="relative max-w-xs w-full rounded-3xl bg-[#0a1626] border border-cyan-400/40 p-6 text-center space-y-4 shadow-2xl"
+            className="relative max-w-xs w-full rounded-3xl bg-gradient-to-b from-[#0f2544] to-[#071222] border border-cyan-400/50 p-6 text-center space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -317,7 +375,7 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
             <img
               src={preview.url}
               alt={`${preview.name} — ${preview.sport}`}
-              className="w-32 h-32 mx-auto rounded-2xl object-cover ring-4 ring-cyan-400/50 shadow-[0_0_32px_rgba(34,211,238,0.35)]"
+              className="w-32 h-32 mx-auto rounded-2xl object-cover ring-4 ring-cyan-400/60 shadow-[0_0_36px_rgba(34,211,238,0.4)]"
             />
             <div>
               <div className="text-xl font-extrabold text-white">{preview.name}</div>
