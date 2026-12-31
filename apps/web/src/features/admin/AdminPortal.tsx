@@ -146,6 +146,9 @@ export const AdminPortal: React.FC = () => {
   const [scoreError, setScoreError] = useState<string>('');
   const [showTestMatches, setShowTestMatches] = useState<boolean>(false);
   const [showTestTournaments, setShowTestTournaments] = useState<boolean>(false);
+  const [trialStatusFilter, setTrialStatusFilter] = useState<string>('ALL');
+  const [revealedTrials, setRevealedTrials] = useState<Record<string, { guardianPhone: string; guardianEmail: string }>>({});
+  const [trialNotice, setTrialNotice] = useState<string>('');
   const [scoreForm, setScoreForm] = useState({
     sport: 'Cricket',
     tournamentName: '',
@@ -1499,83 +1502,207 @@ export const AdminPortal: React.FC = () => {
           </div>
         )}
 
-        {activeTab === 'trials' && (
+        {activeTab === 'trials' && (() => {
+          const TRIAL_LABELS: Record<string, string> = {
+            PENDING: 'New',
+            CONTACTED: 'Contacted',
+            CONFIRMED: 'Confirmed',
+            RESCHEDULED: 'Rescheduled',
+            COMPLETED: 'Attended',
+            ENROLLED: 'Enrolled',
+            NOT_ENROLLED: 'Not Enrolled',
+            NO_SHOW: 'No-Show',
+            CANCELLED: 'Cancelled',
+          };
+          const filteredTrials = trialStatusFilter === 'ALL'
+            ? trialsList
+            : trialsList.filter((t: any) => t.status === trialStatusFilter);
+          return (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-white">Trial Bookings &amp; Enquiries ({trialsList.length})</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text)]">Trial Enquiries Pipeline ({filteredTrials.length})</h3>
+                <p className="text-[13px] text-[var(--text-muted)]">Guardian contact is masked by default; Reveal &amp; outreach actions are audit-logged.</p>
+              </div>
             </div>
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+            {trialNotice && (
+              <div className="px-4 py-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[13px] font-semibold text-[var(--sg-lime)] flex items-center justify-between gap-2">
+                <span>{trialNotice}</span>
+                <button type="button" onClick={() => setTrialNotice('')} className="underline text-xs text-slate-300">Dismiss</button>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1.5">
+              {['ALL', 'PENDING', 'CONTACTED', 'CONFIRMED', 'COMPLETED', 'ENROLLED', 'CANCELLED'].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setTrialStatusFilter(st)}
+                  className={`min-h-[36px] px-3 py-1 rounded-xl text-[13px] font-bold border ${
+                    trialStatusFilter === st
+                      ? 'bg-[var(--sg-accent-deep)] border-emerald-500/50 text-[var(--sg-lime)]'
+                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {st === 'ALL' ? `All (${trialsList.length})` : `${TRIAL_LABELS[st] || st} (${trialsList.filter((t: any) => t.status === st).length})`}
+                </button>
+              ))}
+            </div>
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-x-auto">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
-                    <th className="px-4 py-3">Applicant</th>
+                  <tr className="border-b border-[var(--border)] text-[13px] text-[var(--text-muted)] uppercase tracking-wider">
+                    <th className="px-4 py-3">Athlete / Guardian</th>
+                    <th className="px-4 py-3">Contact (Masked)</th>
                     <th className="px-4 py-3">Academy / Sport</th>
-                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Pipeline Status</th>
                     <th className="px-4 py-3">Submitted</th>
-                    <th className="px-4 py-3 text-right">Controls</th>
+                    <th className="px-4 py-3 text-right">Outreach &amp; Controls</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
-                  {trialsList.length === 0 ? (
+                <tbody className="divide-y divide-[var(--border)]">
+                  {filteredTrials.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                        No trial bookings found.
+                      <td colSpan={6} className="px-4 py-8 text-center text-[var(--text-muted)]">
+                        No trial bookings match this filter.
                       </td>
                     </tr>
                   ) : (
-                    trialsList.map((tr: any) => (
-                      <tr key={tr.id} className="hover:bg-slate-950/60">
+                    filteredTrials.map((tr: any) => {
+                      const revealed = revealedTrials[tr.id];
+                      const cleanDigits = revealed ? String(revealed.guardianPhone || '').replace(/\D/g, '') : '';
+                      return (
+                      <tr key={tr.id} className="hover:bg-slate-950/40">
                         <td className="px-4 py-3">
-                          <div className="font-bold text-white">{tr.participantName || 'Applicant'}</div>
-                          <div className="text-[13px] text-slate-400">{tr.guardianName ? `Guardian: ${tr.guardianName}` : ''}</div>
+                          <div className="font-bold text-[var(--text)] flex flex-wrap items-center gap-1.5">
+                            {tr.participantName || 'Applicant'}
+                            {tr.isOverdue && (
+                              <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-[var(--danger)] text-xs font-bold">
+                                &gt;24h New
+                              </span>
+                            )}
+                            {tr.possibleDuplicate && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-[var(--warning)] text-xs font-bold">
+                                Possible Duplicate
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[13px] text-[var(--text-muted)]">
+                            {tr.guardianName ? `Guardian: ${tr.guardianName}` : ''}{tr.participantAge ? ` • Age ${tr.participantAge}` : ''}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="text-[14px] font-semibold text-[var(--text)] tabular-nums">
+                            {revealed ? revealed.guardianPhone : (tr.guardianPhoneMasked || '••••••')}
+                          </div>
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {revealed ? revealed.guardianEmail : (tr.guardianEmailMasked || '•••')}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-slate-200">{tr.academy?.name || 'Academy'}</div>
-                          <div className="text-[13px] text-slate-400">{tr.sport || tr.academy?.sport || 'Multi-Sport'}</div>
+                          <div className="text-[13px] text-[var(--text-muted)]">{tr.sport || tr.academy?.sport || 'Multi-Sport'}</div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 font-bold text-xs">
-                            {tr.status}
-                          </span>
+                          <select
+                            aria-label={`Status for ${tr.participantName}`}
+                            value={tr.status}
+                            onChange={async (e) => {
+                              const nextSt = e.target.value;
+                              let reason = '';
+                              if (['CANCELLED', 'NOT_ENROLLED'].includes(nextSt)) {
+                                reason = window.prompt('Enter reason (min 5 chars):') || '';
+                                if (reason.trim().length < 5) return;
+                              }
+                              try {
+                                await api.patch(`/admin/trials/${tr.id}/status`, { status: nextSt, cancellationReason: reason || undefined });
+                                setTrialNotice(`Updated ${tr.participantName} → ${TRIAL_LABELS[nextSt] || nextSt} (audited).`);
+                                loadAllAdminData();
+                              } catch (err: any) {
+                                setTrialNotice(err?.response?.data?.error?.message || 'Failed to update status.');
+                              }
+                            }}
+                            className="bg-[var(--sg-bg-inset)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[var(--text)]"
+                          >
+                            {Object.entries(TRIAL_LABELS).map(([k, lbl]) => (
+                              <option key={k} value={k}>{lbl}</option>
+                            ))}
+                          </select>
                         </td>
-                        <td className="px-4 py-3 text-slate-400">
-                          {tr.createdAt ? new Date(tr.createdAt).toLocaleDateString() : '—'}
+                        <td className="px-4 py-3 text-[13px] text-[var(--text-muted)] tabular-nums">
+                          {tr.createdAt ? new Date(tr.createdAt).toLocaleDateString('en-IN') : '—'}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            {tr.status !== 'ARCHIVED' && (
+                          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            {!revealed ? (
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  await api.patch(`/admin/trials/${tr.id}/archive`);
-                                  loadAllAdminData();
+                                  try {
+                                    const res = await api.get(`/admin/trials/${tr.id}/reveal`);
+                                    if (res.data?.success) {
+                                      setRevealedTrials((prev) => ({ ...prev, [tr.id]: res.data.data }));
+                                      setTrialNotice(`Contact revealed for ${tr.participantName} (logged to AuditLog).`);
+                                    }
+                                  } catch (err: any) {
+                                    setTrialNotice(err?.response?.data?.error?.message || 'Not authorized to reveal contact.');
+                                  }
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[13px] font-bold"
+                                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold"
                               >
-                                Archive
+                                Reveal
                               </button>
+                            ) : (
+                              <>
+                                <a
+                                  href={`tel:${cleanDigits}`}
+                                  onClick={() => {
+                                    api.patch(`/admin/trials/${tr.id}/status`, {
+                                      status: tr.status === 'PENDING' ? 'CONTACTED' : tr.status,
+                                      contactChannel: 'CALL',
+                                    }).then(() => loadAllAdminData()).catch(() => {});
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold"
+                                >
+                                  Call
+                                </a>
+                                <a
+                                  href={`https://wa.me/${cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits}?text=${encodeURIComponent(`Hi ${tr.guardianName || 'Parent'}, following up on ${tr.participantName}'s free ${tr.sport || ''} trial at ${tr.academy?.name || 'our academy'} via Sports Ghuru.`)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => {
+                                    api.patch(`/admin/trials/${tr.id}/status`, {
+                                      status: tr.status === 'PENDING' ? 'CONTACTED' : tr.status,
+                                      contactChannel: 'WHATSAPP',
+                                    }).then(() => loadAllAdminData()).catch(() => {});
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[var(--sg-accent)] text-slate-950 text-xs font-bold"
+                                >
+                                  WhatsApp
+                                </a>
+                              </>
                             )}
                             <button
                               type="button"
                               onClick={async () => {
-                                if (!window.confirm('Permanently delete this trial booking?')) return;
+                                if (!window.confirm(`Permanently delete trial booking for ${tr.participantName}?`)) return;
                                 await api.delete(`/admin/trials/${tr.id}`);
                                 loadAllAdminData();
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-[13px] font-bold"
+                              className="px-2.5 py-1.5 rounded-lg bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold"
                             >
                               Delete
                             </button>
                           </div>
                         </td>
                       </tr>
-                    ))
+                    );})
                   )}
                 </tbody>
               </table>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {activeTab === 'audit-logs' && <AdminAuditLogsPanel />}
 

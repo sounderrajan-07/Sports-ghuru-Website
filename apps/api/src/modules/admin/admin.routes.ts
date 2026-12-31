@@ -90,8 +90,10 @@ router.delete('/tournaments/:id', requireFullAdmin, controller.deleteTournament)
 router.get('/tournament-media', requireFullAdmin, controller.getTournamentMedia);
 router.patch('/users/:id/verify-roles', requireFullAdmin, controller.verifyUserRoles);
 
-// Trial Bookings Governance
+// Trial Bookings Governance (PII masked by default; reveal audited; status pipeline)
 router.get('/trials', requireFullAdmin, controller.getTrialBookings);
+router.get('/trials/:id/reveal', requireFullAdmin, controller.revealTrialContact);
+router.patch('/trials/:id/status', requireFullAdmin, controller.updateTrialStatus);
 router.patch('/trials/:id/archive', requireFullAdmin, controller.archiveTrialBooking);
 router.delete('/trials/:id', requireFullAdmin, controller.deleteTrialBooking);
 

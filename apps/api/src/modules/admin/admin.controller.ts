@@ -1976,7 +1976,147 @@ export class AdminController {
         orderBy: { createdAt: 'desc' },
         take: 150,
       });
-      res.json({ success: true, data: trials });
+
+      const maskPhone = (raw?: string | null) => {
+        const d = String(raw || '').replace(/\D/g, '');
+        if (d.length < 4) return '••••••';
+        return `${d.slice(0, 2)}${'•'.repeat(Math.max(2, d.length - 4))}${d.slice(-2)}`;
+      };
+      const maskEmail = (raw?: string | null) => {
+        const s = String(raw || '').trim();
+        const at = s.indexOf('@');
+        if (at <= 0) return '•••';
+        return `${s[0]}•••${s.slice(at)}`;
+      };
+
+      // 30-day duplicate detection: same phone + sport + academy
+      const buckets = new Map<string, number[]>();
+      for (const t of trials) {
+        const phoneKey = String(t.guardianPhone || '').replace(/\D/g, '').slice(-10);
+        if (!phoneKey) continue;
+        const key = `${phoneKey}|${t.academyId}|${(t.sport || '').toLowerCase()}`;
+        const arr = buckets.get(key) || [];
+        arr.push(new Date(t.createdAt).getTime());
+        buckets.set(key, arr);
+      }
+
+      const masked = trials.map((t) => {
+        const phoneKey = String(t.guardianPhone || '').replace(/\D/g, '').slice(-10);
+        const key = `${phoneKey}|${t.academyId}|${(t.sport || '').toLowerCase()}`;
+        const times = phoneKey ? buckets.get(key) || [] : [];
+        const thisTs = new Date(t.createdAt).getTime();
+        const possibleDuplicate = times.some((ts) => ts !== thisTs && Math.abs(ts - thisTs) <= 30 * 24 * 60 * 60 * 1000);
+        const ageHours = Math.max(0, Math.floor((Date.now() - thisTs) / (60 * 60 * 1000)));
+        const { guardianPhone, guardianEmail, ...safeRest } = t;
+        return {
+          ...safeRest,
+          guardianPhoneMasked: maskPhone(guardianPhone),
+          guardianEmailMasked: maskEmail(guardianEmail),
+          possibleDuplicate,
+          isOverdue: t.status === 'PENDING' && ageHours >= 24,
+        };
+      });
+
+      res.json({ success: true, data: masked });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async revealTrialContact(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const trial = await prisma.trialRequest.findUnique({
+        where: { id },
+        select: { id: true, participantName: true, guardianName: true, guardianPhone: true, guardianEmail: true },
+      });
+      if (!trial) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Trial booking not found' } });
+      }
+      await recordAuditLog({
+        userId: req.user?.userId || null,
+        action: 'ADMIN_TRIAL_PII_REVEALED',
+        resourceType: 'TrialRequest',
+        resourceId: id,
+        details: { participantName: trial.participantName },
+      });
+      res.json({
+        success: true,
+        data: {
+          id: trial.id,
+          guardianPhone: trial.guardianPhone,
+          guardianEmail: trial.guardianEmail,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateTrialStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+      const allowedStatuses = [
+        'PENDING',
+        'CONTACTED',
+        'CONFIRMED',
+        'RESCHEDULED',
+        'COMPLETED',
+        'ENROLLED',
+        'NOT_ENROLLED',
+        'NO_SHOW',
+        'CANCELLED',
+      ];
+      const nextStatus = String(req.body?.status || '').toUpperCase();
+      const contactChannel = req.body?.contactChannel ? String(req.body.contactChannel).toUpperCase() : undefined;
+      const reason = String(req.body?.cancellationReason || req.body?.reason || '').trim();
+      const internalNotes = req.body?.internalNotes !== undefined ? String(req.body.internalNotes).trim() : undefined;
+
+      if (!allowedStatuses.includes(nextStatus)) {
+        return res.status(400).json({ success: false, error: { code: 'INVALID_STATUS', message: 'Invalid trial booking status.' } });
+      }
+      if (['CANCELLED', 'NOT_ENROLLED'].includes(nextStatus) && reason.length < 5) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'REASON_REQUIRED', message: 'Please provide a brief reason (min 5 characters) for cancelling or marking not enrolled.' },
+        });
+      }
+
+      const existing = await prisma.trialRequest.findUnique({ where: { id } });
+      if (!existing) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Trial booking not found' } });
+      }
+
+      const updated = await prisma.trialRequest.update({
+        where: { id },
+        data: {
+          status: nextStatus,
+          ...(internalNotes !== undefined ? { internalNotes } : {}),
+          ...(reason ? { cancellationReason: reason } : {}),
+          ...(nextStatus === 'ENROLLED' ? { enrolmentOutcome: 'ENROLLED' } : {}),
+          ...(nextStatus === 'NOT_ENROLLED' ? { enrolmentOutcome: 'NOT_ENROLLED' } : {}),
+        },
+      });
+
+      await prisma.trialAudit.create({
+        data: {
+          trialRequestId: id,
+          fromStatus: existing.status,
+          toStatus: nextStatus,
+          changedByUserId: req.user?.userId || null,
+          notes: reason || internalNotes || (contactChannel ? `Reached via ${contactChannel}` : null),
+        },
+      }).catch(() => {});
+
+      await recordAuditLog({
+        userId: req.user?.userId || null,
+        action: contactChannel ? 'ADMIN_TRIAL_CONTACT_LOGGED' : 'ADMIN_TRIAL_STATUS_UPDATED',
+        resourceType: 'TrialRequest',
+        resourceId: id,
+        details: { from: existing.status, to: nextStatus, contactChannel, reason: reason || undefined },
+      });
+
+      res.json({ success: true, data: updated });
     } catch (err) {
       next(err);
     }
