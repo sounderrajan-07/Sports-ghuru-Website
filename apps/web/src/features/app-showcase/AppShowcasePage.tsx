@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
 import { HeroObject, type HeroKind } from '../../animations/kit/index.js';
-import { CelebrationStage } from '../../components/animation/CelebrationStage.js';
 import type { CelebrationEventPayload, CelebrationEventType } from '../../lib/celebrationEngine.js';
 import {
   APP_FAQS,
@@ -41,12 +40,27 @@ import {
   STORAGE_AUTO_CLOSED,
   STORAGE_NOTIFY_KEY,
 } from './ComingSoonNotifyModal.js';
-import { CelebrationAndCoinTossDemo } from './ShowcaseDemos.js';
-import { CreateYourAvatarStudio } from './CreateYourAvatarStudio.js';
-import { ScorecardGalleryAndMvp } from './ScorecardGalleryAndMvp.js';
 import { RealChapterView } from './RealChapterView.js';
 import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 import './appShowcase.css';
+
+// Lazy-load heavy interactive sections below the fold so the Hero + PhoneMockup paints immediately!
+const CelebrationStage = React.lazy(() => import('../../components/animation/CelebrationStage.js'));
+const CelebrationAndCoinTossDemo = React.lazy(() =>
+  import('./ShowcaseDemos.js').then((m) => ({ default: m.CelebrationAndCoinTossDemo }))
+);
+const CreateYourAvatarStudio = React.lazy(() =>
+  import('./CreateYourAvatarStudio.js').then((m) => ({ default: m.CreateYourAvatarStudio }))
+);
+const ScorecardGalleryAndMvp = React.lazy(() =>
+  import('./ScorecardGalleryAndMvp.js').then((m) => ({ default: m.ScorecardGalleryAndMvp }))
+);
+
+const SECTION_FALLBACK = (
+  <div className="min-h-[280px] rounded-3xl bg-[#0b1220] border border-slate-800/80 animate-pulse flex items-center justify-center text-sm font-semibold text-slate-400">
+    Loading interactive showcase…
+  </div>
+);
 
 const SPORT_MARQUEE_META: Record<
   (typeof EXACT_12_SPORTS)[number],
@@ -435,11 +449,15 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      <CelebrationStage
-        event={marqueeStageEvent}
-        variant="broadcast"
-        onComplete={() => setMarqueeStageEvent(null)}
-      />
+      {marqueeStageEvent && (
+        <Suspense fallback={null}>
+          <CelebrationStage
+            event={marqueeStageEvent}
+            variant="broadcast"
+            onComplete={() => setMarqueeStageEvent(null)}
+          />
+        </Suspense>
+      )}
 
       {/* 3. SIGNATURE LOOP (Matches exact EVERY MATCH BECOMES YOUR MOMENT design!) */}
       <section id="inside" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 as-reveal">
@@ -505,17 +523,23 @@ export const AppShowcasePage: React.FC = () => {
 
       {/* 4. CELEBRATION TAP DEMO + COIN TOSS + 7 CLOCKS + TOP 10 */}
       <section id="demos" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 as-reveal">
-        <CelebrationAndCoinTossDemo />
+        <Suspense fallback={SECTION_FALLBACK}>
+          <CelebrationAndCoinTossDemo />
+        </Suspense>
       </section>
 
       {/* 5. CREATE YOUR AVATAR STUDIO (Client-Side Only — Zero Star Faces) */}
       <section id="avatars" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 as-reveal">
-        <CreateYourAvatarStudio onNotify={(src) => openNotify(src)} />
+        <Suspense fallback={SECTION_FALLBACK}>
+          <CreateYourAvatarStudio onNotify={(src) => openNotify(src)} />
+        </Suspense>
       </section>
 
       {/* 6. SCORECARD MODELS GALLERY (9 MODELS) + INTERACTIVE MVP ARITHMETIC */}
       <section id="scorecards" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 as-reveal">
-        <ScorecardGalleryAndMvp onNotify={(src) => openNotify(src)} />
+        <Suspense fallback={SECTION_FALLBACK}>
+          <ScorecardGalleryAndMvp onNotify={(src) => openNotify(src)} />
+        </Suspense>
       </section>
 
       <div className="as-divider max-w-5xl mx-auto" />

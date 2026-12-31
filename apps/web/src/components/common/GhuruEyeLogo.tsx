@@ -15,6 +15,7 @@ export const GhuruEyeMark: React.FC<GhuruEyeLogoProps> = ({ className = '', size
       alt="Sports Ghuru"
       width={size}
       height={size}
+      decoding="async"
       className={`object-contain select-none shrink-0 ${className}`}
       draggable={false}
     />
@@ -39,6 +40,9 @@ export const GhuruFullLogo: React.FC<GhuruFullLogoProps> = ({
       <img
         src="/brand/sports-ghuru-full.png"
         alt={alt}
+        width={431}
+        height={80}
+        decoding="async"
         className={`w-auto object-contain select-none shrink-0 ${className}`}
         draggable={false}
       />

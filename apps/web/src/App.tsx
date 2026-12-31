@@ -166,7 +166,7 @@ const MainApp: React.FC = () => {
       const res = await api.get('/curation');
       return res.data?.success ? res.data.data : null;
     },
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
   const pubSettings = curationQuery.data?.settings;
   const maintenanceOn = !isAdmin && pubSettings?.maintenance?.enabled === true;

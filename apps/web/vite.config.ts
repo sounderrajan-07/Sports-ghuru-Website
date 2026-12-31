@@ -4,8 +4,10 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   build: {
+    target: 'es2020',
+    cssCodeSplit: true,
     // Route-level React.lazy() in App.tsx keeps heavy portals out of the
-    // initial chunk; these vendor splits keep react/router stable across deploys.
+    // initial chunk; these vendor splits keep react/router/icons cached across deploys.
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -15,6 +17,7 @@ export default defineConfig({
           if (id.includes('node_modules/react-router')) return 'vendor-router';
           if (id.includes('node_modules/recharts')) return 'vendor-charts';
           if (id.includes('node_modules/@tanstack')) return 'vendor-query';
+          if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
         },
       },
     },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
@@ -26,11 +26,19 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
-import { PersonalizeModal } from './PersonalizeModal.js';
 import { NotificationBell } from './NotificationBell.js';
-import { CreateActionSheet } from './CreateActionSheet.js';
-import { UserDrawer } from './UserDrawer.js';
 import { GhuruFullLogo } from './GhuruEyeLogo.js';
+
+// Lazy-load non-critical drawers/modals so anonymous visitors download leaner JS!
+const PersonalizeModal = React.lazy(() =>
+  import('./PersonalizeModal.js').then((m) => ({ default: m.PersonalizeModal }))
+);
+const CreateActionSheet = React.lazy(() =>
+  import('./CreateActionSheet.js').then((m) => ({ default: m.CreateActionSheet }))
+);
+const UserDrawer = React.lazy(() =>
+  import('./UserDrawer.js').then((m) => ({ default: m.UserDrawer }))
+);
 
 function getPageContextLabel(pathname: string): string {
   if (pathname === '/') return 'Home';
@@ -98,7 +106,7 @@ export const Navbar: React.FC = () => {
       const res = await api.get('/curation');
       return res.data?.success ? res.data.data : null;
     },
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
   const generalSettings = publicSettingsQuery.data?.settings?.general;
   const customLogoUrl = generalSettings?.logoUrl || '';
@@ -438,13 +446,25 @@ export const Navbar: React.FC = () => {
         </div>
       )}
 
-      <PersonalizeModal isOpen={showPersonalize} onClose={() => setShowPersonalize(false)} />
-      <CreateActionSheet isOpen={showCreateSheet} onClose={() => setShowCreateSheet(false)} placement="dropdown" />
-      <UserDrawer
-        isOpen={showUserDrawer}
-        onClose={() => setShowUserDrawer(false)}
-        onOpenSettings={() => setShowPersonalize(true)}
-      />
+      {showPersonalize && (
+        <Suspense fallback={null}>
+          <PersonalizeModal isOpen={showPersonalize} onClose={() => setShowPersonalize(false)} />
+        </Suspense>
+      )}
+      {showCreateSheet && (
+        <Suspense fallback={null}>
+          <CreateActionSheet isOpen={showCreateSheet} onClose={() => setShowCreateSheet(false)} placement="dropdown" />
+        </Suspense>
+      )}
+      {showUserDrawer && (
+        <Suspense fallback={null}>
+          <UserDrawer
+            isOpen={showUserDrawer}
+            onClose={() => setShowUserDrawer(false)}
+            onOpenSettings={() => setShowPersonalize(true)}
+          />
+        </Suspense>
+      )}
     </header>
   );
 };

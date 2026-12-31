@@ -236,11 +236,15 @@ export const PhoneMockup: React.FC = () => {
                   }}
                 />
 
-                {/* Slide 0: EXACT Owner-Uploaded mobile-app-ui.jpg (1080x1920) */}
+                {/* Slide 0: EXACT Owner-Uploaded mobile-app-ui.jpg (optimized for fast LCP!) */}
                 {active === 0 && (
                   <img
                     src="/brand/mobile-app-ui.jpg"
                     alt="Sports Ghuru Mobile App UI — Play. Score. Showcase."
+                    width={640}
+                    height={1138}
+                    fetchPriority="high"
+                    decoding="sync"
                     className="w-full h-full object-cover select-none"
                     draggable={false}
                   />
