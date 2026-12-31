@@ -42,22 +42,24 @@ router.get('/users', requireFullAdmin, controller.getUsers);
 router.patch('/users/:id/status', requireFullAdmin, controller.updateUserStatus);
 router.patch('/users/:id/role', requireFullAdmin, controller.updateUserRole);
 
-// Articles / News CMS (SUPER_ADMIN, SPORTS_ADMIN, EDITOR)
+// Articles / News CMS
+// EDITOR: create/edit drafts, submit for review, upload media, view revisions.
+// SUPER_ADMIN / SPORTS_ADMIN: publish, schedule, bulk actions, delete articles & media.
 router.get('/articles/link-options', requireArticleEditor, controller.getArticleLinkOptions);
 router.get('/media', requireArticleEditor, controller.getMediaAssets);
 router.post('/media', requireArticleEditor, controller.createMediaAsset);
-router.delete('/media/:id', requireArticleEditor, controller.deleteMediaAsset);
+router.delete('/media/:id', requireFullAdmin, controller.deleteMediaAsset);
 router.get('/news', requireArticleEditor, controller.getNews);
 router.post('/news', requireArticleEditor, controller.createNews);
-router.post('/news/bulk', requireArticleEditor, controller.bulkNewsAction);
-router.patch('/news/featured-order', requireArticleEditor, controller.updateFeaturedOrder);
+router.post('/news/bulk', requireFullAdmin, controller.bulkNewsAction);
+router.patch('/news/featured-order', requireFullAdmin, controller.updateFeaturedOrder);
 router.patch('/news/:id', requireArticleEditor, controller.updateNews);
 router.patch('/news/:id/workflow', requireArticleEditor, controller.transitionNewsWorkflow);
 router.patch('/news/:id/tamil-approve', requireArticleEditor, controller.approveNewsTamil);
 router.post('/news/:id/duplicate', requireArticleEditor, controller.duplicateNews);
 router.get('/news/:id/revisions', requireArticleEditor, controller.getNewsRevisions);
 router.post('/news/:id/revisions/:revId/restore', requireArticleEditor, controller.restoreNewsRevision);
-router.delete('/news/:id', requireArticleEditor, controller.deleteNews);
+router.delete('/news/:id', requireFullAdmin, controller.deleteNews);
 
 // Events & Competitions Management
 router.get('/events', requireFullAdmin, controller.getEvents);

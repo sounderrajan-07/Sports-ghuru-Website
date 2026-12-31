@@ -763,6 +763,41 @@ export class AdminController {
         ? String(status)
         : 'DRAFT';
 
+      // Phase 3 RBAC: EDITOR may only create DRAFT or IN_REVIEW articles (manual newsroom workflow).
+      if (req.user?.role === 'EDITOR' && ['PUBLISHED', 'SCHEDULED', 'ARCHIVED'].includes(resolvedStatus)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            code: 'FORBIDDEN_PUBLISH',
+            message: 'Editors can save Drafts or submit In Review only. Publishing requires Admin clearance.',
+          },
+        });
+      }
+
+      // Phase 3 Publish Checklist: require source credit + cover image + body before publishing/scheduling.
+      if (resolvedStatus === 'PUBLISHED' || resolvedStatus === 'SCHEDULED') {
+        const missing: string[] = [];
+        if (!String(sourceAttribution || '').trim()) missing.push('source credit (News Ghuru / Amaze Times / Sports Ghuru Desk)');
+        if (!String(imageUrl || '').trim()) missing.push('cover image');
+        if (!String(category || '').trim()) missing.push('category');
+        if (!String(content || '').trim() && !String(summary || '').trim()) missing.push('body/summary');
+        if (missing.length > 0) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'PUBLISH_CHECKLIST_INCOMPLETE',
+              message: `Complete publish checklist first: missing ${missing.join(', ')}.`,
+            },
+          });
+        }
+        if (resolvedStatus === 'SCHEDULED' && scheduledAt && new Date(scheduledAt).getTime() <= Date.now()) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'INVALID_SCHEDULE_TIME', message: 'Scheduled publish time must be in the future (IST).' },
+          });
+        }
+      }
+
       const article = await prisma.newsArticle.create({
         data: {
           slug,
@@ -972,8 +1007,25 @@ export class AdminController {
         return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Article not found' } });
       }
 
-      if (targetStatus === 'SCHEDULED' && !req.body?.scheduledAt && !existing.scheduledAt) {
-        return res.status(400).json({ success: false, error: { code: 'MISSING_SCHEDULE_TIME', message: 'Provide scheduledAt (Asia/Kolkata) to schedule article.' } });
+      // Phase 3 RBAC: EDITOR may only transition between DRAFT and IN_REVIEW.
+      if (req.user?.role === 'EDITOR' && ['PUBLISHED', 'SCHEDULED', 'ARCHIVED'].includes(targetStatus)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            code: 'FORBIDDEN_PUBLISH',
+            message: 'Editors can submit articles for review only. Publishing, scheduling, or archiving requires Admin clearance.',
+          },
+        });
+      }
+
+      if (targetStatus === 'SCHEDULED') {
+        const effectiveSchedule = req.body?.scheduledAt ? new Date(req.body.scheduledAt) : existing.scheduledAt;
+        if (!effectiveSchedule) {
+          return res.status(400).json({ success: false, error: { code: 'MISSING_SCHEDULE_TIME', message: 'Provide scheduledAt (Asia/Kolkata) to schedule article.' } });
+        }
+        if (effectiveSchedule.getTime() <= Date.now()) {
+          return res.status(400).json({ success: false, error: { code: 'INVALID_SCHEDULE_TIME', message: 'Scheduled publish time must be in the future (IST).' } });
+        }
       }
 
       if (targetStatus === 'PUBLISHED' || targetStatus === 'SCHEDULED') {
@@ -981,6 +1033,7 @@ export class AdminController {
         if (!existing.title?.trim()) missing.push('title');
         if (!existing.imageUrl?.trim()) missing.push('cover image');
         if (!existing.category?.trim()) missing.push('category');
+        if (!existing.sourceAttribution?.trim()) missing.push('source credit (News Ghuru / Amaze Times / Sports Ghuru Desk)');
         if (!existing.content?.trim() && !existing.summary?.trim()) missing.push('body/summary');
         if (missing.length > 0) {
           return res.status(400).json({
@@ -1074,7 +1127,25 @@ export class AdminController {
   async getMediaAssets(_req: Request, res: Response, next: NextFunction) {
     try {
       const assets = await prisma.mediaAsset.findMany({ orderBy: { createdAt: 'desc' }, take: 60 });
-      res.json({ success: true, data: assets });
+      const urls = assets.map((a) => a.url).filter(Boolean);
+      const usages = urls.length
+        ? await prisma.newsArticle.findMany({
+            where: { imageUrl: { in: urls } },
+            select: { id: true, title: true, imageUrl: true, status: true },
+          })
+        : [];
+      const byUrl = new Map<string, Array<{ id: string; title: string; status: string }>>();
+      for (const art of usages) {
+        if (!art.imageUrl) continue;
+        const arr = byUrl.get(art.imageUrl) || [];
+        arr.push({ id: art.id, title: art.title, status: art.status });
+        byUrl.set(art.imageUrl, arr);
+      }
+      const enriched = assets.map((a) => {
+        const usedIn = byUrl.get(a.url) || [];
+        return { ...a, usageCount: usedIn.length, usedInArticles: usedIn };
+      });
+      res.json({ success: true, data: enriched });
     } catch (err) {
       next(err);
     }
@@ -1125,6 +1196,25 @@ export class AdminController {
 
   async deleteMediaAsset(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      const asset = await prisma.mediaAsset.findUnique({ where: { id: req.params.id } });
+      if (!asset) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Media asset not found' } });
+      }
+      const usedIn = await prisma.newsArticle.findMany({
+        where: { imageUrl: asset.url },
+        select: { id: true, title: true, status: true },
+      });
+      if (usedIn.length > 0) {
+        const names = usedIn.slice(0, 3).map((a) => `"${a.title}"`).join(', ');
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'MEDIA_IN_USE',
+            message: `Cannot delete: used in ${usedIn.length} article(s) (${names}). Replace the cover image first.`,
+            usedIn,
+          },
+        });
+      }
       await prisma.mediaAsset.delete({ where: { id: req.params.id } });
       await recordAuditLog({
         userId: req.user?.userId,

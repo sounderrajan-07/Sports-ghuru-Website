@@ -22,6 +22,7 @@ type MasterCategory = 'SPORT' | 'ARTICLE_CATEGORY' | 'CHENNAI_AREA' | 'AGE_GROUP
 
 export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onChanged }) => {
   const [tab, setTab] = useState<CurationTab>('sections');
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -261,30 +262,31 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
         })}
       </div>
 
-      {/* 1. HOMEPAGE SECTIONS */}
+      {/* 1. HOMEPAGE SECTIONS + LIVE PREVIEW */}
       {tab === 'sections' && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-white">Section Order &amp; Visibility</h3>
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
+        <div className="xl:col-span-3 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[16px] font-bold text-[var(--text)]">Section Order &amp; Visibility</h3>
             <button
               type="button"
               disabled={saving}
               onClick={saveSections}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-500 text-slate-950 text-xs font-black inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--sg-accent)] hover:bg-emerald-500 text-slate-950 text-[14px] font-bold inline-flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" /> Save Order
             </button>
           </div>
           <div className="space-y-2">
             {sections.map((s, idx) => (
-              <div key={s.sectionKey} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+              <div key={s.sectionKey} className="bg-[var(--sg-bg-inset)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 text-xs font-black flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 text-[13px] font-bold flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-white truncate">{s.title}</div>
-                    <div className="text-[13px] font-mono text-slate-500">{s.sectionKey}</div>
+                    <div className="text-[15px] font-semibold text-[var(--text)] truncate">{s.title}</div>
+                    <div className="text-xs font-mono text-[var(--text-muted)]">{s.sectionKey}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -295,7 +297,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                     className="min-h-[40px] px-2.5 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30"
                     title="Move Up"
                   >
-                    <ArrowUp className="w-3.5 h-3.5" />
+                    <ArrowUp className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
@@ -304,7 +306,7 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                     className="min-h-[40px] px-2.5 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30"
                     title="Move Down"
                   >
-                    <ArrowDown className="w-3.5 h-3.5" />
+                    <ArrowDown className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
@@ -313,17 +315,74 @@ export const AdminCurationPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
                         prev.map((x) => (x.sectionKey === s.sectionKey ? { ...x, isEnabled: !x.isEnabled } : x))
                       )
                     }
-                    className={`min-h-[40px] px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1 ${
+                    className={`min-h-[40px] px-3 rounded-lg text-[13px] font-bold inline-flex items-center gap-1 ${
                       s.isEnabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
                     }`}
                   >
-                    {s.isEnabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                    {s.isEnabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     {s.isEnabled ? 'Visible' : 'Hidden'}
                   </button>
                 </div>
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Live Draft Homepage Preview */}
+        <div className="xl:col-span-2 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-[16px] font-bold text-[var(--text)]">Live Homepage Preview</h3>
+              <p className="text-xs text-[var(--text-muted)]">Reflects unsaved draft order before publish</p>
+            </div>
+            <div className="inline-flex rounded-xl bg-[var(--sg-bg-inset)] border border-[var(--border)] p-0.5 text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setPreviewMode('desktop')}
+                className={`px-2.5 py-1 rounded-lg ${previewMode === 'desktop' ? 'bg-[var(--sg-accent-deep)] text-[var(--sg-lime)]' : 'text-[var(--text-muted)]'}`}
+              >
+                Desktop
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewMode('mobile')}
+                className={`px-2.5 py-1 rounded-lg ${previewMode === 'mobile' ? 'bg-[var(--sg-accent-deep)] text-[var(--sg-lime)]' : 'text-[var(--text-muted)]'}`}
+              >
+                360px
+              </button>
+            </div>
+          </div>
+          <div
+            className={`mx-auto rounded-2xl bg-[var(--bg)] border border-[var(--border)] p-3 space-y-2 transition-all ${
+              previewMode === 'mobile' ? 'max-w-[300px]' : 'w-full'
+            }`}
+          >
+            {sections.filter((s) => s.isEnabled).length === 0 ? (
+              <div className="p-6 text-center text-[13px] text-[var(--text-muted)]">
+                All homepage sections are currently hidden.
+              </div>
+            ) : (
+              sections
+                .filter((s) => s.isEnabled)
+                .map((s, idx) => (
+                  <div
+                    key={s.sectionKey}
+                    className="rounded-xl bg-[var(--surface-raised)] border border-[var(--border)] px-3 py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--sg-accent)] uppercase tracking-[0.04em]">
+                        Slot {idx + 1}
+                      </div>
+                      <div className="text-[14px] font-semibold text-[var(--text)] truncate">{s.title}</div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 shrink-0">
+                      Live
+                    </span>
+                  </div>
+                ))
+            )}
+          </div>
+        </div>
         </div>
       )}
 

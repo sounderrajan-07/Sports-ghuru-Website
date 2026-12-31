@@ -113,18 +113,35 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
       </form>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {assets.map((a) => (
-          <div key={a.id} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between">
-            <img src={a.url} alt={a.altText || 'Media asset'} className="w-full h-28 object-cover bg-slate-950" />
-            <div className="p-2.5 space-y-2">
-              <div className="font-bold text-white truncate">{a.altText || 'Untitled Asset'}</div>
-              <div className="text-xs text-slate-400 truncate">{a.credit || a.mimeType}</div>
+        {assets.length === 0 ? (
+          <div className="col-span-full bg-[var(--surface)] border border-dashed border-[var(--border)] rounded-2xl p-8 text-center space-y-2">
+            <ImageIcon className="w-8 h-8 text-[var(--text-muted)] mx-auto" />
+            <div className="text-[15px] font-bold text-[var(--text)]">Media Library is empty</div>
+            <p className="text-[13px] text-[var(--text-muted)] max-w-md mx-auto">
+              Upload PNG, JPEG, or WEBP images (up to 2 MB) above to reuse across manual news articles and homepage banners.
+            </p>
+          </div>
+        ) : assets.map((a) => {
+          const usageCount = Number(a.usageCount || 0);
+          return (
+          <div key={a.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col justify-between">
+            <img src={a.url} alt={a.altText || 'Media asset'} className="w-full h-32 object-cover bg-[var(--sg-bg-inset)]" />
+            <div className="p-3 space-y-2">
+              <div className="text-[14px] font-bold text-[var(--text)] truncate">{a.altText || 'Untitled Asset'}</div>
+              <div className="text-xs text-[var(--text-muted)] truncate">{a.credit || a.mimeType}</div>
+              <div className="text-xs font-semibold">
+                {usageCount > 0 ? (
+                  <span className="text-[var(--warning)]">Used in {usageCount} article{usageCount === 1 ? '' : 's'}</span>
+                ) : (
+                  <span className="text-[var(--text-muted)]">Not yet used</span>
+                )}
+              </div>
               <div className="flex items-center justify-between gap-1.5">
                 {onSelectUrl && (
                   <button
                     type="button"
                     onClick={() => onSelectUrl({ url: a.url, altText: a.altText, credit: a.credit })}
-                    className="px-2.5 py-1 rounded-lg bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] font-bold text-[13px]"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--sg-accent-deep)] text-[var(--sg-lime)] font-bold text-[13px]"
                   >
                     Use Cover
                   </button>
@@ -132,18 +149,23 @@ export const MediaLibraryPanel: React.FC<MediaLibraryPanelProps> = ({ onSelectUr
                 <button
                   type="button"
                   onClick={async () => {
-                    await api.delete(`/admin/media/${a.id}`);
-                    load();
+                    try {
+                      await api.delete(`/admin/media/${a.id}`);
+                      toast.success('Media asset deleted');
+                      load();
+                    } catch (err: any) {
+                      toast.error(err?.response?.data?.error?.message || 'Cannot delete media asset');
+                    }
                   }}
-                  className="p-1.5 rounded-lg bg-red-500/15 text-red-300 ml-auto"
-                  title="Delete asset"
+                  className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 ml-auto"
+                  title={usageCount > 0 ? `Blocked: used in ${usageCount} article(s)` : 'Delete asset'}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>
           </div>
-        ))}
+        );})}
       </div>
     </div>
   );
