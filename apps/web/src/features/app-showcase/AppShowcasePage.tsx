@@ -7,10 +7,11 @@ import {
   Download,
   Pause,
   Play,
+  Send,
   Share2,
   ShieldCheck,
-  Smartphone,
   Sparkles,
+  Star,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -58,12 +59,21 @@ const SPORT_MARQUEE_META: Record<
   Chess: { hero: 'knight', eventType: 'CHECKMATE', color: '#92400e', player: 'Sample Player', scoreLine: 'Checkmate 1-0' },
 };
 
+const GooglePlayTriangleIcon: React.FC<{ className?: string }> = ({ className = 'w-6 h-6 shrink-0' }) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <path fill="#00d2ff" d="M3.2 2.4c-.2.3-.3.7-.3 1.2v16.8c0 .5.1.9.3 1.2l.1.1 9.4-9.4v-.2L3.3 2.3l-.1.1z" />
+    <path fill="#ffca28" d="M15.8 15.4l-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1-.1-.1z" />
+    <path fill="#ff5252" d="M15.9 15.3l-3.2-3.2-9.5 9.5c.4.4 1 .4 1.7 0l11-6.3z" />
+    <path fill="#00e676" d="M15.9 8.7l-11-6.3c-.7-.4-1.3-.4-1.7 0l9.5 9.5 3.2-3.2z" />
+  </svg>
+);
+
 const LOOP_STEPS = [
-  { num: '1', title: 'Invite', tanglish: 'Team-a koopdu, match set pannu', desc: 'Send one link — your whole squad joins the match.', Icon: Users, thumb: 'app-ui' as const },
-  { num: '2', title: 'Play', tanglish: 'Ball-by-ball, live-a paarunga', desc: 'Every ball, raid, goal, and point scored live.', Icon: Play, thumb: 'scorecard' as const },
-  { num: '3', title: 'Celebrate', tanglish: 'SIX adicha, screen-eh adhirum', desc: 'Full-screen celebrations for your biggest moments.', Icon: Sparkles, thumb: 'celebrate' as const },
-  { num: '4', title: 'Download', tanglish: 'Un poster, un phone-la', desc: 'MVP and match posters ready in one tap.', Icon: Download, thumb: 'poster' as const },
-  { num: '5', title: 'Share', tanglish: 'Status-la podu, ellarum paarpaanga', desc: 'Post everywhere — your game deserves an audience.', Icon: Share2, thumb: 'share' as const },
+  { num: '1', title: 'INVITE', desc: 'WhatsApp, QR or mobile-number invites straight into the lineup. Your squad joins in one tap.', Icon: Send },
+  { num: '2', title: 'PLAY', desc: 'Live scoring by real rules for 12 sports, with a server-authoritative coin toss ceremony.', Icon: Play },
+  { num: '3', title: 'CELEBRATE', desc: 'Full-screen SIX, Super Raid and Buzzer Beater takeovers — 136 signature animations.', Icon: Star },
+  { num: '4', title: 'DOWNLOAD', desc: 'Scorecard, MVP and passport posters in portrait, square and story sizes — ready to post.', Icon: Download },
+  { num: '5', title: 'SHARE', desc: 'WhatsApp status maker, shareable scorecards and QR passports that bring your fans in.', Icon: Share2 },
 ];
 
 export const AppShowcasePage: React.FC = () => {
@@ -254,28 +264,26 @@ export const AppShowcasePage: React.FC = () => {
     <div className="app-showcase min-h-screen pb-20 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
-      {/* 1. HERO */}
+      {/* 1. HERO (Matches exact PLAY. SCORE. SHOWCASE. design!) */}
       <section ref={heroRef} className="relative overflow-x-clip pt-10 pb-14 sm:pt-14 sm:pb-20 px-4 sm:px-6 lg:px-8">
         <div className="as-grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="max-w-7xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5 text-center lg:text-left as-hero-enter">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-[0.14em]">
-              <Smartphone className="w-3.5 h-3.5" />
-              Sports Ghuru App — Coming Soon
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-left as-hero-enter">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-[0.16em]">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              Launching Soon on Google Play
             </div>
 
-            <h1 className="as-display text-[38px] sm:text-[52px] lg:text-[64px] leading-[1.04] font-bold tracking-tight uppercase text-[#f8fafc]">
-              Your Match.{' '}
-              <span className="as-grad-text">Your Moment.</span>{' '}
-              Your Poster.
+            <h1 className="as-display-italic text-[52px] sm:text-[68px] lg:text-[84px] leading-[0.94] font-bold uppercase">
+              <span className="block text-[#f8fafc]">PLAY.</span>
+              <span className="block as-grad-text">SCORE.</span>
+              <span className="block text-[#f5c542]">SHOWCASE.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-cyan-300 font-semibold">
-              Match mudinjadhum — un poster ready, un peru perusa.
-            </p>
-
-            <p className="text-base text-[#94a3b8] leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Live scoring for 12 sports, 136 celebrations, and downloadable MVP posters after every match. Launching soon on Google Play — explore real engines below, or start on the web today.
+            <p className="text-base sm:text-lg text-[#94a3b8] leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Chennai&apos;s own multi-sport app is almost here.{' '}
+              <strong className="text-[#f8fafc]">Live scoring for 12 sports</strong>, athlete passports, academy trials, turf booking, tournaments, posters and celebrations that make every match feel like a final — in{' '}
+              <strong className="text-[#f8fafc]">English, Tamil &amp; Tanglish</strong>.
             </p>
 
             {/* Primary CTAs — Store control is a <button>, ZERO external store URLs */}
@@ -283,35 +291,34 @@ export const AppShowcasePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openNotify('hero_cta')}
-                className="as-grad-btn min-h-[52px] px-6 rounded-2xl font-extrabold text-sm inline-flex items-center justify-center gap-2.5 shadow-[0_12px_36px_rgba(6,182,212,0.28)]"
+                className="min-h-[58px] px-5 rounded-2xl bg-[#0b1220] hover:bg-slate-800 border border-slate-600 text-left inline-flex items-center justify-center sm:justify-start gap-3 transition shadow-xl"
               >
-                <Play className="w-4 h-4 fill-current" />
-                Get the App — Coming Soon
+                <GooglePlayTriangleIcon className="w-6 h-6 shrink-0" />
+                <span className="leading-tight">
+                  <span className="block text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
+                    Soon Available On
+                  </span>
+                  <span className="block text-base font-extrabold text-white">
+                    Google Play
+                  </span>
+                </span>
               </button>
               <a
-                href="#demos"
-                className="min-h-[52px] px-5 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-emerald-400/50 text-emerald-300 font-bold text-sm inline-flex items-center justify-center gap-2 transition"
+                href="#inside"
+                className="min-h-[58px] px-6 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-[#f8fafc] font-bold text-sm inline-flex items-center justify-center gap-2 transition"
               >
-                <Sparkles className="w-4 h-4" />
-                Watch Celebrations
-              </a>
-              <a
-                href="#notify"
-                className="min-h-[52px] px-5 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-[#f8fafc] font-bold text-sm inline-flex items-center justify-center gap-2 transition"
-              >
-                <Bell className="w-4 h-4 text-[#f5c542]" />
-                Notify Me
+                Take the app tour ↓
               </a>
             </div>
 
-            <div className="pt-1">
+            <div className="pt-0.5">
               <Link to="/" className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1">
                 Already on the web? Explore Sports Ghuru <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
             {/* Exact Count-Gate Fact Chips (Owner Update v3: Create Your Avatar) */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-3 justify-center lg:justify-start">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-2 justify-center lg:justify-start">
               {[
                 '12 Sports',
                 '136 Celebrations',
@@ -385,130 +392,63 @@ export const AppShowcasePage: React.FC = () => {
         onComplete={() => setMarqueeStageEvent(null)}
       />
 
-      {/* 3. SIGNATURE LOOP (Real Phone Thumbnails + Animated Progress Line) */}
+      {/* 3. SIGNATURE LOOP (Matches exact EVERY MATCH BECOMES YOUR MOMENT design!) */}
       <section id="inside" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 as-reveal">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-300">Signature Loop</span>
-            <h2 className="as-display text-[28px] sm:text-[36px] font-bold text-[#f8fafc] uppercase leading-tight">
-              Invite. Play. Celebrate. Download. Share.
-            </h2>
-            <p className="text-base text-cyan-300 font-semibold">
-              Koopdu, aadu, celebrate pannu, poster podu.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setLoopPaused((p) => !p)}
-            className="min-h-[44px] px-4 rounded-xl bg-[#0f172a] border border-slate-700 text-sm font-bold text-cyan-200 inline-flex items-center gap-2"
-          >
-            {loopPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-            {loopPaused ? 'Resume Loop' : 'Pause Loop'}
-          </button>
+        <div className="space-y-3 max-w-3xl">
+          <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-300">
+            The Sports Ghuru Loop
+          </span>
+          <h2 className="as-display-italic text-[34px] sm:text-[48px] lg:text-[56px] font-bold uppercase leading-[1.02] text-[#f8fafc]">
+            Every Match Becomes{' '}
+            <span className="as-grad-text">Your Moment</span>
+          </h2>
+          <p className="text-base text-[#94a3b8] leading-relaxed">
+            You don&apos;t just play a match in Sports Ghuru. You invite your squad, play under live scoring, get celebrated like a star, download your poster and share it with the world.
+          </p>
         </div>
 
-        {/* Animated Progress Line */}
-        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] transition-all duration-500 ease-out"
-            style={{ width: `${((loopStep + 1) / LOOP_STEPS.length) * 100}%` }}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* 5 interactive step cards */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {LOOP_STEPS.map((st, idx) => {
-              const Icon = st.Icon;
-              const active = loopStep === idx;
-              return (
-                <button
-                  key={st.num}
-                  type="button"
-                  onClick={() => {
-                    setLoopPaused(true);
-                    setLoopStep(idx);
-                    trackShowcaseEvent('loop_step_tap', { step: st.num });
-                  }}
-                  className={`p-4 rounded-2xl border text-left space-y-2 transition-colors min-h-[140px] flex flex-col justify-between ${
-                    active
-                      ? 'bg-emerald-500/15 border-emerald-400 text-white'
-                      : 'bg-[#0f172a] border-slate-700 text-slate-300 hover:border-cyan-400/60'
-                  }`}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          {LOOP_STEPS.map((st, idx) => {
+            const Icon = st.Icon;
+            const active = loopStep === idx;
+            return (
+              <button
+                key={st.num}
+                type="button"
+                onClick={() => {
+                  setLoopPaused(true);
+                  setLoopStep(idx);
+                  trackShowcaseEvent('loop_step_tap', { step: st.num });
+                }}
+                className={`relative overflow-hidden rounded-3xl p-5 sm:p-6 border text-left transition-all min-h-[220px] flex flex-col justify-between ${
+                  active
+                    ? 'bg-[#0f1c33] border-cyan-400/70 shadow-[0_12px_36px_rgba(6,182,212,0.18)]'
+                    : 'bg-[#0b1220] border-slate-800 hover:border-cyan-400/45'
+                }`}
+              >
+                {/* Giant watermark numeral matching Image 3 */}
+                <span
+                  aria-hidden="true"
+                  className="as-display-italic text-[86px] leading-none font-bold text-slate-700/35 select-none absolute right-3 top-1 pointer-events-none"
                 >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`w-8 h-8 rounded-xl text-sm font-extrabold flex items-center justify-center ${
-                        active ? 'bg-[#f5c542] text-slate-950' : 'bg-slate-800 text-white'
-                      }`}
-                    >
-                      {st.num}
-                    </span>
-                    <Icon className={`w-4 h-4 ${active ? 'text-emerald-300' : 'text-cyan-300'}`} />
-                  </div>
-                  <div>
-                    <div className="text-base font-extrabold text-white">{st.title}</div>
-                    <div className="text-xs font-semibold text-cyan-300 mt-0.5">{st.tanglish}</div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  {st.num}
+                </span>
 
-          {/* Highlighted Step Phone Thumbnail */}
-          <div className="lg:col-span-4 flex flex-col items-center gap-3">
-            <div className="w-[210px] aspect-[9/16] rounded-[30px] border-4 border-slate-700 bg-[#060b19] overflow-hidden shadow-2xl relative flex flex-col items-center justify-center p-4 text-center">
-              {loopStep === 0 && (
-                <img
-                  src="/brand/mobile-app-ui.jpg"
-                  alt="Step 1: Invite squad on Sports Ghuru"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              )}
-              {loopStep === 1 && (
-                <div className="space-y-3">
-                  <HeroObject kind="cricket-ball" size={64} />
-                  <div className="as-display text-2xl font-bold text-white uppercase">94/3 (8.2)</div>
-                  <div className="text-xs text-emerald-300 font-bold">Live ball-by-ball (SAMPLE)</div>
+                <div className="relative z-10 w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-400/35 flex items-center justify-center text-cyan-300">
+                  <Icon className="w-5 h-5" />
                 </div>
-              )}
-              {loopStep === 2 && (
-                <div className="space-y-3">
-                  <HeroObject kind="trophy" size={70} />
-                  <div className="as-display text-3xl font-bold text-[#f5c542] uppercase">SIX! +6</div>
-                  <button
-                    type="button"
-                    onClick={() => fireMarqueeSport('Cricket')}
-                    className="min-h-[40px] px-4 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
-                  >
-                    Play SIX!
-                  </button>
+
+                <div className="relative z-10 space-y-1.5 mt-6">
+                  <div className="as-display-italic text-2xl font-bold text-white uppercase leading-none">
+                    {st.title}
+                  </div>
+                  <p className="text-sm text-[#94a3b8] leading-relaxed">
+                    {st.desc}
+                  </p>
                 </div>
-              )}
-              {loopStep === 3 && (
-                <div className="space-y-3">
-                  <HeroObject kind="star" size={64} />
-                  <div className="as-display text-2xl font-bold text-white uppercase">1080×1350</div>
-                  <a
-                    href="#scorecards"
-                    className="min-h-[40px] px-4 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs inline-flex items-center"
-                  >
-                    Try Posters
-                  </a>
-                </div>
-              )}
-              {loopStep === 4 && (
-                <div className="space-y-3">
-                  <HeroObject kind="crown" size={64} />
-                  <div className="as-display text-2xl font-bold text-emerald-300 uppercase">9:16 Status</div>
-                  <div className="text-xs text-[#94a3b8]">One-tap WhatsApp &amp; share sheet</div>
-                </div>
-              )}
-            </div>
-            <p className="text-sm font-semibold text-[#94a3b8] text-center max-w-[260px]">
-              <strong className="text-white">Step {LOOP_STEPS[loopStep].num}:</strong> {LOOP_STEPS[loopStep].desc}
-            </p>
-          </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -892,30 +832,64 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 12. FINAL CTA */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 text-center space-y-5 as-reveal">
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-          Your Next Match Deserves an Audience.
-        </h2>
-        <p className="text-base text-cyan-300 font-semibold">Adutha match-la irundhu, nee dhaan star.</p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
-            type="button"
-            onClick={() => openNotify('final_cta')}
-            className="as-grad-btn min-h-[54px] px-7 rounded-2xl font-extrabold text-[15px] inline-flex items-center justify-center gap-2"
+      {/* 12. FINAL CTA BANNER (Matches exact CHENNAI'S GAME. LIVE. LOUD. YOURS. banner!) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 as-reveal">
+        <div
+          className="relative overflow-hidden rounded-3xl border border-emerald-400/25 p-7 sm:p-12 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8"
+          style={{
+            background: 'linear-gradient(115deg, #0d2a5c 0%, #071226 52%, #06312d 100%)',
+          }}
+        >
+          {/* Oversized faint Ghuru Eye watermark on the right */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute -right-10 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none select-none"
           >
-            <Play className="w-4 h-4 fill-current" /> Google Play — Coming Soon
-          </button>
-          <a
-            href="#notify"
-            className="min-h-[54px] px-7 rounded-2xl bg-white/5 hover:bg-white/10 border border-sky-300/25 text-white font-bold text-[15px] inline-flex items-center justify-center gap-2"
-          >
-            <Bell className="w-4 h-4 text-amber-300" /> Notify Me on Launch
-          </a>
+            <GhuruEyeMark size={300} className="w-[300px] h-[300px]" />
+          </div>
+
+          <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-[#040a18] border border-slate-700/80 flex items-center justify-center shadow-2xl shrink-0">
+              <GhuruEyeMark size={74} className="w-[74px] h-[74px]" />
+            </div>
+            <div className="space-y-2.5 max-w-xl">
+              <div className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#f5c542]">
+                Google Play · Coming Soon
+              </div>
+              <h2 className="as-display-italic text-[34px] sm:text-[46px] font-bold uppercase leading-[0.98]">
+                <span className="block text-[#f8fafc]">Chennai&apos;s Game.</span>
+                <span className="block as-grad-text">Live. Loud. Yours.</span>
+              </h2>
+              <p className="text-sm sm:text-base text-[#94a3b8] leading-relaxed">
+                The Sports Ghuru app is in its final stretch. Be first on the ground when it launches — get the launch alert the moment it hits the Play Store.
+              </p>
+            </div>
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-3 w-full sm:w-[240px] shrink-0">
+            <button
+              type="button"
+              onClick={() => openNotify('final_cta')}
+              className="w-full min-h-[56px] px-5 rounded-2xl bg-[#060b19] hover:bg-slate-900 border border-slate-600 inline-flex items-center justify-center gap-3 text-left transition"
+            >
+              <GooglePlayTriangleIcon className="w-6 h-6 shrink-0" />
+              <span className="leading-tight">
+                <span className="block text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
+                  Soon Available On
+                </span>
+                <span className="block text-base font-extrabold text-white">
+                  Google Play
+                </span>
+              </span>
+            </button>
+            <a
+              href="#notify"
+              className="w-full min-h-[50px] px-5 rounded-2xl bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] hover:opacity-95 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center shadow-lg transition"
+            >
+              Notify me at launch
+            </a>
+          </div>
         </div>
-        <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" /> Launching soon · Chennai-first · 12 sports
-        </p>
       </section>
 
       {/* STICKY MINI BAR (compact, sleek pill — never blocks reading) */}

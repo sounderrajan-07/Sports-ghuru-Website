@@ -156,15 +156,18 @@ export const PhoneMockup: React.FC = () => {
           aria-hidden="true"
         />
 
-        {/* Desktop side chips strictly outside bezel */}
-        <div className="as-chip-a hidden xl:flex items-center gap-1.5 absolute -left-24 top-16 z-20 px-3 py-1.5 rounded-full bg-[#0f172a] border border-cyan-400/60 shadow-xl text-xs font-extrabold text-white whitespace-nowrap">
-          <Radio className="w-3.5 h-3.5 text-[#ef4444]" /> SIX! +6
+        {/* Desktop side chips matching Image 2 (strictly outside bezel, SAMPLE-labelled!) */}
+        <div className="as-chip-a hidden xl:block absolute -left-28 top-14 z-20 px-3.5 py-2 rounded-2xl bg-[#0b1220]/95 border border-slate-700 shadow-2xl whitespace-nowrap">
+          <div className="text-xs font-bold text-[#ef4444] tracking-wider flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#ef4444]" /> SAMPLE · T20 · CHENNAI
+          </div>
+          <div className="text-sm font-extrabold text-white tabular-nums">
+            Chennai XI 186/4 <span className="text-[#94a3b8] font-semibold">(18.4 ov)</span>
+          </div>
         </div>
-        <div className="as-chip-b hidden xl:flex items-center gap-1.5 absolute -right-28 top-44 z-20 px-3 py-1.5 rounded-full bg-[#0f172a] border border-amber-400/65 shadow-xl text-xs font-extrabold text-[#f5c542] whitespace-nowrap">
-          <Award className="w-3.5 h-3.5" /> MVP +78 pts
-        </div>
-        <div className="as-chip-c hidden xl:flex items-center gap-1.5 absolute -left-24 bottom-24 z-20 px-3 py-1.5 rounded-full bg-[#0f172a] border border-emerald-400/60 shadow-xl text-xs font-extrabold text-emerald-300 whitespace-nowrap">
-          <MapPin className="w-3.5 h-3.5" /> 12 Sports
+        <div className="as-chip-b hidden xl:block absolute -right-24 top-48 z-20 px-4 py-2.5 rounded-2xl bg-[#0b1220]/95 border border-slate-700 shadow-2xl text-center whitespace-nowrap">
+          <div className="text-xs font-bold text-[#94a3b8] uppercase tracking-wider">It&apos;s a</div>
+          <div className="as-display-italic text-2xl font-bold text-[#f5c542] leading-none">SIX!</div>
         </div>
 
         {/* Float wrapper */}

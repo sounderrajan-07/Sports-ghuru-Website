@@ -29,6 +29,12 @@
   font-family: 'Oswald', 'Noto Sans Tamil', sans-serif;
 }
 
+.app-showcase .as-display-italic {
+  font-family: 'Oswald', 'Noto Sans Tamil', sans-serif;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
 .app-showcase .as-panel {
   background: var(--as-surface);
   border: 1px solid var(--as-border);
@@ -36,7 +42,7 @@
 }
 
 .app-showcase .as-grad-text {
-  background: linear-gradient(90deg, #60a5fa 0%, #22d3ee 48%, #34d399 100%);
+  background: linear-gradient(90deg, #3b82f6 0%, #06b6d4 48%, #10b981 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
