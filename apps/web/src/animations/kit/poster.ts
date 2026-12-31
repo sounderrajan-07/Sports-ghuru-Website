@@ -336,16 +336,17 @@ function drawBackground(
   team: Rgb,
 ): void {
   const navy = hexToRgb(NAVY) as Rgb;
-  // Deepen the team colour so white text always stays readable.
-  const teamDeep = mix(team, navy, 0.45);
-  const grad = ctx.createLinearGradient(0, 0, width * 0.35, height);
-  grad.addColorStop(0, NAVY);
-  grad.addColorStop(0.55, rgba(mix(navy, teamDeep, 0.55), 1));
+  // Crisp Diamond Spark contrast: deeper navy top fading into rich team colour.
+  const teamDeep = mix(team, navy, 0.52);
+  const grad = ctx.createLinearGradient(0, 0, width * 0.45, height);
+  grad.addColorStop(0, "#050b1a");
+  grad.addColorStop(0.42, NAVY);
+  grad.addColorStop(0.75, rgba(mix(navy, teamDeep, 0.65), 1));
   grad.addColorStop(1, rgba(teamDeep, 1));
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft accent glows.
+  // Soft accent glows (stronger hero depth behind avatar & header).
   const glow = (
     x: number,
     y: number,
@@ -359,9 +360,10 @@ function drawBackground(
     ctx.fillStyle = g;
     ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   };
-  glow(width * 0.12, height * 0.08, width * 0.75, hexToRgb(CYAN) as Rgb, 0.22);
-  glow(width * 0.92, height * 0.42, width * 0.7, hexToRgb(EMERALD) as Rgb, 0.16);
-  glow(width * 0.5, height * 1.02, width * 0.85, hexToRgb(GOLD) as Rgb, 0.13);
+  glow(width * 0.5, height * 0.36, width * 0.58, hexToRgb(CYAN) as Rgb, 0.24);
+  glow(width * 0.14, height * 0.08, width * 0.68, hexToRgb(CYAN) as Rgb, 0.2);
+  glow(width * 0.9, height * 0.52, width * 0.66, hexToRgb(EMERALD) as Rgb, 0.18);
+  glow(width * 0.5, height * 0.98, width * 0.78, hexToRgb(GOLD) as Rgb, 0.16);
 
   // Diagonal speed stripes, very low alpha.
   ctx.save();
@@ -480,39 +482,47 @@ function drawStatsGrid(
   width: number,
   height: number,
 ): void {
-  const cols = stats.length <= 2 ? stats.length : stats.length <= 4 ? 2 : 3;
+  // Keep 3 stats on ONE balanced horizontal row (never orphan-wrap the 3rd stat!)
+  const cols = stats.length <= 3 ? stats.length : stats.length === 4 ? 2 : 3;
   const rows = Math.ceil(stats.length / cols);
-  const gap = 22;
+  const gap = 20;
   const cellW = (width - gap * (cols - 1)) / cols;
   const cellH = (height - gap * (rows - 1)) / rows;
+  const accents = [CYAN, EMERALD, GOLD];
 
   stats.forEach((stat, index) => {
     const col = index % cols;
     const row = Math.floor(index / cols);
     const cellX = x + col * (cellW + gap);
     const cellY = y + row * (cellH + gap);
+    const accent = accents[index % accents.length] as string;
 
-    roundedRectPath(ctx, cellX, cellY, cellW, cellH, 26);
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    roundedRectPath(ctx, cellX, cellY, cellW, cellH, 24);
+    ctx.fillStyle = "rgba(6, 11, 25, 0.58)";
     ctx.fill();
-    ctx.strokeStyle = rgba(hexToRgb(CYAN) as Rgb, 0.35);
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = rgba(hexToRgb(accent) as Rgb, 0.55);
+    ctx.lineWidth = 2.5;
     ctx.stroke();
+
+    // Subtle top accent bar inside each stat card
+    roundedRectPath(ctx, cellX + cellW * 0.22, cellY + 10, cellW * 0.56, 5, 3);
+    ctx.fillStyle = accent;
+    ctx.fill();
 
     // Value (shrink-to-fit, never truncated).
     const valueSize = fitSingleLineSize(
       ctx,
       stat.value,
       800,
-      Math.min(76, cellH * 0.44),
-      cellW - 36,
-      26,
+      Math.min(64, cellH * 0.42),
+      cellW - 32,
+      24,
     );
     setFont(ctx, 800, valueSize);
-    ctx.fillStyle = WHITE;
+    ctx.fillStyle = index === stats.length - 1 && stats.length === 3 ? GOLD : WHITE;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(stat.value, cellX + cellW / 2, cellY + cellH * 0.38);
+    ctx.fillText(stat.value, cellX + cellW / 2, cellY + cellH * 0.45);
 
     // Label.
     const label = stat.label.toUpperCase();
@@ -520,13 +530,13 @@ function drawStatsGrid(
       ctx,
       label,
       700,
-      Math.min(32, cellH * 0.2),
-      cellW - 32,
+      Math.min(26, cellH * 0.18),
+      cellW - 26,
       18,
     );
     setFont(ctx, 700, labelSize);
-    ctx.fillStyle = rgba(hexToRgb(CYAN) as Rgb, 0.95);
-    ctx.fillText(label, cellX + cellW / 2, cellY + cellH * 0.74);
+    ctx.fillStyle = rgba(hexToRgb(accent) as Rgb, 0.96);
+    ctx.fillText(label, cellX + cellW / 2, cellY + cellH * 0.77);
   });
 }
 

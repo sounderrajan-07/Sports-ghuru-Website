@@ -5,8 +5,18 @@ import { GhuruFullLogo } from './GhuruEyeLogo.js';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="sg-footer-band sg-on-dark pt-16 pb-24 lg:pb-12 safe-bottom-bar">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="sg-footer-band sg-on-dark relative pt-16 pb-28 lg:pb-20 safe-bottom-bar overflow-hidden">
+      {/* Crisp Diamond Spark top gradient accent border */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 w-96 h-48 rounded-full blur-3xl opacity-15"
+        style={{ background: 'radial-gradient(circle, #06b6d4, #10b981, transparent)' }}
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">

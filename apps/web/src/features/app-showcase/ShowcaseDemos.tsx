@@ -52,17 +52,38 @@ const PROTO3_EVENT_MAP: Record<string, { eventType: CelebrationEventType; sport:
   'after.match.mvp-reveal': { eventType: 'MVP_ANNOUNCED', sport: 'Cricket', photo: ORIGINAL_SAMPLE_CREST_URL, color: '#d97706' },
 };
 
-// Crisp fallback art for any moment whose HeroObject renders empty in SVG
+// Crisp glossy shaded SVG sport icons matching HeroObject quality (NO flat emojis!)
 const CARD_BADGE_FALLBACK: Record<string, React.ReactNode> = {
   'sport.moment.volleyball.spike': (
-    <span className="w-11 h-11 rounded-full bg-gradient-to-br from-teal-300 to-cyan-600 border-2 border-white/60 flex items-center justify-center text-xl shadow-lg" aria-hidden="true">
-      🏐
-    </span>
+    <svg width="48" height="48" viewBox="0 0 64 64" className="drop-shadow-lg" aria-hidden="true">
+      <defs>
+        <radialGradient id="sgVbGrad" cx="35%" cy="28%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#bae6fd" />
+          <stop offset="100%" stopColor="#0284c7" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="26" fill="url(#sgVbGrad)" stroke="#0f172a" strokeWidth="2.5" />
+      <path d="M12 22c12-4 28-4 40 2" fill="none" stroke="#f5c542" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M18 52c-2-14 6-26 22-34" fill="none" stroke="#0369a1" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M52 28c-6 14-18 22-34 24" fill="none" stroke="#0f172a" strokeWidth="2.8" opacity="0.65" />
+      <circle cx="23" cy="19" r="5" fill="#ffffff" opacity="0.55" />
+    </svg>
   ),
   'sport.moment.basketball.dunk': (
-    <span className="w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 to-amber-700 border-2 border-white/60 flex items-center justify-center text-xl shadow-lg" aria-hidden="true">
-      🏀
-    </span>
+    <svg width="48" height="48" viewBox="0 0 64 64" className="drop-shadow-lg" aria-hidden="true">
+      <defs>
+        <radialGradient id="sgBbGrad" cx="32%" cy="26%" r="72%">
+          <stop offset="0%" stopColor="#fed7aa" />
+          <stop offset="45%" stopColor="#f97316" />
+          <stop offset="100%" stopColor="#9a3412" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="26" fill="url(#sgBbGrad)" stroke="#431407" strokeWidth="2.5" />
+      <path d="M6 32h52M32 6v52" stroke="#431407" strokeWidth="2.6" />
+      <path d="M14 14c10 10 10 26 0 36M50 14c-10 10-10 26 0 36" fill="none" stroke="#431407" strokeWidth="2.6" />
+      <circle cx="23" cy="19" r="4.5" fill="#ffffff" opacity="0.4" />
+    </svg>
   ),
 };
 
@@ -294,8 +315,8 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
           </button>
         </div>
 
-        {/* 16 Sport Moment Cards (zero blank icons!) */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {/* 16 Stadium-Grade Sport Moment Cards (speed stripes, bold Oswald italic, glossy SVG icons) */}
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           {DEMO_MOMENTS.map((m) => {
             const entry = ANIMATION_REGISTRY.find((e) => e.id === m.id);
             const c1 = entry?.colors.primary ?? '#0B3D91';
@@ -307,32 +328,55 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
                 key={m.id}
                 type="button"
                 onClick={() => playMoment(m)}
-                className="group relative overflow-hidden min-h-[126px] p-3.5 rounded-2xl border text-left transition-transform duration-200 hover:-translate-y-1 active:scale-[0.97] flex flex-col justify-between"
+                className="group relative overflow-hidden min-h-[140px] p-3.5 sm:p-4 rounded-2xl border text-left transition-all duration-200 hover:-translate-y-1.5 hover:shadow-2xl active:scale-[0.97] flex flex-col justify-between"
                 style={{
-                  background: `linear-gradient(145deg, ${c1}ee 0%, ${c2}66 75%, #060b19 100%)`,
-                  borderColor: `${c3}77`,
-                  boxShadow: `0 10px 28px ${c1}44`,
+                  background: `linear-gradient(142deg, ${c1} 0%, ${c2}99 68%, #050b18 100%)`,
+                  borderColor: `${c3}88`,
+                  boxShadow: `0 12px 30px ${c1}55, inset 0 1px 0 rgba(255,255,255,0.28)`,
                 }}
               >
-                <div className="flex items-start justify-between gap-2 w-full">
-                  <span className="px-2 py-0.5 rounded-full bg-black/50 text-xs font-extrabold uppercase tracking-wider text-white">
+                {/* Prototype diagonal speed-stripe overlay */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-45"
+                  style={{
+                    background:
+                      'repeating-linear-gradient(115deg, transparent 0 28px, rgba(255,255,255,0.09) 28px 30px, transparent 30px 68px)',
+                  }}
+                />
+                {/* Soft radial spotlight glow behind right icon */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-5 -bottom-5 w-28 h-28 rounded-full blur-2xl opacity-55"
+                  style={{ background: c3 }}
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-2 w-full">
+                  <span
+                    className="px-2.5 py-0.5 rounded-full bg-black/55 border text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-sm"
+                    style={{ borderColor: `${c3}55` }}
+                  >
                     {m.sport}
                   </span>
-                  <span className="w-8 h-8 rounded-full bg-black/50 flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                  <span
+                    className="w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110"
+                    style={{ background: c3, color: '#07122b' }}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                   </span>
                 </div>
-                <div className="flex items-end justify-between gap-1 mt-1">
+
+                <div className="relative z-10 flex items-end justify-between gap-2 mt-2">
                   <div className="min-w-0">
-                    <div className="text-base font-extrabold text-white leading-tight drop-shadow">
+                    <div className="as-display-italic text-[21px] sm:text-[23px] font-bold uppercase text-white leading-[0.98] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                       {ta ? m.tamil : m.label}
                     </div>
-                    <div className="text-xs font-bold text-amber-200 truncate">
+                    <div className="mt-1 text-xs font-extrabold text-amber-200 truncate drop-shadow">
                       {ta ? m.label : m.tamil}
                     </div>
                   </div>
-                  <div className="shrink-0 group-hover:scale-110 transition-transform drop-shadow-lg">
-                    {fallbackIcon ? fallbackIcon : entry ? <HeroObject kind={entry.hero} size={46} /> : null}
+                  <div className="shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-200 drop-shadow-xl">
+                    {fallbackIcon ? fallbackIcon : entry ? <HeroObject kind={entry.hero} size={48} /> : null}
                   </div>
                 </div>
               </button>

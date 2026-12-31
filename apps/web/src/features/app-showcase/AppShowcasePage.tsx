@@ -3,10 +3,15 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
+  CheckCircle2,
   ChevronDown,
+  Clock,
   Download,
+  HelpCircle,
+  MapPin,
   Pause,
   Play,
+  Radio,
   Send,
   Share2,
   ShieldCheck,
@@ -15,6 +20,7 @@ import {
   Trophy,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
 import { HeroObject, type HeroKind } from '../../animations/kit/index.js';
@@ -588,13 +594,18 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. WEB-VS-APP HONESTY CHECKLIST */}
-      <section id="checklist" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-5 as-reveal">
+      {/* 8. WEB-VS-APP HONESTY CHECKLIST — Modern Diamond Spark Feature Matrix */}
+      <section id="checklist" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-6 as-reveal">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Everything, Clearly Listed</h2>
-            <p className="text-sm text-[#9fb6cc]">
-              Enna irukku, enna varum — ellame clear-a. Status verified as of Dec 2026.
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold uppercase tracking-wider">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Verified Status · Dec 2026
+            </span>
+            <h2 className="as-display-italic text-[30px] sm:text-[40px] font-bold text-white uppercase leading-tight">
+              Everything, Clearly Listed
+            </h2>
+            <p className="text-sm text-[#94a3b8]">
+              Enna irukku, enna varum — ellame clear-a. Zero hidden features or fake launches.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -603,10 +614,10 @@ export const AppShowcasePage: React.FC = () => {
                 key={f}
                 type="button"
                 onClick={() => setChecklistFilter(f)}
-                className={`min-h-[38px] px-3 rounded-xl text-xs font-bold border ${
+                className={`min-h-[40px] px-3.5 rounded-xl text-xs font-extrabold border transition ${
                   checklistFilter === f
-                    ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                    : 'bg-white/5 border-sky-300/15 text-slate-300'
+                    ? 'bg-gradient-to-r from-[#2563eb]/30 to-[#10b981]/30 border-cyan-400 text-white shadow-[0_0_20px_rgba(6,182,212,0.2)]'
+                    : 'bg-[#0b1220] border-slate-700/80 text-slate-300 hover:border-cyan-400/50'
                 }`}
               >
                 {f === 'ALL' ? 'All' : BADGE_META[f].shortLabel}
@@ -615,24 +626,72 @@ export const AppShowcasePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="as-panel overflow-hidden">
-          <div className="hidden sm:grid sm:grid-cols-12 px-5 py-3 bg-white/5 text-xs font-extrabold uppercase tracking-wider text-slate-400">
-            <div className="col-span-6">Feature</div>
+        <div className="rounded-3xl bg-[#0b1220] border border-slate-700/80 overflow-hidden shadow-2xl">
+          <div className="hidden sm:grid sm:grid-cols-12 px-6 py-4 bg-gradient-to-r from-[#0d214a] via-[#0a162e] to-[#062d28] border-b border-slate-700/80 text-xs font-extrabold uppercase tracking-[0.14em] text-cyan-200">
+            <div className="col-span-6">Feature Module</div>
             <div className="col-span-3">On Web Today</div>
             <div className="col-span-3">In the App</div>
           </div>
-          <div className="divide-y divide-sky-300/10">
-            {filteredChecklist.map((ch) => {
+          <div className="divide-y divide-slate-800/80">
+            {filteredChecklist.map((ch, idx) => {
               const bm = BADGE_META[ch.badge];
+              const isLive = ch.badge === 'LIVE_WEB';
+              const isTest = ch.badge === 'IN_TESTING';
+              const isStaged = ch.badge === 'STAGED';
+              const webDisplay = bm.webCell === '—' ? 'App-first' : bm.webCell;
+              const appDisplay = isStaged ? 'Roadmap / Staged' : bm.appCell === 'Coming' ? 'Coming on Launch' : bm.appCell;
               return (
-                <div key={ch.id} className="px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                  <div className="sm:col-span-6 font-bold text-[15px] text-white">{ch.title}</div>
-                  <div className="sm:col-span-3">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${bm.className}`}>
-                      {bm.webCell}
+                <div
+                  key={ch.id}
+                  className="px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center hover:bg-slate-800/35 transition-colors"
+                >
+                  <div className="sm:col-span-6 flex items-center gap-3.5 min-w-0">
+                    <span
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 font-bold text-xs tabular-nums ${
+                        isLive
+                          ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                          : isTest
+                            ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300'
+                            : isStaged
+                              ? 'bg-[#f5c542]/12 border-[#f5c542]/40 text-[#f5c542]'
+                              : 'bg-blue-500/15 border-blue-400/40 text-blue-300'
+                      }`}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-bold text-[15px] text-white leading-snug truncate">
+                        {ch.title}
+                      </div>
+                      <div className="text-xs font-medium text-slate-400 truncate">
+                        {ch.eyebrow}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="sm:col-span-3 flex items-center">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${
+                        isLive
+                          ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+                          : isTest
+                            ? 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200'
+                            : 'bg-slate-800 border-slate-600/80 text-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isLive ? 'bg-emerald-400' : isTest ? 'bg-cyan-300' : 'bg-[#f5c542]'
+                        }`}
+                      />
+                      {webDisplay}
                     </span>
                   </div>
-                  <div className="sm:col-span-3 text-sm font-semibold text-slate-300">{bm.appCell}</div>
+                  <div className="sm:col-span-3 flex items-center">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#060b19] border border-slate-700/80 text-xs font-bold text-slate-200">
+                      {isStaged ? <Clock className="w-3.5 h-3.5 text-[#f5c542]" /> : <Sparkles className="w-3.5 h-3.5 text-cyan-300" />}
+                      {appDisplay}
+                    </span>
+                  </div>
                 </div>
               );
             })}
@@ -679,28 +738,38 @@ export const AppShowcasePage: React.FC = () => {
             ))}
           </div>
 
-          <div className="as-panel p-6 sm:p-8 max-w-5xl mx-auto grid grid-cols-12 gap-8 items-center">
+          <div
+            className="rounded-3xl p-6 sm:p-9 max-w-5xl mx-auto grid grid-cols-12 gap-8 items-center border border-slate-700/80 shadow-2xl relative overflow-hidden"
+            style={{ background: 'linear-gradient(135deg, #0b1936 0%, #091326 55%, #072624 100%)' }}
+          >
+            {/* Subtle corner spotlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full blur-3xl opacity-25"
+              style={{ background: 'radial-gradient(circle, #06b6d4, #10b981, transparent)' }}
+            />
+
             {/* Rich Multi-Row Role Phone Dashboard Preview */}
-            <div className="col-span-5 flex justify-center">
-              <div className="w-[230px] rounded-[34px] p-[3px] bg-gradient-to-b from-slate-400/50 via-slate-700/50 to-slate-900 shadow-2xl">
-                <div className="rounded-[31px] bg-[#060b19] p-3.5 space-y-3 min-h-[360px] flex flex-col justify-between">
+            <div className="col-span-5 flex justify-center relative z-10">
+              <div className="w-[244px] rounded-[36px] p-[3px] bg-gradient-to-b from-slate-300/60 via-slate-600/40 to-slate-900 shadow-[0_28px_60px_rgba(0,0,0,0.65)]">
+                <div className="rounded-[33px] bg-[#050a18] p-3.5 space-y-3 min-h-[384px] flex flex-col justify-between">
                   {/* Top app header */}
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between pt-1">
                     <div className="flex items-center gap-1.5">
                       <GhuruEyeMark size={18} className="w-4.5 h-4.5" />
                       <span className="text-xs font-extrabold text-white uppercase tracking-wider">
                         {currentRole.label}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-xs font-extrabold text-emerald-300">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-emerald-300">
                       SAMPLE
                     </span>
                   </div>
 
                   {/* Hero metric band */}
                   <div
-                    className="rounded-2xl p-3 border border-slate-700/80 flex items-center gap-3"
-                    style={{ background: 'linear-gradient(135deg, #0f254e 0%, #06282a 100%)' }}
+                    className="rounded-2xl p-3.5 border border-cyan-400/30 flex items-center gap-3 shadow-inner"
+                    style={{ background: 'linear-gradient(135deg, #102a5e 0%, #073131 100%)' }}
                   >
                     <HeroObject
                       kind={
@@ -716,13 +785,14 @@ export const AppShowcasePage: React.FC = () => {
                                   ? 'clock'
                                   : 'shield'
                       }
-                      size={38}
+                      size={40}
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#f5c542] uppercase">Sports Ghuru</div>
-                      <div className="text-xs font-bold text-white leading-tight truncate">
+                      <div className="text-xs font-extrabold text-[#f5c542] uppercase tracking-wider">Sports Ghuru</div>
+                      <div className="text-sm font-extrabold text-white leading-tight truncate">
                         {currentRole.label} Hub
                       </div>
+                      <div className="text-xs font-semibold text-cyan-200/80">12 Sports Ready</div>
                     </div>
                   </div>
 
@@ -731,9 +801,17 @@ export const AppShowcasePage: React.FC = () => {
                     {currentRole.bullets.map((b, i) => (
                       <div
                         key={b}
-                        className="px-2.5 py-2 rounded-xl bg-[#0f172a] border border-slate-800 flex items-center gap-2 text-left"
+                        className="px-3 py-2.5 rounded-xl bg-[#0f172a] border border-slate-700/80 flex items-center gap-2.5 text-left"
                       >
-                        <span className={`w-5 h-5 rounded-md text-xs font-black flex items-center justify-center shrink-0 ${i === 0 ? 'bg-emerald-500/20 text-emerald-300' : i === 1 ? 'bg-cyan-500/20 text-cyan-300' : 'bg-[#f5c542]/20 text-[#f5c542]'}`}>
+                        <span
+                          className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
+                            i === 0
+                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                              : i === 1
+                                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40'
+                                : 'bg-[#f5c542]/20 text-[#f5c542] border border-[#f5c542]/40'
+                          }`}
+                        >
                           {i + 1}
                         </span>
                         <span className="text-xs font-semibold text-slate-200 leading-tight line-clamp-2">
@@ -743,36 +821,51 @@ export const AppShowcasePage: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="h-8 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] flex items-center justify-center text-xs font-extrabold text-slate-950">
+                  <div className="h-9 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] flex items-center justify-center text-xs font-extrabold text-slate-950 shadow-lg">
                     {currentRole.ctaLabel}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="col-span-7 space-y-4 text-left">
+            <div className="col-span-7 space-y-4 text-left relative z-10">
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${BADGE_META[currentRole.badge].className}`}>
                 {BADGE_META[currentRole.badge].label}
               </span>
-              <h3 className="as-display-italic text-3xl sm:text-4xl font-bold text-white uppercase leading-tight">
+              <h3 className="as-display-italic text-3xl sm:text-[42px] font-bold text-white uppercase leading-[0.98]">
                 {currentRole.headline}
               </h3>
               <p className="text-base text-cyan-300 font-semibold">{currentRole.tanglish}</p>
               <div className="space-y-2.5 pt-1">
-                {currentRole.bullets.map((b) => (
-                  <div key={b} className="p-3.5 rounded-xl bg-[#060b19] border border-slate-800 text-sm font-semibold text-slate-100 flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-[#f5c542]/15 border border-[#f5c542]/40 flex items-center justify-center shrink-0">
-                      <Trophy className="w-4 h-4 text-[#f5c542]" />
-                    </span>
-                    <span>{b}</span>
-                  </div>
-                ))}
+                {currentRole.bullets.map((b, i) => {
+                  const icons = [
+                    <Radio key="r" className="w-4 h-4 text-emerald-300" />,
+                    <Zap key="z" className="w-4 h-4 text-cyan-300" />,
+                    <ShieldCheck key="s" className="w-4 h-4 text-[#f5c542]" />,
+                  ];
+                  const tileStyles = [
+                    'bg-emerald-500/15 border-emerald-400/40',
+                    'bg-cyan-500/15 border-cyan-400/40',
+                    'bg-[#f5c542]/15 border-[#f5c542]/45',
+                  ];
+                  return (
+                    <div
+                      key={b}
+                      className="p-3.5 rounded-2xl bg-[#060b19]/90 border border-slate-700/80 hover:border-cyan-400/50 transition text-sm font-semibold text-slate-100 flex items-center gap-3.5"
+                    >
+                      <span className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${tileStyles[i % 3]}`}>
+                        {icons[i % 3]}
+                      </span>
+                      <span className="leading-snug">{b}</span>
+                    </div>
+                  );
+                })}
               </div>
               <div className="pt-2">
                 {currentRole.ctaRoute ? (
                   <Link
                     to={currentRole.ctaRoute}
-                    className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-sm inline-flex items-center gap-2"
+                    className="as-grad-btn min-h-[50px] px-7 rounded-2xl font-extrabold text-sm inline-flex items-center gap-2 shadow-[0_12px_28px_rgba(6,182,212,0.28)]"
                   >
                     {currentRole.ctaLabel} <ArrowRight className="w-4 h-4" />
                   </Link>
@@ -780,7 +873,7 @@ export const AppShowcasePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openNotify(`role_${currentRole.id}`)}
-                    className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-sm inline-flex items-center gap-2"
+                    className="as-grad-btn min-h-[50px] px-7 rounded-2xl font-extrabold text-sm inline-flex items-center gap-2 shadow-[0_12px_28px_rgba(6,182,212,0.28)]"
                   >
                     <Bell className="w-4 h-4" /> {currentRole.ctaLabel}
                   </button>
@@ -883,34 +976,80 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 11. HONEST FAQ */}
-      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-4 as-reveal">
-        <div className="text-center space-y-1">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Questions? Clear Answers.</h2>
+      {/* 11. HONEST FAQ — Numbered Diamond Spark Accordion */}
+      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-6 as-reveal relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 -top-10 -translate-x-1/2 w-80 h-40 rounded-full blur-3xl opacity-20"
+          style={{ background: 'radial-gradient(circle, #06b6d4, #2563eb, transparent)' }}
+        />
+        <div className="text-center space-y-2 relative z-10">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold uppercase tracking-wider">
+            <HelpCircle className="w-3.5 h-3.5" /> Quick FAQ
+          </span>
+          <h2 className="as-display-italic text-[30px] sm:text-[40px] font-bold text-white uppercase leading-tight">
+            Questions? Clear Answers.
+          </h2>
           <p className="text-sm text-cyan-300 font-semibold">Doubt irukka? Inga clear-a irukku.</p>
         </div>
-        <div className="space-y-2.5">
+
+        <div className="space-y-3 relative z-10">
           {APP_FAQS.map((f, i) => {
             const open = openFaq === i;
             return (
-              <div key={f.q} className="as-panel overflow-hidden">
+              <div
+                key={f.q}
+                className={`rounded-2xl border overflow-hidden transition-all duration-200 ${
+                  open
+                    ? 'bg-gradient-to-r from-[#0d1f3d] via-[#0b152a] to-[#082626] border-cyan-400/60 shadow-[0_14px_34px_rgba(6,182,212,0.14)]'
+                    : 'bg-[#0b1220] border-slate-700/80 hover:border-slate-500'
+                }`}
+              >
                 <button
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpenFaq(open ? -1 : i)}
-                  className="w-full min-h-[56px] px-5 py-3.5 text-left flex items-center justify-between gap-3 text-[15px] font-bold text-white"
+                  className="w-full min-h-[60px] px-4 sm:px-5 py-3.5 text-left flex items-center gap-3.5"
                 >
-                  <span>{f.q}</span>
-                  <ChevronDown className={`w-5 h-5 text-cyan-300 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  <span
+                    className={`as-display-italic text-xl font-bold tabular-nums w-8 shrink-0 ${
+                      open ? 'text-[#f5c542]' : 'text-slate-500'
+                    }`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 text-[15px] font-bold text-white leading-snug">
+                    {f.q}
+                  </span>
+                  <span
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                      open ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-[#060b19] border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  </span>
                 </button>
                 {open && (
-                  <div className="px-5 pb-4 text-[15px] text-[#9fb6cc] leading-relaxed">
+                  <div className="px-4 sm:px-5 pb-4 pl-[60px] sm:pl-[68px] text-[15px] text-slate-300 leading-relaxed">
                     {f.a}
                   </div>
                 )}
               </div>
             );
           })}
+        </div>
+
+        <div className="relative z-10 rounded-2xl bg-[#0b1220] border border-slate-700/80 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-sm text-slate-300">
+            <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Still have a question for our Chennai team?</span>
+          </div>
+          <Link
+            to="/contact"
+            className="min-h-[40px] px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5 transition"
+          >
+            Contact Support <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
