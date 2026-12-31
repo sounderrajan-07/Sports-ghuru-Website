@@ -5,6 +5,7 @@ import {
   Bell,
   ChevronDown,
   Download,
+  Pause,
   Play,
   Share2,
   ShieldCheck,
@@ -14,6 +15,9 @@ import {
   Users,
 } from 'lucide-react';
 import { GhuruEyeMark } from '../../components/common/GhuruEyeLogo.js';
+import { HeroObject, type HeroKind } from '../../animations/kit/index.js';
+import { CelebrationStage } from '../../components/animation/CelebrationStage.js';
+import type { CelebrationEventPayload, CelebrationEventType } from '../../lib/celebrationEngine.js';
 import {
   APP_FAQS,
   BADGE_META,
@@ -31,15 +35,33 @@ import {
 } from './ComingSoonNotifyModal.js';
 import { AvatarIconStudio, CelebrationAndCoinTossDemo } from './ShowcaseDemos.js';
 import { ScorecardGalleryAndMvp } from './ScorecardGalleryAndMvp.js';
-import { ChapterVisualCard } from './ChapterVisualCard.js';
+import { RealChapterView } from './RealChapterView.js';
 import './appShowcase.css';
 
+const SPORT_MARQUEE_META: Record<
+  (typeof EXACT_12_SPORTS)[number],
+  { hero: HeroKind; eventType: CelebrationEventType; color: string; photo?: string; player: string; scoreLine: string }
+> = {
+  Cricket: { hero: 'cricket-ball', eventType: 'SIX', color: '#2563eb', photo: '/avatars/ms-dhoni.jpg', player: 'Sample Batter', scoreLine: 'SIX! +6' },
+  Kabaddi: { hero: 'raider', eventType: 'SUPER_RAID', color: '#ea580c', photo: '/avatars/pardeep-narwal.jpg', player: 'Sample Raider', scoreLine: 'Super Raid +3' },
+  Football: { hero: 'football', eventType: 'GOAL', color: '#16a34a', photo: '/avatars/sunil-chhetri.jpg', player: 'Sample Striker', scoreLine: 'GOAL! 2-1' },
+  Badminton: { hero: 'shuttle', eventType: 'SMASH', color: '#7c3aed', photo: '/avatars/pv-sindhu.jpg', player: 'Sample Player', scoreLine: 'Smash! 21-18' },
+  Volleyball: { hero: 'volleyball', eventType: 'SUPER_SPIKE', color: '#0d9488', player: 'Sample Spiker', scoreLine: 'Spike!' },
+  Basketball: { hero: 'basketball', eventType: 'SLAM_DUNK', color: '#c2410c', player: 'Sample Guard', scoreLine: 'Dunk +2' },
+  Tennis: { hero: 'tennis-ball', eventType: 'TENNIS_ACE', color: '#4d7c0f', player: 'Sample Server', scoreLine: 'ACE! 40-15' },
+  'Table Tennis': { hero: 'tt-bat', eventType: 'TT_SMASH', color: '#be185d', player: 'Sample Player', scoreLine: 'TT Smash!' },
+  Hockey: { hero: 'hockey', eventType: 'HOCKEY_GOAL', color: '#0369a1', player: 'Sample Forward', scoreLine: 'GOAL! 3-2' },
+  Athletics: { hero: 'medal', eventType: 'GOLD', color: '#ca8a04', player: 'Sample Runner', scoreLine: '10.62s Gold' },
+  Swimming: { hero: 'wave', eventType: 'SWIM_GOLD', color: '#0891b2', player: 'Sample Swimmer', scoreLine: '26.44s Gold' },
+  Chess: { hero: 'knight', eventType: 'CHECKMATE', color: '#92400e', player: 'Sample Player', scoreLine: 'Checkmate 1-0' },
+};
+
 const LOOP_STEPS = [
-  { num: '1', title: 'Invite', tanglish: 'Team-a koopdu, match set pannu', desc: 'Send one link — your whole squad joins the match.', Icon: Users },
-  { num: '2', title: 'Play', tanglish: 'Ball-by-ball, live-a paarunga', desc: 'Every ball, raid, goal, and point scored live.', Icon: Play },
-  { num: '3', title: 'Celebrate', tanglish: 'SIX adicha, screen-eh adhirum', desc: 'Full-screen celebrations for your biggest moments.', Icon: Sparkles },
-  { num: '4', title: 'Download', tanglish: 'Un poster, un phone-la', desc: 'MVP and match posters ready in one tap.', Icon: Download },
-  { num: '5', title: 'Share', tanglish: 'Status-la podu, ellarum paarpaanga', desc: 'Post everywhere — your game deserves an audience.', Icon: Share2 },
+  { num: '1', title: 'Invite', tanglish: 'Team-a koopdu, match set pannu', desc: 'Send one link — your whole squad joins the match.', Icon: Users, thumb: 'app-ui' as const },
+  { num: '2', title: 'Play', tanglish: 'Ball-by-ball, live-a paarunga', desc: 'Every ball, raid, goal, and point scored live.', Icon: Play, thumb: 'scorecard' as const },
+  { num: '3', title: 'Celebrate', tanglish: 'SIX adicha, screen-eh adhirum', desc: 'Full-screen celebrations for your biggest moments.', Icon: Sparkles, thumb: 'celebrate' as const },
+  { num: '4', title: 'Download', tanglish: 'Un poster, un phone-la', desc: 'MVP and match posters ready in one tap.', Icon: Download, thumb: 'poster' as const },
+  { num: '5', title: 'Share', tanglish: 'Status-la podu, ellarum paarpaanga', desc: 'Post everywhere — your game deserves an audience.', Icon: Share2, thumb: 'share' as const },
 ];
 
 export const AppShowcasePage: React.FC = () => {
@@ -49,11 +71,54 @@ export const AppShowcasePage: React.FC = () => {
   const [showSticky, setShowSticky] = useState(false);
   const [alreadyNotified, setAlreadyNotified] = useState(false);
   const [activeRole, setActiveRole] = useState(ROLE_ITEMS[0].id);
+  const [openRoleMobile, setOpenRoleMobile] = useState(ROLE_ITEMS[0].id);
+  const [marqueePaused, setMarqueePaused] = useState(false);
+  const [marqueeStageEvent, setMarqueeStageEvent] = useState<CelebrationEventPayload | null>(null);
+  const [loopStep, setLoopStep] = useState(0);
+  const [loopPaused, setLoopPaused] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
   const [checklistFilter, setChecklistFilter] = useState<'ALL' | 'LIVE_WEB' | 'COMING_APP' | 'IN_TESTING' | 'STAGED'>('ALL');
   const heroRef = useRef<HTMLElement>(null);
   const notifyRef = useRef<HTMLElement>(null);
   const autoFiredRef = useRef(false);
+
+  // Auto-advance Signature Loop (respects pause & reduced motion)
+  useEffect(() => {
+    if (loopPaused || typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      setLoopStep((s) => (s + 1) % LOOP_STEPS.length);
+    }, 3400);
+    return () => window.clearInterval(t);
+  }, [loopPaused]);
+
+  const fireMarqueeSport = (sport: (typeof EXACT_12_SPORTS)[number]) => {
+    const meta = SPORT_MARQUEE_META[sport];
+    trackShowcaseEvent('marquee_sport_tap', { sport });
+    setMarqueeStageEvent({
+      eventId: `marquee-${sport}-${Date.now()}`,
+      matchId: 'marquee-demo',
+      timestamp: new Date().toISOString(),
+      sport,
+      eventType: meta.eventType,
+      playerName: meta.player,
+      teamName: 'Chennai XI (SAMPLE)',
+      teamShort: 'CXI',
+      teamColor: meta.color,
+      photoUrl: meta.photo || null,
+      playerScore: meta.scoreLine,
+      teamScoreBefore: 88,
+      teamScoreAfter: 94,
+      wicketsAfter: 3,
+      oversDisplay: '8.2',
+      runRateAfter: '11.28',
+      mvpTotalPoints: 78,
+      mvpPointsDelta: 6,
+      mvpTopLines: [{ label: 'Runs (48 × 1)', points: 48 }],
+      resultSummary: 'SAMPLE moment from 12-sport marquee',
+    });
+  };
 
   const openNotify = (source: string, trigger: 'cta' | 'timed' | 'exit_intent' = 'cta') => {
     setPopupSource(source);
@@ -270,56 +335,178 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. MARQUEE 12-SPORT STRIP */}
-      <section className="py-5 border-y border-sky-300/10 bg-[#07101f]/70 overflow-hidden">
-        <p className="text-center text-xs font-extrabold uppercase tracking-[0.18em] text-slate-400 mb-3">
-          One app. Every ground you play on. <span className="text-cyan-300 normal-case tracking-normal">· Un sport, un ground, un app.</span>
-        </p>
+      {/* 2. MARQUEE 12-SPORT STRIP (Real HeroObject artwork, tap fires CelebrationStage!) */}
+      <section className="py-6 border-y border-slate-800 bg-[#0b1220] overflow-hidden space-y-3">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#94a3b8]">
+            Tap any sport to fire its real celebration{' '}
+            <span className="text-cyan-300 normal-case tracking-normal">· Un sport, un moment.</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setMarqueePaused((p) => !p)}
+            aria-label={marqueePaused ? 'Resume 12-sport marquee' : 'Pause 12-sport marquee'}
+            className="min-h-[36px] px-3 rounded-full bg-[#0f172a] border border-slate-700 text-xs font-bold text-cyan-200 inline-flex items-center gap-1.5"
+          >
+            {marqueePaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            {marqueePaused ? 'Play Strip' : 'Pause Strip'}
+          </button>
+        </div>
         <div className="as-marquee-wrap">
-          <div className="as-marquee-track gap-6 pr-6">
-            {[...EXACT_12_SPORTS, ...EXACT_12_SPORTS].map((sport, i) => (
-              <span
-                key={`${sport}-${i}`}
-                aria-hidden={i >= EXACT_12_SPORTS.length}
-                className="inline-flex items-center gap-3 text-base sm:text-lg font-extrabold text-slate-200 whitespace-nowrap"
-              >
-                <span className="w-2 h-2 rotate-45 bg-gradient-to-tr from-blue-500 via-cyan-400 to-emerald-400 inline-block" />
-                {sport}
-              </span>
-            ))}
+          <div
+            className="as-marquee-track gap-3 pr-3"
+            style={{ animationPlayState: marqueePaused ? 'paused' : undefined }}
+          >
+            {[...EXACT_12_SPORTS, ...EXACT_12_SPORTS].map((sport, i) => {
+              const meta = SPORT_MARQUEE_META[sport];
+              return (
+                <button
+                  key={`${sport}-${i}`}
+                  type="button"
+                  aria-hidden={i >= EXACT_12_SPORTS.length}
+                  tabIndex={i >= EXACT_12_SPORTS.length ? -1 : 0}
+                  onClick={() => fireMarqueeSport(sport)}
+                  className="min-h-[48px] px-3.5 py-2 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 inline-flex items-center gap-2.5 text-sm font-bold text-[#f8fafc] whitespace-nowrap transition-colors shrink-0"
+                >
+                  <HeroObject kind={meta.hero} size={28} />
+                  <span>{sport}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 3. SIGNATURE LOOP */}
+      <CelebrationStage
+        event={marqueeStageEvent}
+        variant="broadcast"
+        onComplete={() => setMarqueeStageEvent(null)}
+      />
+
+      {/* 3. SIGNATURE LOOP (Real Phone Thumbnails + Animated Progress Line) */}
       <section id="inside" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 as-reveal">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-300">Signature Loop</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-            Invite. Play. Celebrate. Download. Share.
-          </h2>
-          <p className="text-sm sm:text-base text-cyan-300 font-semibold">
-            Koopdu, aadu, celebrate pannu, poster podu.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-emerald-300">Signature Loop</span>
+            <h2 className="as-display text-[28px] sm:text-[36px] font-bold text-[#f8fafc] uppercase leading-tight">
+              Invite. Play. Celebrate. Download. Share.
+            </h2>
+            <p className="text-base text-cyan-300 font-semibold">
+              Koopdu, aadu, celebrate pannu, poster podu.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLoopPaused((p) => !p)}
+            className="min-h-[44px] px-4 rounded-xl bg-[#0f172a] border border-slate-700 text-sm font-bold text-cyan-200 inline-flex items-center gap-2"
+          >
+            {loopPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            {loopPaused ? 'Resume Loop' : 'Pause Loop'}
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          {LOOP_STEPS.map((st) => {
-            const Icon = st.Icon;
-            return (
-              <div key={st.num} className="as-panel p-5 space-y-2.5 flex flex-col">
-                <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 text-white text-sm font-extrabold flex items-center justify-center">
-                    {st.num}
-                  </span>
-                  <Icon className="w-5 h-5 text-cyan-300" />
+        {/* Animated Progress Line */}
+        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#10b981] transition-all duration-500 ease-out"
+            style={{ width: `${((loopStep + 1) / LOOP_STEPS.length) * 100}%` }}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* 5 interactive step cards */}
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {LOOP_STEPS.map((st, idx) => {
+              const Icon = st.Icon;
+              const active = loopStep === idx;
+              return (
+                <button
+                  key={st.num}
+                  type="button"
+                  onClick={() => {
+                    setLoopPaused(true);
+                    setLoopStep(idx);
+                    trackShowcaseEvent('loop_step_tap', { step: st.num });
+                  }}
+                  className={`p-4 rounded-2xl border text-left space-y-2 transition-colors min-h-[140px] flex flex-col justify-between ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                      : 'bg-[#0f172a] border-slate-700 text-slate-300 hover:border-cyan-400/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`w-8 h-8 rounded-xl text-sm font-extrabold flex items-center justify-center ${
+                        active ? 'bg-[#f5c542] text-slate-950' : 'bg-slate-800 text-white'
+                      }`}
+                    >
+                      {st.num}
+                    </span>
+                    <Icon className={`w-4 h-4 ${active ? 'text-emerald-300' : 'text-cyan-300'}`} />
+                  </div>
+                  <div>
+                    <div className="text-base font-extrabold text-white">{st.title}</div>
+                    <div className="text-xs font-semibold text-cyan-300 mt-0.5">{st.tanglish}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Highlighted Step Phone Thumbnail */}
+          <div className="lg:col-span-4 flex flex-col items-center gap-3">
+            <div className="w-[210px] aspect-[9/16] rounded-[30px] border-4 border-slate-700 bg-[#060b19] overflow-hidden shadow-2xl relative flex flex-col items-center justify-center p-4 text-center">
+              {loopStep === 0 && (
+                <img
+                  src="/brand/mobile-app-ui.jpg"
+                  alt="Step 1: Invite squad on Sports Ghuru"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              )}
+              {loopStep === 1 && (
+                <div className="space-y-3">
+                  <HeroObject kind="cricket-ball" size={64} />
+                  <div className="as-display text-2xl font-bold text-white uppercase">94/3 (8.2)</div>
+                  <div className="text-xs text-emerald-300 font-bold">Live ball-by-ball (SAMPLE)</div>
                 </div>
-                <div className="text-lg font-extrabold text-white">{st.title}</div>
-                <div className="text-xs font-semibold text-cyan-300">{st.tanglish}</div>
-                <p className="text-sm text-[#9fb6cc] leading-relaxed">{st.desc}</p>
-              </div>
-            );
-          })}
+              )}
+              {loopStep === 2 && (
+                <div className="space-y-3">
+                  <HeroObject kind="trophy" size={70} />
+                  <div className="as-display text-3xl font-bold text-[#f5c542] uppercase">SIX! +6</div>
+                  <button
+                    type="button"
+                    onClick={() => fireMarqueeSport('Cricket')}
+                    className="min-h-[40px] px-4 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
+                  >
+                    Play SIX!
+                  </button>
+                </div>
+              )}
+              {loopStep === 3 && (
+                <div className="space-y-3">
+                  <HeroObject kind="star" size={64} />
+                  <div className="as-display text-2xl font-bold text-white uppercase">1080×1350</div>
+                  <a
+                    href="#scorecards"
+                    className="min-h-[40px] px-4 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs inline-flex items-center"
+                  >
+                    Try Posters
+                  </a>
+                </div>
+              )}
+              {loopStep === 4 && (
+                <div className="space-y-3">
+                  <HeroObject kind="crown" size={64} />
+                  <div className="as-display text-2xl font-bold text-emerald-300 uppercase">9:16 Status</div>
+                  <div className="text-xs text-[#94a3b8]">One-tap WhatsApp &amp; share sheet</div>
+                </div>
+              )}
+            </div>
+            <p className="text-sm font-semibold text-[#94a3b8] text-center max-w-[260px]">
+              <strong className="text-white">Step {LOOP_STEPS[loopStep].num}:</strong> {LOOP_STEPS[loopStep].desc}
+            </p>
+          </div>
         </div>
       </section>
 
@@ -401,7 +588,14 @@ export const AppShowcasePage: React.FC = () => {
                 </div>
 
                 <div className={`lg:col-span-5 ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
-                  <ChapterVisualCard ch={ch} />
+                  <RealChapterView
+                    ch={ch}
+                    onJumpToDemos={() =>
+                      document
+                        .getElementById('demos')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }
+                  />
                 </div>
               </div>
             );
@@ -461,62 +655,192 @@ export const AppShowcasePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. ROLE SECTIONS */}
+      {/* 9. ROLE SECTIONS (Desktop Tabs + Phone Visual, Mobile Accordion!) */}
       <section id="roles" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-6 as-reveal">
         <div className="text-center max-w-2xl mx-auto space-y-1.5">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Made for Everyone on the Ground</h2>
-          <p className="text-sm text-cyan-300 font-semibold">Player-la irundhu academy varaikkum — ellarukkum.</p>
+          <h2 className="as-display text-[28px] sm:text-[36px] font-bold text-[#f8fafc] uppercase">
+            Made for Everyone on the Ground
+          </h2>
+          <p className="text-base text-cyan-300 font-semibold">
+            Player-la irundhu academy varaikkum — ellarukkum.
+          </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2">
-          {ROLE_ITEMS.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setActiveRole(r.id)}
-              className={`min-h-[44px] px-4 rounded-xl text-sm font-bold border transition ${
-                activeRole === r.id
-                  ? 'as-grad-btn border-cyan-300/50'
-                  : 'bg-white/5 border-sky-300/15 text-slate-300 hover:border-cyan-400/40'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="as-panel p-6 sm:p-8 max-w-3xl mx-auto space-y-4 text-center">
-          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${BADGE_META[currentRole.badge].className}`}>
-            {BADGE_META[currentRole.badge].label}
-          </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white">{currentRole.headline}</h3>
-          <p className="text-sm text-cyan-300 font-semibold">{currentRole.tanglish}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
-            {currentRole.bullets.map((b) => (
-              <div key={b} className="p-3.5 rounded-xl bg-[#050b14] border border-sky-300/15 text-sm font-semibold text-slate-200 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>{b}</span>
-              </div>
+        {/* Desktop Tabs (md+) */}
+        <div className="hidden md:block space-y-6">
+          <div
+            className="flex flex-wrap justify-center gap-2"
+            role="tablist"
+            aria-label="Choose your Sports Ghuru role"
+          >
+            {ROLE_ITEMS.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                role="tab"
+                aria-selected={activeRole === r.id}
+                onClick={() => {
+                  setActiveRole(r.id);
+                  trackShowcaseEvent('role_view', { role: r.id });
+                }}
+                className={`min-h-[44px] px-4 rounded-xl text-sm font-bold border transition ${
+                  activeRole === r.id
+                    ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                    : 'bg-[#0f172a] border-slate-700 text-slate-200 hover:border-cyan-400/60'
+                }`}
+              >
+                {r.label}
+              </button>
             ))}
           </div>
-          <div className="pt-2">
-            {currentRole.ctaRoute ? (
-              <Link
-                to={currentRole.ctaRoute}
-                className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-[15px] inline-flex items-center gap-2"
-              >
-                {currentRole.ctaLabel} <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openNotify(`role_${currentRole.id}`)}
-                className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-[15px] inline-flex items-center gap-2"
-              >
-                <Bell className="w-4 h-4" /> {currentRole.ctaLabel}
-              </button>
-            )}
+
+          <div className="as-panel p-6 sm:p-8 max-w-4xl mx-auto grid grid-cols-12 gap-6 items-center">
+            {/* Role Phone Visual */}
+            <div className="col-span-4 flex justify-center">
+              <div className="w-[180px] aspect-[9/16] rounded-[28px] border-4 border-slate-700 bg-[#060b19] p-3 flex flex-col items-center justify-between text-center shadow-2xl">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#f5c542]">
+                  {currentRole.label}
+                </span>
+                <div className="space-y-2 flex flex-col items-center">
+                  <HeroObject
+                    kind={
+                      currentRole.id === 'player'
+                        ? 'cricket-ball'
+                        : currentRole.id === 'parent'
+                          ? 'heart'
+                          : currentRole.id === 'coach'
+                            ? 'cap'
+                            : currentRole.id === 'organiser'
+                              ? 'trophy'
+                              : currentRole.id === 'scorer'
+                                ? 'clock'
+                                : 'shield'
+                    }
+                    size={62}
+                  />
+                  <div className="text-xs font-bold text-white leading-snug">
+                    {currentRole.headline}
+                  </div>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-xs font-extrabold text-emerald-300">
+                  SAMPLE
+                </span>
+              </div>
+            </div>
+
+            <div className="col-span-8 space-y-4 text-left">
+              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${BADGE_META[currentRole.badge].className}`}>
+                {BADGE_META[currentRole.badge].label}
+              </span>
+              <h3 className="as-display text-3xl font-bold text-white uppercase">
+                {currentRole.headline}
+              </h3>
+              <p className="text-sm text-cyan-300 font-semibold">{currentRole.tanglish}</p>
+              <div className="space-y-2 pt-1">
+                {currentRole.bullets.map((b) => (
+                  <div key={b} className="p-3 rounded-xl bg-[#060b19] border border-slate-800 text-sm font-semibold text-slate-200 flex items-center gap-2.5">
+                    <Trophy className="w-4 h-4 text-[#f5c542] shrink-0" />
+                    <span>{b}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="pt-2">
+                {currentRole.ctaRoute ? (
+                  <Link
+                    to={currentRole.ctaRoute}
+                    className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-sm inline-flex items-center gap-2"
+                  >
+                    {currentRole.ctaLabel} <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openNotify(`role_${currentRole.id}`)}
+                    className="as-grad-btn min-h-[48px] px-6 rounded-xl font-bold text-sm inline-flex items-center gap-2"
+                  >
+                    <Bell className="w-4 h-4" /> {currentRole.ctaLabel}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
+        </div>
+
+        {/* Mobile Accordion (<md) */}
+        <div className="md:hidden space-y-2.5">
+          {ROLE_ITEMS.map((r) => {
+            const expanded = openRoleMobile === r.id;
+            return (
+              <div key={r.id} className="as-panel overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenRoleMobile(expanded ? '' : r.id)}
+                  className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <HeroObject
+                      kind={
+                        r.id === 'player'
+                          ? 'cricket-ball'
+                          : r.id === 'parent'
+                            ? 'heart'
+                            : r.id === 'coach'
+                              ? 'cap'
+                              : r.id === 'organiser'
+                                ? 'trophy'
+                                : r.id === 'scorer'
+                                  ? 'clock'
+                                  : 'shield'
+                      }
+                      size={30}
+                    />
+                    <span className="text-base font-bold text-white">{r.label}</span>
+                  </div>
+                  <ChevronDown
+                    className={`w-5 h-5 text-cyan-300 transition-transform ${
+                      expanded ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {expanded && (
+                  <div className="px-4 pb-5 space-y-3 border-t border-slate-800 pt-3">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold ${BADGE_META[r.badge].className}`}>
+                      {BADGE_META[r.badge].label}
+                    </span>
+                    <div className="text-xl font-bold text-white font-['Oswald'] uppercase">
+                      {r.headline}
+                    </div>
+                    <p className="text-sm text-cyan-300 font-semibold">{r.tanglish}</p>
+                    <ul className="space-y-1.5 text-sm text-slate-200">
+                      {r.bullets.map((b) => (
+                        <li key={b} className="flex items-center gap-2">
+                          <Trophy className="w-4 h-4 text-[#f5c542] shrink-0" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {r.ctaRoute ? (
+                      <Link
+                        to={r.ctaRoute}
+                        className="as-grad-btn w-full min-h-[48px] px-4 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2"
+                      >
+                        {r.ctaLabel} <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openNotify(`role_${r.id}`)}
+                        className="as-grad-btn w-full min-h-[48px] px-4 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2"
+                      >
+                        <Bell className="w-4 h-4" /> {r.ctaLabel}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
