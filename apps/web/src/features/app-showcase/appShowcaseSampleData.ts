@@ -1,5 +1,6 @@
 import type { PosterData } from '../../animations/kit/poster.js';
 import type { FinaleData } from '../../lib/finaleData.js';
+import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 
 /**
  * Clearly SAMPLE-labelled Chennai sports data adapters for /app real components.
@@ -399,7 +400,7 @@ export const SAMPLE_FINALE_DATA: FinaleData = {
   margin: 'SAMPLE · Won by 14 runs',
   mvpName: 'Vignesh R',
   initials: 'VR',
-  mvpPhotoUrl: '/avatars/ms-dhoni.jpg',
+  mvpPhotoUrl: ORIGINAL_SAMPLE_CREST_URL,
   mvpMeta: 'Chennai XI • All-rounder (SAMPLE)',
   mvpHeadline: '48* (24) with the bat • 3/28 with the ball',
   formulaVersion: 'mvp_formula_v1_proposal',
@@ -601,7 +602,7 @@ export function buildPosterDataForModel(
     default:
       return {
         title: ta ? 'விளையாட்டு பாஸ்போர்ட்' : 'Athlete Passport Card',
-        subtitle: ta ? '101 3D ஸ்டார் ஐகான்கள் (SAMPLE)' : 'Verified Profile Preview · 9:16 Status (SAMPLE)',
+        subtitle: ta ? 'உங்கள் அவதார் · 9:16 (SAMPLE)' : 'Create Your Avatar Preview · 9:16 Status (SAMPLE)',
         playerName: 'Vignesh R (Sample)',
         avatarUrl: opts.avatarUrl,
         iconLabel: opts.iconLabel,
@@ -611,9 +612,9 @@ export function buildPosterDataForModel(
         stats: [
           { label: 'Matches', value: 'Sample' },
           { label: 'MVP Pts', value: `${opts.mvpTotal}` },
-          { label: 'Icon', value: opts.iconLabel },
+          { label: 'Avatar', value: opts.iconLabel },
         ],
-        badges: ['SAMPLE', '9:16 STATUS', '3D STAR ICON'],
+        badges: ['SAMPLE', '9:16 STATUS', 'YOUR AVATAR'],
         handle: baseHandle,
         footer,
       };

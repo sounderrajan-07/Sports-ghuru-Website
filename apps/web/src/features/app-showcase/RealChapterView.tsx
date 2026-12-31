@@ -23,6 +23,7 @@ import {
   SAMPLE_MATCH_URL,
   SAMPLE_TOURNAMENT,
 } from './appShowcaseSampleData.js';
+import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 import type { FeatureChapterItem } from './appShowcaseData.js';
 
 const CricketScorecardView = React.lazy(() =>
@@ -48,8 +49,8 @@ const PosterChapterPreview: React.FC = () => {
         title: 'Chennai XI Win by 14 Runs',
         subtitle: 'SAMPLE · Real kit/poster.ts Output',
         playerName: 'Vignesh R (Sample)',
-        avatarUrl: '/avatars/ms-dhoni.jpg',
-        iconLabel: 'MS Dhoni',
+        avatarUrl: ORIGINAL_SAMPLE_CREST_URL,
+        iconLabel: 'Sample Crest',
         teamName: 'Chennai XI',
         teamColour: '#10b981',
         scoreLine: '186/4 vs 172/8 · MVP 78 pts',
@@ -360,7 +361,7 @@ export const RealChapterView: React.FC<{
     case 'athlete-passport':
       return (
         <div className="rounded-2xl bg-[#060b19] border border-slate-700 p-4">
-          <AvatarReactions avatarUrl="/avatars/ms-dhoni.jpg" name="MS Dhoni" />
+          <AvatarReactions avatarUrl={ORIGINAL_SAMPLE_CREST_URL} name="Sample Athlete" />
         </div>
       );
 

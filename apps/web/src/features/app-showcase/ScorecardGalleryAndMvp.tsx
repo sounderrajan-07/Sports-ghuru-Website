@@ -22,7 +22,7 @@ import {
   POSTER_DIMENSIONS,
   type PosterSize,
 } from '../../animations/kit/poster.js';
-import { STAR_AVATARS } from '../../lib/starAvatars.js';
+import { buildOriginalCrestDataUrl } from '../../lib/starAvatars.js';
 import { MvpRaceCard } from '../../components/matches/MvpRaceCard.js';
 import {
   CricketWagonWheel,
@@ -161,24 +161,21 @@ const VIEW_FALLBACK = (
 export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => void }> = ({
   onNotify,
 }) => {
-  // Public 3D avatars only (exclude Giannis provisional)
+  // Original Sports Ghuru athlete crests ONLY (zero third-party star faces or names)
   const publicStarChoices = useMemo(
-    () =>
-      STAR_AVATARS.filter(
-        (a) =>
-          !a.provisional &&
-          !a.provisionalReason &&
-          a.id !== 'giannis-antetokounmpo'
-      ).slice(0, 8),
+    () => [
+      { id: 'crest-blue', name: 'Diamond Blue', url: buildOriginalCrestDataUrl({ initials: 'AR', jersey: '07', primaryColor: '#1d4ed8', secondaryColor: '#06b6d4', haloColor: '#22d3ee' }) },
+      { id: 'crest-emerald', name: 'Emerald XI', url: buildOriginalCrestDataUrl({ initials: 'VR', jersey: '18', primaryColor: '#047857', secondaryColor: '#10b981', haloColor: '#34d399' }) },
+      { id: 'crest-gold', name: 'Champion Gold', url: buildOriginalCrestDataUrl({ initials: 'SK', jersey: '10', primaryColor: '#b45309', secondaryColor: '#f5c542', haloColor: '#fde047' }) },
+      { id: 'crest-cyan', name: 'Spark Cyan', url: buildOriginalCrestDataUrl({ initials: 'DK', jersey: '24', primaryColor: '#0e7490', secondaryColor: '#2563eb', haloColor: '#38bdf8' }) },
+    ],
     []
   );
 
   const [lang, setLang] = useState<'en' | 'ta'>('en');
   const [selectedModelId, setSelectedModelId] = useState<ScorecardModelId>('result');
   const [posterSize, setPosterSize] = useState<PosterSize>('portrait');
-  const [selectedIconId, setSelectedIconId] = useState<string>(
-    publicStarChoices[0]?.id || 'ms-dhoni'
-  );
+  const [selectedIconId, setSelectedIconId] = useState<string>('crest-blue');
 
   // Interactive MVP calculator anchored to real kit/poster calculateMvpPoints (1 run = 1 pt, 1 wicket = 10 pts)
   const [runs, setRuns] = useState(48);
@@ -227,8 +224,8 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
     () =>
       buildPosterDataForModel(activePosterModelId, {
         lang,
-        avatarUrl: chosenAvatar?.url || '/avatars/ms-dhoni.jpg',
-        iconLabel: chosenAvatar?.name || 'Star Icon',
+        avatarUrl: chosenAvatar?.url || publicStarChoices[0].url,
+        iconLabel: chosenAvatar?.name || 'Original Crest',
         mvpRuns: runs,
         mvpWickets: wickets,
         mvpTotal: mvpBreakdown.total,
@@ -538,7 +535,7 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
             )}
           </div>
 
-          {/* Right: Controls (Size, 3D Star Icon, Actions, Launchers) */}
+          {/* Right: Controls (Size, Original Crest, Actions, Launchers) */}
           <div className="lg:col-span-6 space-y-5">
             {/* Output Size Selector */}
             <div className="space-y-2">
@@ -564,12 +561,12 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
               </div>
             </div>
 
-            {/* 3D Public Star Icon Picker (Proves Same Icon Inside PNG) */}
+            {/* Original Crest Picker (Proves Same Crest Inside PNG) */}
             <div className="space-y-2">
               <div className="text-sm font-bold text-white">
-                {ta ? '3D ஸ்டார் ஐகான் (PNG-இல் உடனே மாறும்)' : '3D Star Icon (Public — Updates Preview & PNG)'}
+                {ta ? 'ஒரிஜினல் கிரெஸ்ட் (PNG-இல் உடனே மாறும்)' : 'Original Athlete Crest (Updates Preview & PNG)'}
               </div>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {publicStarChoices.map((av) => {
                   const active = av.id === selectedIconId;
                   return (
@@ -577,7 +574,7 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
                       key={av.id}
                       type="button"
                       onClick={() => setSelectedIconId(av.id)}
-                      aria-label={`Use ${av.name} 3D star icon in poster`}
+                      aria-label={`Use ${av.name} crest in poster`}
                       className={`aspect-square rounded-xl overflow-hidden border-2 transition-transform ${
                         active
                           ? 'border-amber-400 scale-105'
@@ -595,7 +592,7 @@ export const ScorecardGalleryAndMvp: React.FC<{ onNotify: (source: string) => vo
                 })}
               </div>
               <p className="text-xs text-[#94a3b8]">
-                Selected: <strong className="text-amber-300">{chosenAvatar?.name}</strong> — rendered straight into the downloaded PNG with zero cartoon fallback.
+                Selected: <strong className="text-amber-300">{chosenAvatar?.name}</strong> — rendered straight into the downloaded PNG. Upload your own photo in Create Your Avatar below!
               </p>
             </div>
 

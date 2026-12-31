@@ -581,7 +581,7 @@ export const AthleteDashboardPage: React.FC = () => {
                     />
                   </div>
 
-                  {/* 102 Full-3D Star Avatar Studio (replaces legacy 20 flat text presets) */}
+                  {/* Original Crest & Create Your Avatar (third-party star portraits removed) */}
                   {(() => {
                     const matchedStars = STAR_AVATARS.filter((s) =>
                       profileForm.interestedSports.some(
@@ -599,7 +599,7 @@ export const AthleteDashboardPage: React.FC = () => {
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                           <label className="font-bold text-slate-200 flex items-center gap-1.5">
                             <Flame className="w-4 h-4 text-amber-400" />
-                            3D Star Avatar Studio ({STAR_AVATARS.length} Icons)
+                            Custom Avatar &amp; Crest Studio
                           </label>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <button

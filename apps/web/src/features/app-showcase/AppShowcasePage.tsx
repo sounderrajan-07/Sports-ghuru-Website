@@ -33,19 +33,21 @@ import {
   STORAGE_AUTO_CLOSED,
   STORAGE_NOTIFY_KEY,
 } from './ComingSoonNotifyModal.js';
-import { AvatarIconStudio, CelebrationAndCoinTossDemo } from './ShowcaseDemos.js';
+import { CelebrationAndCoinTossDemo } from './ShowcaseDemos.js';
+import { CreateYourAvatarStudio } from './CreateYourAvatarStudio.js';
 import { ScorecardGalleryAndMvp } from './ScorecardGalleryAndMvp.js';
 import { RealChapterView } from './RealChapterView.js';
+import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 import './appShowcase.css';
 
 const SPORT_MARQUEE_META: Record<
   (typeof EXACT_12_SPORTS)[number],
   { hero: HeroKind; eventType: CelebrationEventType; color: string; photo?: string; player: string; scoreLine: string }
 > = {
-  Cricket: { hero: 'cricket-ball', eventType: 'SIX', color: '#2563eb', photo: '/avatars/ms-dhoni.jpg', player: 'Sample Batter', scoreLine: 'SIX! +6' },
-  Kabaddi: { hero: 'raider', eventType: 'SUPER_RAID', color: '#ea580c', photo: '/avatars/pardeep-narwal.jpg', player: 'Sample Raider', scoreLine: 'Super Raid +3' },
-  Football: { hero: 'football', eventType: 'GOAL', color: '#16a34a', photo: '/avatars/sunil-chhetri.jpg', player: 'Sample Striker', scoreLine: 'GOAL! 2-1' },
-  Badminton: { hero: 'shuttle', eventType: 'SMASH', color: '#7c3aed', photo: '/avatars/pv-sindhu.jpg', player: 'Sample Player', scoreLine: 'Smash! 21-18' },
+  Cricket: { hero: 'cricket-ball', eventType: 'SIX', color: '#2563eb', photo: ORIGINAL_SAMPLE_CREST_URL, player: 'Sample Batter', scoreLine: 'SIX! +6' },
+  Kabaddi: { hero: 'raider', eventType: 'SUPER_RAID', color: '#ea580c', photo: ORIGINAL_SAMPLE_CREST_URL, player: 'Sample Raider', scoreLine: 'Super Raid +3' },
+  Football: { hero: 'football', eventType: 'GOAL', color: '#16a34a', photo: ORIGINAL_SAMPLE_CREST_URL, player: 'Sample Striker', scoreLine: 'GOAL! 2-1' },
+  Badminton: { hero: 'shuttle', eventType: 'SMASH', color: '#7c3aed', photo: ORIGINAL_SAMPLE_CREST_URL, player: 'Sample Player', scoreLine: 'Smash! 21-18' },
   Volleyball: { hero: 'volleyball', eventType: 'SUPER_SPIKE', color: '#0d9488', player: 'Sample Spiker', scoreLine: 'Spike!' },
   Basketball: { hero: 'basketball', eventType: 'SLAM_DUNK', color: '#c2410c', player: 'Sample Guard', scoreLine: 'Dunk +2' },
   Tennis: { hero: 'tennis-ball', eventType: 'TENNIS_ACE', color: '#4d7c0f', player: 'Sample Server', scoreLine: 'ACE! 40-15' },
@@ -308,13 +310,13 @@ export const AppShowcasePage: React.FC = () => {
               </Link>
             </div>
 
-            {/* Exact Count-Gate Fact Chips (NO fake ratings/downloads, NO 102* footnote!) */}
+            {/* Exact Count-Gate Fact Chips (Owner Update v3: Create Your Avatar) */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-3 justify-center lg:justify-start">
               {[
                 '12 Sports',
                 '136 Celebrations',
-                '101 Public Star Icons',
-                '7 Live Clocks',
+                'Create Your Avatar',
+                'Chennai-First',
               ].map((chip) => (
                 <span
                   key={chip}
@@ -517,9 +519,9 @@ export const AppShowcasePage: React.FC = () => {
         <CelebrationAndCoinTossDemo />
       </section>
 
-      {/* 5. 101 PUBLIC 3D STAR AVATARS */}
+      {/* 5. CREATE YOUR AVATAR STUDIO (Client-Side Only — Zero Star Faces) */}
       <section id="avatars" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 as-reveal">
-        <AvatarIconStudio onNotify={(src) => openNotify(src)} />
+        <CreateYourAvatarStudio onNotify={(src) => openNotify(src)} />
       </section>
 
       {/* 6. SCORECARD MODELS GALLERY (9 MODELS) + INTERACTIVE MVP ARITHMETIC */}

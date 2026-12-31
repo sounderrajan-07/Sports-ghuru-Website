@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Award, Clock, MapPin, Pause, Play, Radio, RotateCcw } from 'lucide-react';
 import { AvatarReactions, generatePosterBlob } from '../../animations/kit/index.js';
+import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 
 const SLIDES = [
   { key: 'app-ui', title: 'App UI' },
@@ -32,8 +33,8 @@ export const PhoneMockup: React.FC = () => {
           title: 'Chennai XI Win by 14 Runs',
           subtitle: 'SAMPLE · T20 Result Poster',
           playerName: 'Chennai XI vs Marina CC',
-          avatarUrl: '/avatars/ms-dhoni.jpg',
-          iconLabel: 'MS Dhoni',
+          avatarUrl: ORIGINAL_SAMPLE_CREST_URL,
+          iconLabel: 'Sample Crest',
           teamName: 'Chennai XI',
           teamColour: '#10b981',
           scoreLine: '186/4 (20) vs 172/8 (20)',
@@ -62,8 +63,8 @@ export const PhoneMockup: React.FC = () => {
           title: 'Player of the Match',
           subtitle: 'SAMPLE · Transparent Points',
           playerName: 'Vignesh R (Sample)',
-          avatarUrl: '/avatars/ms-dhoni.jpg',
-          iconLabel: 'MS Dhoni',
+          avatarUrl: ORIGINAL_SAMPLE_CREST_URL,
+          iconLabel: 'Sample Crest',
           teamName: 'Chennai XI',
           teamColour: '#f5c542',
           scoreLine: '78 MVP PTS',
@@ -237,13 +238,13 @@ export const PhoneMockup: React.FC = () => {
                       Real kit/avatar.tsx
                     </div>
                     <div className="text-lg font-bold text-white font-['Oswald'] uppercase">
-                      101 Public 3D Icons
+                      Create Your Avatar
                     </div>
                   </div>
                   <div className="w-full scale-90 origin-center">
                     <AvatarReactions
-                      avatarUrl="/avatars/ms-dhoni.jpg"
-                      name="MS Dhoni"
+                      avatarUrl={ORIGINAL_SAMPLE_CREST_URL}
+                      name="Sample Athlete"
                     />
                   </div>
                   <div className="text-xs text-[#94a3b8] font-semibold">

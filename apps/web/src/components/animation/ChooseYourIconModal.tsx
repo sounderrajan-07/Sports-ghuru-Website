@@ -83,10 +83,10 @@ export const ChooseYourIconModal: React.FC<ChooseYourIconModalProps> = ({
             className="text-xl font-bold uppercase tracking-wide text-[#ffd60a] leading-none"
             style={{ fontFamily: 'Oswald, sans-serif' }}
           >
-            Choose Your Icon
+            Create Your Avatar
           </h2>
           <p className="text-[11px] font-semibold text-[#a9bce0] mt-0.5">
-            {STAR_AVATARS.length} full-3D star avatars • lazy-loaded Web-ready portraits
+            Star icon library retired — upload your own photo or use an original crest in /app#avatars.
           </p>
         </div>
         <button
@@ -107,7 +107,7 @@ export const ChooseYourIconModal: React.FC<ChooseYourIconModalProps> = ({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search player, sport, or team (e.g. Messi, Dhoni)..."
+            placeholder="Search avatar crests..."
             className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#060b19] border border-slate-700 text-sm text-white placeholder-slate-400"
           />
         </div>

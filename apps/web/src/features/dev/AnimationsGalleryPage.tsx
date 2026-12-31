@@ -24,13 +24,12 @@ import {
   ServeClock,
 } from '../../animations/kit/clocks.js';
 import { AvatarReactions } from '../../animations/kit/avatar.js';
-import { getChosenAvatarId, findStarAvatar } from '../../lib/starAvatars.js';
+import { ORIGINAL_SAMPLE_CREST_URL } from '../../lib/starAvatars.js';
 
 export const AnimationsGalleryPage: React.FC = () => {
   const [tab, setTab] = React.useState<'registry' | 'clocks' | 'attention' | 'reactions'>('registry');
-  const chosen = findStarAvatar(getChosenAvatarId()) || findStarAvatar('ms-dhoni');
-  const demoAvatarUrl = chosen?.url || '/avatars/ms-dhoni.jpg';
-  const demoName = chosen?.name || 'MS Dhoni';
+  const demoAvatarUrl = ORIGINAL_SAMPLE_CREST_URL;
+  const demoName = 'Sample Athlete';
 
   return (
     <div className="min-h-screen bg-[#060b19] text-slate-100 pb-24">

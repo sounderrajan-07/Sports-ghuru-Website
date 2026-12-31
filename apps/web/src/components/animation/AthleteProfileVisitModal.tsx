@@ -163,7 +163,7 @@ export const AthleteProfileVisitHub: React.FC = () => {
             Living Athlete Visits
           </h2>
           <p className="text-[11px] font-semibold text-[#a9bce0] mt-0.5">
-            102 real 3D icons • Reactions • Passport PNG
+            Create Your Avatar • Reactions • Passport PNG
           </p>
         </div>
         <button
@@ -171,7 +171,7 @@ export const AthleteProfileVisitHub: React.FC = () => {
           onClick={() => setIconPickerOpen(true)}
           className="shrink-0 px-3 py-2 rounded-xl bg-[#ffd60a] text-[#060b19] text-[11px] font-black uppercase inline-flex items-center gap-1 shadow"
         >
-          <Sparkles className="w-3.5 h-3.5" /> Icons (102)
+          <Sparkles className="w-3.5 h-3.5" /> Avatar Studio
         </button>
       </div>
 
