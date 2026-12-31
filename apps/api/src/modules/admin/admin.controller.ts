@@ -531,11 +531,28 @@ export class AdminController {
           error: { code: 'INVALID_REQUEST', message: 'You cannot suspend your own account.' },
         });
       }
+      if (target.role === 'SUPER_ADMIN' && status !== 'ACTIVE') {
+        const activeSupers = await prisma.user.count({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' } });
+        if (activeSupers <= 1) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'LAST_SUPER_ADMIN', message: 'Cannot suspend or deactivate the last active Super Admin.' },
+          });
+        }
+      }
 
       const updated = await prisma.user.update({
         where: { id },
         data: { status },
         select: { id: true, fullName: true, status: true },
+      });
+
+      await recordAuditLog({
+        userId: req.user?.userId || null,
+        action: 'ADMIN_USER_STATUS_UPDATED',
+        resourceType: 'User',
+        resourceId: id,
+        details: { to: status, targetRole: target.role },
       });
 
       // Apply the change to live sessions immediately instead of waiting for
@@ -572,10 +589,32 @@ export class AdminController {
         });
       }
 
+      const target = await prisma.user.findUnique({ where: { id }, select: { role: true, status: true } });
+      if (!target) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'User not found' } });
+      }
+      if (target.role === 'SUPER_ADMIN' && role !== 'SUPER_ADMIN') {
+        const activeSupers = await prisma.user.count({ where: { role: 'SUPER_ADMIN', status: 'ACTIVE' } });
+        if (activeSupers <= 1) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'LAST_SUPER_ADMIN', message: 'Cannot demote the last active Super Admin.' },
+          });
+        }
+      }
+
       const updated = await prisma.user.update({
         where: { id },
         data: { role },
         select: { id: true, fullName: true, role: true },
+      });
+
+      await recordAuditLog({
+        userId: req.user?.userId || null,
+        action: 'ADMIN_USER_ROLE_UPDATED',
+        resourceType: 'User',
+        resourceId: id,
+        details: { from: target.role, to: role },
       });
 
       invalidateAuthCache(id);
@@ -4029,6 +4068,41 @@ export class AdminController {
     }
   }
 
+  async getSystemHealth(_req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const start = Date.now();
+      await prisma.$queryRaw`SELECT 1`;
+      const dbLatencyMs = Date.now() - start;
+      const lastAudit = await prisma.auditLog.findFirst({
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
+      const os = await import('os');
+      res.json({
+        success: true,
+        data: {
+          api: 'ONLINE',
+          database: 'ONLINE',
+          dbLatencyMs,
+          uptimeSec: Math.floor(process.uptime()),
+          freeMemMb: Math.round(os.freemem() / (1024 * 1024)),
+          totalMemMb: Math.round(os.totalmem() / (1024 * 1024)),
+          lastAuditAt: lastAudit?.createdAt?.toISOString() || null,
+          checkedAt: new Date().toISOString(),
+          // Boolean-only env checks: NEVER expose secret values!
+          envStatus: {
+            databaseConfigured: Boolean(process.env.DATABASE_URL),
+            jwtSecretConfigured: Boolean(process.env.JWT_SECRET),
+            corsConfigured: Boolean(process.env.CORS_ORIGIN || process.env.ALLOWED_ORIGINS),
+            paymentsMode: process.env.PAYMENTS_MODE || 'upi',
+          },
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async exportPlatformDataset(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { dataset } = req.params;
@@ -4038,20 +4112,38 @@ export class AdminController {
           select: { id: true, fullName: true, email: true, phone: true, role: true, status: true, lastLoginAt: true, createdAt: true },
           take: 1000,
         });
-      } else if (dataset === 'enquiries') {
-        rows = await prisma.trialRequest.findMany({ take: 1000 });
+      } else if (dataset === 'enquiries' || dataset === 'trials') {
+        rows = await prisma.trialRequest.findMany({
+          select: { id: true, participantName: true, participantAge: true, guardianName: true, sport: true, status: true, academyId: true, createdAt: true },
+          take: 1000,
+        });
+      } else if (dataset === 'tournaments') {
+        rows = await prisma.tournament.findMany({
+          select: { id: true, title: true, sport: true, status: true, organizerName: true, city: true, startDate: true, endDate: true, entryFeeInr: true },
+          take: 1000,
+        });
       } else if (dataset === 'articles') {
         rows = await prisma.newsArticle.findMany({
           select: { id: true, title: true, slug: true, sport: true, category: true, status: true, viewsCount: true, publishedAt: true },
+          take: 1000,
+        });
+      } else if (dataset === 'audit-logs') {
+        rows = await prisma.auditLog.findMany({
+          select: { id: true, action: true, resourceType: true, resourceId: true, userId: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
           take: 1000,
         });
       } else {
         return res.status(400).json({ success: false, error: { code: 'INVALID_DATASET', message: `Unknown export dataset: ${dataset}` } });
       }
 
+      const actorLabel = req.user?.email || req.user?.userId || 'admin';
+      const exportedAtIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      const metaHeader = `# Sports Ghuru Export | Dataset: ${dataset} | Actor: ${actorLabel} | Rows: ${rows.length} | Date (IST): ${exportedAtIst}`;
       const keys = rows.length > 0 ? Object.keys(rows[0]) : ['empty'];
       const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = [
+        metaHeader,
         keys.join(','),
         ...rows.map((r) => keys.map((k) => esc(r[k] instanceof Date ? r[k].toISOString() : r[k])).join(',')),
       ].join('\n');
@@ -4060,7 +4152,7 @@ export class AdminController {
         userId: req.user?.userId || null,
         action: `DATA_EXPORT_${dataset.toUpperCase()}`,
         resourceType: 'Export',
-        details: { rowCount: rows.length },
+        details: { rowCount: rows.length, actor: actorLabel },
       });
 
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');

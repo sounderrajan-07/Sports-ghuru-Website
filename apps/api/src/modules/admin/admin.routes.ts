@@ -126,6 +126,7 @@ router.post('/notifications/templates', requireFullAdmin, controller.upsertNotif
 router.post('/notifications/broadcast', requireFullAdmin, controller.sendAdminBroadcast);
 router.get('/audit-logs', requireFullAdmin, controller.getAuditLogs);
 router.get('/exports/:dataset', requireFullAdmin, controller.exportPlatformDataset);
+router.get('/health', requireFullAdmin, controller.getSystemHealth);
 
 // AI Logo Studio Admin Controls (Phase 3)
 router.get('/ai-logos', requireFullAdmin, controller.getAdminAiLogos);

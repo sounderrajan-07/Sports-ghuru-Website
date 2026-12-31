@@ -511,22 +511,30 @@ export const AdminSettingsPanel: React.FC<{ onChanged?: () => void }> = ({ onCha
 
       {/* 6. REAL SYSTEM HEALTH */}
       {tab === 'health' && health && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="text-xs text-slate-400 font-bold">API Status</div>
-            <div className="text-lg font-black text-emerald-400 flex items-center gap-1.5 mt-1"><CheckCircle2 className="w-4 h-4" /> {health.api}</div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
+              <div className="text-[13px] text-[var(--text-muted)] font-bold">API Status</div>
+              <div className="text-lg font-bold text-[var(--success)] flex items-center gap-1.5 mt-1"><CheckCircle2 className="w-5 h-5" /> {health.api}</div>
+            </div>
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
+              <div className="text-[13px] text-[var(--text-muted)] font-bold">PostgreSQL Latency</div>
+              <div className="text-lg font-bold text-[var(--text)] flex items-center gap-1.5 mt-1 tabular-nums"><Database className="w-5 h-5 text-cyan-400" /> {health.dbLatencyMs} ms</div>
+            </div>
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
+              <div className="text-[13px] text-[var(--text-muted)] font-bold">Storage Check</div>
+              <div className="text-lg font-bold text-emerald-300 mt-1">{health.storage}</div>
+            </div>
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4">
+              <div className="text-[13px] text-[var(--text-muted)] font-bold">Process Uptime / Free RAM</div>
+              <div className="text-[15px] font-bold text-[var(--text)] mt-1 tabular-nums">{health.uptimeSec}s • {health.freeMemMb} MB</div>
+            </div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="text-xs text-slate-400 font-bold">PostgreSQL Latency</div>
-            <div className="text-lg font-black text-white flex items-center gap-1.5 mt-1"><Database className="w-4 h-4 text-cyan-400" /> {health.dbLatencyMs} ms</div>
-          </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="text-xs text-slate-400 font-bold">Storage Check</div>
-            <div className="text-lg font-black text-emerald-300 mt-1">{health.storage}</div>
-          </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="text-xs text-slate-400 font-bold">Process Uptime / Free RAM</div>
-            <div className="text-sm font-black text-white mt-1">{health.uptimeSec}s • {health.freeMemMb} MB</div>
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 text-[13px] text-[var(--text-muted)] flex flex-wrap items-center justify-between gap-2">
+            <span>Secrets Policy: API keys, SMTP, and database URLs are never exposed in Admin UI or API responses.</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-[var(--sg-lime)] font-bold">
+              Payments Mode: UPI Direct
+            </span>
           </div>
         </div>
       )}
