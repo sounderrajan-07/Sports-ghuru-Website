@@ -404,12 +404,14 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
           </button>
         </div>
 
-        <div className="rounded-2xl overflow-hidden bg-[#060b19]/90 border border-slate-700/80 p-2 sm:p-4">
+        <div className="flex justify-center pt-1">
           <CoinToss
             key={tossKey}
-            teamA={{ name: 'Chennai XI (Sample)', colour: '#2563eb', captain: 'Captain A' }}
-            teamB={{ name: 'Marina CC (Sample)', colour: '#10b981', captain: 'Captain B' }}
+            teamA={{ name: 'Chennai XI', short: 'CXI', colour: '#2563eb', captain: 'Captain A' }}
+            teamB={{ name: 'Marina CC', short: 'MCC', colour: '#10b981', captain: 'Captain B' }}
+            isSample
             onComplete={() => {}}
+            onDone={() => setTossKey((k) => k + 1)}
           />
         </div>
       </div>

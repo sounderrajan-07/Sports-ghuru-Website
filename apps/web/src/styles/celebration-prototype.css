@@ -433,36 +433,27 @@
 
 .sg-proto-coin-stage {
   position: relative;
-  flex: 1;
+  flex: 0 0 auto;
   width: 100%;
-  min-height: 290px;
-  display: grid;
-  place-items: center;
+  min-height: 236px;
+  margin: 8px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   perspective: 950px;
 }
 .sg-proto-pitch {
   position: absolute;
   left: 50%;
-  bottom: 6%;
-  width: min(320px, 86%);
-  height: 92px;
+  bottom: 4%;
+  width: min(290px, 82%);
+  height: 54px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(0, 229, 160, 0.2), rgba(0, 229, 160, 0.05) 58%, transparent 72%);
-  border: 1.5px solid rgba(140, 255, 220, 0.28);
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 229, 160, 0.2), rgba(0, 229, 160, 0.04) 58%, transparent 72%);
+  border: 1.5px solid rgba(140, 255, 220, 0.25);
   pointer-events: none;
-}
-.sg-proto-pitch::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 25%;
-  height: 66%;
-  transform: translate(-50%, -50%);
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(232, 197, 138, 0.34), rgba(232, 197, 138, 0.16));
-  border: 1px solid rgba(255, 233, 168, 0.4);
 }
 .sg-proto-coin {
   position: relative;
@@ -848,11 +839,18 @@
 .sg-proto-coin-face .speed-lines i:nth-child(2) { width: 54px; margin-left: 12px; }
 .sg-proto-coin-face .speed-lines i:nth-child(3) { width: 36px; margin-left: 24px; }
 
+.sg-proto-coin-head-slot {
+  position: relative;
+  z-index: 4;
+  min-height: 54px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .sg-proto-call-banner,
 .sg-proto-landed-word {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 4;
   font-family: var(--sgp-display);
   font-weight: 700;
@@ -861,17 +859,15 @@
   pointer-events: none;
 }
 .sg-proto-call-banner {
-  top: 2%;
-  font-size: clamp(27px, 8.4cqw, 38px);
+  font-size: clamp(26px, 7.6cqw, 34px);
   letter-spacing: 0.03em;
   color: #fff;
   text-shadow: 0 0 34px rgba(255, 214, 10, 0.65), 0 5px 0 rgba(0, 0, 0, 0.35);
 }
 .sg-proto-call-banner .call-face { color: var(--sgp-yellow); }
 .sg-proto-landed-word {
-  top: 0;
-  font-size: clamp(54px, 17cqw, 82px);
-  line-height: 0.95;
+  font-size: clamp(46px, 14cqw, 66px);
+  line-height: 0.94;
   color: var(--sgp-gold);
   text-shadow: 0 0 54px rgba(255, 194, 28, 0.7), 0 8px 0 rgba(0, 0, 0, 0.35);
 }
@@ -979,18 +975,20 @@
 .sg-proto-choice-row { display: flex; gap: 12px; margin-top: 9px; width: 100%; opacity: 0; }
 .sg-proto-choice-btn {
   flex: 1;
-  min-height: 68px;
-  border-radius: 20px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: 18px;
   border: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+  white-space: nowrap;
   font-family: var(--sgp-display);
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 25px;
-  letter-spacing: 0.05em;
+  font-size: clamp(19px, 5.4cqw, 23px);
+  letter-spacing: 0.04em;
   color: #07122b;
   cursor: pointer;
   transition: transform 0.12s ease;

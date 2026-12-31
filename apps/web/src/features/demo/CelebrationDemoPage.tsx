@@ -851,7 +851,16 @@ export const CelebrationDemoPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="sg-proto-coin-stage">
+                  <div className="sg-proto-coin-head-slot">
+                    <div ref={callBannerRef} className="sg-proto-call-banner" aria-hidden="true" style={{ display: coinPhase === 'called' || coinPhase === 'spinning' ? 'block' : 'none' }}>
+                      {coinCall && <>CSK calls <span className="call-face">{coinCall}!</span></>}
+                    </div>
+                    <div ref={landedWordRef} className={`sg-proto-landed-word ${coinResult === 'tails' ? 'is-tails' : ''}`} aria-hidden="true" style={{ display: coinPhase === 'choice' ? 'block' : 'none' }}>
+                      {coinResult ? `${coinResult}!` : ''}
+                    </div>
+                  </div>
+
+                  <div className="sg-proto-coin-stage" style={{ display: coinPhase === 'confirmed' ? 'none' : 'flex' }}>
                     <div className="sg-proto-pitch" aria-hidden="true" />
                     <div ref={coinShadowRef} className="sg-proto-coin-shadow" aria-hidden="true" />
                     <div ref={landRingRef} className="sg-proto-land-ring" aria-hidden="true" />
@@ -887,13 +896,6 @@ export const CelebrationDemoPage: React.FC = () => {
                         <span className="speed-lines"><i /><i /><i /></span>
                         <span ref={shineBackRef} className="sg-proto-coin-shine" />
                       </div>
-                    </div>
-
-                    <div ref={callBannerRef} className="sg-proto-call-banner" aria-hidden="true">
-                      {coinCall && <>CSK calls <span className="call-face">{coinCall}!</span></>}
-                    </div>
-                    <div ref={landedWordRef} className={`sg-proto-landed-word ${coinResult === 'tails' ? 'is-tails' : ''}`} aria-hidden="true">
-                      {coinResult ? `${coinResult}!` : ''}
                     </div>
                   </div>
 
