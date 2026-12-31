@@ -8,6 +8,8 @@ import {
   HeroObject,
   type AnimationEntry,
 } from '../../animations/kit/index.js';
+import { CelebrationStage } from '../../components/animation/CelebrationStage.js';
+import type { CelebrationEventPayload, CelebrationEventType } from '../../lib/celebrationEngine.js';
 import { STAR_AVATARS, type StarAvatarItem } from '../../lib/starAvatars.js';
 import { ATTENTION_IDS, CLOCK_IDS, DEMO_MOMENTS, trackShowcaseEvent } from './appShowcaseData.js';
 
@@ -22,7 +24,30 @@ const DEMO_SETTINGS = {
   reducedMotion: 'respect' as const,
 };
 
+/** Maps each showcase moment ID to the EXACT WAAPI CelebrationStage eventType from Prototype (3).html! */
+const PROTO3_EVENT_MAP: Record<string, { eventType: CelebrationEventType; sport: string; photo?: string; color: string }> = {
+  'core.cricket.six': { eventType: 'SIX', sport: 'Cricket', photo: '/avatars/ms-dhoni.jpg', color: '#2563eb' },
+  'core.cricket.four': { eventType: 'FOUR', sport: 'Cricket', photo: '/avatars/virat-kohli.jpg', color: '#0284c7' },
+  'core.cricket.wicket': { eventType: 'WICKET', sport: 'Cricket', photo: '/avatars/jasprit-bumrah.jpg', color: '#dc2626' },
+  'core.cricket.fifty': { eventType: 'FIFTY', sport: 'Cricket', photo: '/avatars/rohit-sharma.jpg', color: '#d97706' },
+  'sport.moment.kabaddi.super-raid': { eventType: 'SUPER_RAID', sport: 'Kabaddi', photo: '/avatars/pardeep-narwal.jpg', color: '#ea580c' },
+  'sport.moment.football.goal': { eventType: 'GOAL', sport: 'Football', photo: '/avatars/sunil-chhetri.jpg', color: '#16a34a' },
+  'sport.moment.badminton.smash': { eventType: 'SMASH', sport: 'Badminton', photo: '/avatars/pv-sindhu.jpg', color: '#7c3aed' },
+  'sport.moment.volleyball.spike': { eventType: 'SUPER_SPIKE', sport: 'Volleyball', color: '#0d9488' },
+  'sport.moment.basketball.dunk': { eventType: 'SLAM_DUNK', sport: 'Basketball', color: '#c2410c' },
+  'sport.moment.tennis.ace': { eventType: 'TENNIS_ACE', sport: 'Tennis', color: '#4d7c0f' },
+  'sport.moment.table-tennis.smash': { eventType: 'TT_SMASH', sport: 'Table Tennis', color: '#be185d' },
+  'sport.moment.hockey.goal': { eventType: 'HOCKEY_GOAL', sport: 'Hockey', color: '#0369a1' },
+  'sport.moment.athletics.gold': { eventType: 'GOLD', sport: 'Athletics', color: '#ca8a04' },
+  'sport.moment.swimming.gold': { eventType: 'SWIM_GOLD', sport: 'Swimming', color: '#0891b2' },
+  'sport.moment.chess.checkmate': { eventType: 'CHECKMATE', sport: 'Chess', color: '#92400e' },
+  'after.match.mvp-reveal': { eventType: 'MVP_ANNOUNCED', sport: 'Cricket', photo: '/avatars/ms-dhoni.jpg', color: '#d97706' },
+};
+
 export const CelebrationAndCoinTossDemo: React.FC = () => {
+  // Exact Sports Ghuru Celebration Prototype (3).html WAAPI full-screen stage
+  const [stageEvent, setStageEvent] = useState<CelebrationEventPayload | null>(null);
+  // Secondary overlay for 7 clocks & Top 10 attention hooks from kit registry
   const [activeMoment, setActiveMoment] = useState<{
     entry: AnimationEntry;
     player: string;
@@ -30,25 +55,62 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
     scoreLine: string;
   } | null>(null);
   const [tapCount, setTapCount] = useState(0);
-  // Open by default because Coin Toss is a locked owner visual benchmark!
   const [showToss, setShowToss] = useState(true);
 
   const playMoment = (m: (typeof DEMO_MOMENTS)[number]) => {
-    const entry = ANIMATION_REGISTRY.find((e) => e.id === m.id);
-    if (!entry) return;
     setTapCount((c) => c + 1);
-    setActiveMoment({
-      entry,
-      player: m.player,
-      team: m.team,
-      scoreLine: m.scoreLine,
-    });
+    const spec = PROTO3_EVENT_MAP[m.id];
     trackShowcaseEvent('demo_celebration_tap', { moment_id: m.id });
+
+    if (spec) {
+      setStageEvent({
+        eventId: `demo-${m.id}-${Date.now()}`,
+        matchId: 'showcase-demo',
+        timestamp: new Date().toISOString(),
+        sport: spec.sport,
+        eventType: spec.eventType,
+        playerName: m.player,
+        teamName: m.team,
+        teamShort: 'CXI',
+        teamColor: spec.color,
+        photoUrl: spec.photo || null,
+        playerScore: m.scoreLine,
+        teamScoreBefore: 88,
+        teamScoreAfter: spec.eventType === 'SIX' ? 94 : spec.eventType === 'FOUR' ? 92 : 90,
+        wicketsAfter: spec.eventType === 'WICKET' ? 4 : 3,
+        oversDisplay: '8.2',
+        runRateAfter: '11.28',
+        milestoneCountTarget: 50,
+        foursCount: 4,
+        sixesCount: 3,
+        ballsFaced: 22,
+        mvpTotalPoints: 72,
+        mvpPointsDelta: 10,
+        mvpTopLines: [
+          { label: 'Runs (42 × 1)', points: 42 },
+          { label: 'Wickets (3 × 10)', points: 30 },
+        ],
+        resultSummary: 'Chennai XI Won by 18 Runs (Sample)',
+      });
+      return;
+    }
+
+    const entry = ANIMATION_REGISTRY.find((e) => e.id === m.id);
+    if (entry) {
+      setActiveMoment({ entry, player: m.player, team: m.team, scoreLine: m.scoreLine });
+    }
   };
 
   return (
     <div className="space-y-8">
-      {/* Real full-screen kit overlay when user taps any moment */}
+      {/* EXACT WAAPI CelebrationStage from Sports Ghuru Celebration Prototype (3).html */}
+      <CelebrationStage
+        event={stageEvent}
+        variant="broadcast"
+        onComplete={() => setStageEvent(null)}
+      />
+
+      {/* Kit overlay for 7 clocks & Top 10 attention hooks */}
       {activeMoment && (
         <CelebrationOverlay
           entry={activeMoment.entry}
@@ -62,7 +124,7 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         />
       )}
 
-      {/* COLORFUL 16-MOMENT ARENA DECK (with REAL HeroObject SVG artwork + exact sport palettes!) */}
+      {/* COLORFUL 16-MOMENT ARENA DECK (Plays EXACT Prototype 3 WAAPI Choreography!) */}
       <div className="as-glass p-5 sm:p-7 space-y-5 relative overflow-hidden">
         <div
           className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-30"
@@ -72,13 +134,13 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600/30 to-emerald-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-extrabold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Our Real 136-Entry Animation Kit
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Exact Prototype (3) WAAPI Stadium Engine
             </span>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
               Tap Any Moment. Feel the Stadium Explode.
             </h3>
             <p className="text-sm text-amber-300 font-semibold mt-0.5">
-              SIX adicha screen adhiranum — real full-screen celebrations across all 12 sports!
+              SIX adicha screen adhiranum — flying stumps, goal nets, raid courts, confetti &amp; EN/தமிழ் slams!
             </p>
           </div>
           <div className="px-4 py-2 rounded-2xl bg-[#050b14]/80 border border-amber-400/35 text-right">
@@ -132,13 +194,13 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         </div>
 
         <p className="relative z-10 text-xs text-slate-300">
-          Every card plays the <strong className="text-cyan-300">exact full-screen component</strong> from{' '}
-          <code className="text-amber-300">apps/web/src/animations/kit/</code>. Sound is{' '}
-          <strong className="text-white">OFF by default</strong> · tap anywhere to skip.
+          Every card fires our <strong className="text-cyan-300">exact <code className="text-amber-300">CelebrationStage</code> WAAPI choreography</strong> ported from{' '}
+          <strong className="text-white">Sports Ghuru Celebration Prototype (3).html</strong>. Sound is{' '}
+          <strong className="text-white">OFF by default</strong> · tap X or anywhere to skip.
         </p>
       </div>
 
-      {/* Exact Coin Toss Benchmark Demo (open by default!) */}
+      {/* Exact Coin Toss Benchmark Demo */}
       <div className="as-glass p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -169,7 +231,7 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
         )}
       </div>
 
-      {/* 7 Live Clocks + Top 10 Attention Hooks (COLORFUL Palette Cards with HeroObjects!) */}
+      {/* 7 Live Clocks + Top 10 Attention Hooks */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="as-glass p-5 space-y-3.5">
           <div className="flex items-center gap-2 text-cyan-300 font-extrabold text-sm uppercase tracking-wider">
@@ -256,7 +318,6 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
 };
 
 export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> = ({ onNotify }) => {
-  // Exclude provisional Giannis entry from public showcase (101 shown publicly).
   const publicAvatars = useMemo(
     () => STAR_AVATARS.filter((a: any) => !a.provisionalReason && a.id !== 'giannis-antetokounmpo'),
     []
