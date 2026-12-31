@@ -1,13 +1,19 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   Clock,
+  Download,
   Flame,
   Languages,
   Layers,
+  Maximize2,
   Play,
+  RefreshCw,
+  RotateCcw,
   Search,
   Smartphone,
   Sparkles,
+  Star,
   Vibrate,
   Volume2,
   VolumeX,
@@ -16,8 +22,11 @@ import {
 } from 'lucide-react';
 import {
   ANIMATION_REGISTRY,
+  AvatarReactions,
   CoinToss,
+  generatePosterBlob,
   HeroObject,
+  type AvatarReaction,
 } from '../../animations/kit/index.js';
 import { CelebrationStage } from '../../components/animation/CelebrationStage.js';
 import {
@@ -512,19 +521,73 @@ export const CelebrationAndCoinTossDemo: React.FC = () => {
 };
 
 export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> = ({ onNotify }) => {
+  // Public 3D star icons ONLY (excludes Giannis provisional — no public excuse copy)
   const publicAvatars = useMemo(
-    () => STAR_AVATARS.filter((a: any) => !a.provisionalReason && a.id !== 'giannis-antetokounmpo'),
+    () =>
+      STAR_AVATARS.filter(
+        (a) => !a.provisional && !a.provisionalReason && a.id !== 'giannis-antetokounmpo'
+      ),
     []
   );
+
   const sports = useMemo(() => {
     const counts = new Map<string, number>();
     publicAvatars.forEach((a) => counts.set(a.sport, (counts.get(a.sport) || 0) + 1));
-    return ['All', ...Array.from(counts.keys()).sort()];
+    return [
+      { name: 'All', count: publicAvatars.length },
+      ...Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([name, count]) => ({ name, count })),
+    ];
   }, [publicAvatars]);
 
   const [selectedSport, setSelectedSport] = useState('All');
+  const [rawQuery, setRawQuery] = useState('');
   const [query, setQuery] = useState('');
-  const [preview, setPreview] = useState<StarAvatarItem | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 24;
+
+  const [selectedId, setSelectedId] = useState<string>(
+    () => publicAvatars[0]?.id || 'ms-dhoni'
+  );
+  const [confirmedId, setConfirmedId] = useState<string | null>(null);
+  const [lastReaction, setLastReaction] = useState<AvatarReaction | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Editable SAMPLE passport state (page state only — never written to account)
+  const [passportName, setPassportName] = useState('Arjun S (Sample)');
+  const [shareLang, setShareLang] = useState<'en' | 'ta'>('en');
+
+  // Exact blob-backed passport PNG preview === downloaded PNG bytes
+  const [passportBlob, setPassportBlob] = useState<Blob | null>(null);
+  const [passportUrl, setPassportUrl] = useState('');
+  const [passportBusy, setPassportBusy] = useState(false);
+  const [passportError, setPassportError] = useState<string | null>(null);
+  const [passportRetry, setPassportRetry] = useState(0);
+
+  // Debounce search query for smooth typing on mid Android
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setQuery(rawQuery);
+      setPage(0);
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [rawQuery]);
+
+  // Escape closes interactive preview modal and restores focus
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setModalOpen(false);
+        window.setTimeout(() => lastTriggerRef.current?.focus(), 0);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -535,116 +598,491 @@ export const AvatarIconStudio: React.FC<{ onNotify: (source: string) => void }> 
     );
   }, [publicAvatars, selectedSport, query]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const visibleAvatars = useMemo(() => {
+    if (showAll) return filtered;
+    const start = safePage * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, showAll, safePage]);
+
+  const activeAvatar: StarAvatarItem = useMemo(
+    () => publicAvatars.find((a) => a.id === selectedId) || publicAvatars[0],
+    [publicAvatars, selectedId]
+  );
+
+  // Generate real kit/poster.ts PNG preview matching the chosen 3D avatar
+  useEffect(() => {
+    if (!activeAvatar) return;
+    let cancelled = false;
+    setPassportBusy(true);
+    setPassportError(null);
+
+    const safeName = passportName.trim() || 'Sample Athlete';
+    generatePosterBlob(
+      {
+        title: shareLang === 'ta' ? 'விளையாட்டு பாஸ்போர்ட்' : 'Athlete Passport Preview',
+        subtitle:
+          shareLang === 'ta'
+            ? '3D ஸ்டார் ஐகான் · SAMPLE மாதிரி'
+            : `${activeAvatar.sport} · SAMPLE Profile Card`,
+        playerName: safeName,
+        avatarUrl: activeAvatar.url,
+        iconLabel: activeAvatar.name,
+        teamName: 'Chennai · Verified Format',
+        teamColour: '#10b981',
+        scoreLine: `ICON: ${activeAvatar.name.toUpperCase()}`,
+        stats: [
+          { label: 'Sport', value: activeAvatar.sport },
+          { label: 'Icon', value: '3D Studio' },
+          { label: 'Status', value: 'SAMPLE' },
+        ],
+        badges: ['SAMPLE', '101 PUBLIC ICONS', '3D STAR'],
+        handle: 'sports-ghuru.app/app',
+        footer:
+          shareLang === 'ta'
+            ? 'SAMPLE · உள்-ஆப் ஐகான் மட்டும்'
+            : 'SAMPLE DEMO · In-app icon only · No endorsement implied',
+      },
+      'portrait'
+    )
+      .then((blob) => {
+        if (cancelled) return;
+        const url = URL.createObjectURL(blob);
+        setPassportBlob(blob);
+        setPassportUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPassportError(err?.message || 'Could not render passport preview.');
+        setPassportBlob(null);
+      })
+      .finally(() => {
+        if (!cancelled) setPassportBusy(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeAvatar, passportName, shareLang, passportRetry]);
+
+  useEffect(() => {
+    return () => {
+      if (passportUrl) URL.revokeObjectURL(passportUrl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const downloadPassportPng = () => {
+    if (!passportBlob || !activeAvatar) return;
+    const filename = `sports-ghuru-passport-${activeAvatar.id}.png`;
+    const url = URL.createObjectURL(passportBlob);
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      trackShowcaseEvent('avatar_passport_download', { icon_id: activeAvatar.id });
+    } finally {
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+  };
+
+  const resetFilters = () => {
+    setSelectedSport('All');
+    setRawQuery('');
+    setQuery('');
+    setPage(0);
+  };
+
+  const popularAvatars = publicAvatars.slice(0, 6);
+
   return (
-    <div className="as-glass p-5 sm:p-7 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
-            {publicAvatars.length} Public Star Icons · 3D Studio
+    <div className="rounded-3xl bg-[#0f172a] border border-slate-700/80 p-5 sm:p-7 space-y-6 text-base">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2 max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold uppercase tracking-wider tabular-nums">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            {publicAvatars.length} Public 3D Star Icons · Interactive kit/avatar
           </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
+          <h3 className="text-[28px] sm:text-[36px] font-bold text-white font-['Oswald'] uppercase tracking-tight leading-tight">
             Choose Your Icon
           </h3>
-          <p className="text-sm text-slate-300 mt-0.5">
-            In-app profile icons across 12 sports. No player endorsement is claimed or implied.
+          <p className="text-base text-[#94a3b8]">
+            Tap any 3D star icon to trigger live <strong className="text-white">Wave</strong>,{' '}
+            <strong className="text-white">Celebrate</strong> &amp; <strong className="text-white">Power-Up</strong>{' '}
+            reactions, then download a pixel-matched SAMPLE passport PNG. In-app profile icons only — no player endorsement claimed.
           </p>
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full md:w-72 shrink-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search icon or sport..."
-            aria-label="Search star icons"
-            className="w-full min-h-[44px] pl-9 pr-3 rounded-xl bg-[#050b14] border border-sky-300/20 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+            value={rawQuery}
+            onChange={(e) => setRawQuery(e.target.value)}
+            placeholder="Search Messi, Dhoni, Sindhu…"
+            aria-label="Search public 3D star icons"
+            className="w-full min-h-[48px] pl-10 pr-4 rounded-xl bg-[#060b19] border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      {/* Interactive Stage: REAL kit/avatar AvatarReactions + Live SAMPLE Passport Poster */}
+      {activeAvatar && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Left: Real AvatarReactions (Wave / Celebrate / Power-Up) */}
+          <div className="lg:col-span-7 rounded-2xl bg-[#060b19] border border-amber-400/35 p-4 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl sm:text-2xl font-bold text-white font-['Oswald'] uppercase">
+                    {activeAvatar.name}
+                  </span>
+                  {confirmedId === activeAvatar.id && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1">
+                      <Star className="w-3 h-3 fill-current" /> Selected
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-emerald-300 font-semibold">
+                  {activeAvatar.sport} · Interactive <code className="text-cyan-300">AvatarReactions</code> Stage
+                </p>
+              </div>
+              <button
+                ref={lastTriggerRef}
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="min-h-[44px] px-3.5 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-cyan-400 text-sm font-bold text-slate-200 inline-flex items-center gap-1.5"
+              >
+                <Maximize2 className="w-4 h-4 text-cyan-300" /> Full Preview
+              </button>
+            </div>
+
+            {/* Real kit/avatar.tsx interactive reaction component */}
+            <div className="py-2">
+              <AvatarReactions
+                avatarUrl={activeAvatar.url}
+                name={activeAvatar.name}
+                onReact={(r) => {
+                  setLastReaction(r);
+                  trackShowcaseEvent('avatar_reaction', { icon_id: activeAvatar.id, reaction: r });
+                }}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmedId(activeAvatar.id);
+                  setLastReaction('celebrate');
+                  trackShowcaseEvent('avatar_selected_demo', { icon_id: activeAvatar.id });
+                }}
+                className="flex-1 min-h-[48px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <Check className="w-4 h-4" />
+                {confirmedId === activeAvatar.id ? 'Icon Confirmed (Sample)' : 'Use This Icon (Demo)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedId(publicAvatars[0]?.id || 'ms-dhoni');
+                  setConfirmedId(null);
+                  setLastReaction(null);
+                  setPassportName('Arjun S (Sample)');
+                }}
+                className="min-h-[48px] px-4 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-slate-500 text-slate-200 font-bold text-sm inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-4 h-4" /> Reset
+              </button>
+            </div>
+            {lastReaction && (
+              <div role="status" className="text-xs font-semibold text-cyan-200">
+                Triggered <strong className="uppercase text-amber-300">{lastReaction}</strong> animation on{' '}
+                {activeAvatar.name}.
+              </div>
+            )}
+          </div>
+
+          {/* Right: Live SAMPLE Passport & Real kit/poster.ts Download */}
+          <div className="lg:col-span-5 rounded-2xl bg-[#060b19] border border-slate-700 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                  SAMPLE Passport · kit/poster.ts
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShareLang((l) => (l === 'en' ? 'ta' : 'en'))}
+                  className="min-h-[36px] px-2.5 rounded-lg bg-[#0f172a] border border-slate-700 text-xs font-bold text-cyan-200"
+                >
+                  {shareLang === 'en' ? 'தமிழ்' : 'EN'}
+                </button>
+              </div>
+
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-[#94a3b8]">
+                  Editable sample player name (updates PNG live)
+                </span>
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={passportName}
+                  onChange={(e) => setPassportName(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-[#0f172a] border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400"
+                />
+              </label>
+
+              <div className="rounded-xl overflow-hidden border border-slate-700 bg-[#0f172a] min-h-[210px] flex items-center justify-center relative">
+                {passportBusy && (
+                  <div className="absolute inset-0 z-10 bg-[#060b19]/75 flex items-center justify-center text-xs font-bold text-cyan-200 gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin" /> Rendering…
+                  </div>
+                )}
+                {passportError ? (
+                  <button
+                    type="button"
+                    onClick={() => setPassportRetry((t) => t + 1)}
+                    className="min-h-[44px] px-4 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs"
+                  >
+                    Retry Poster Render
+                  </button>
+                ) : passportUrl ? (
+                  <img
+                    src={passportUrl}
+                    alt={`${passportName} SAMPLE passport poster with ${activeAvatar.name} 3D star icon`}
+                    className="w-full max-w-[200px] h-auto block py-2"
+                  />
+                ) : null}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={passportBusy || !passportBlob}
+                onClick={downloadPassportPng}
+                className="min-h-[46px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs inline-flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-4 h-4" /> Download PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => onNotify('avatar_passport_cta')}
+                className="min-h-[46px] px-3 rounded-xl bg-[#0f172a] border border-amber-400/50 text-amber-200 font-bold text-xs hover:bg-slate-800"
+              >
+                Get in App (Soon)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sport Filter Chips (exact live counts summing to 101 public) */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter star icons by sport">
         {sports.map((sp) => {
-          const count = sp === 'All' ? publicAvatars.length : publicAvatars.filter((a) => a.sport === sp).length;
+          const active = selectedSport === sp.name;
           return (
             <button
-              key={sp}
+              key={sp.name}
               type="button"
-              onClick={() => setSelectedSport(sp)}
-              className={`min-h-[38px] px-3 py-1 rounded-xl text-[13px] font-bold border transition ${
-                selectedSport === sp
-                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
-                  : 'bg-[#0a1626] border-sky-300/15 text-slate-300 hover:border-cyan-400/40'
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setSelectedSport(sp.name);
+                setPage(0);
+              }}
+              className={`min-h-[44px] px-3.5 rounded-xl text-sm font-bold border transition-colors tabular-nums ${
+                active
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                  : 'bg-[#060b19] border-slate-700 text-slate-200 hover:border-cyan-400/60'
               }`}
             >
-              {sp} ({count})
+              {sp.name} ({sp.count})
             </button>
           );
         })}
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-        {filtered.slice(0, 48).map((av) => (
-          <button
-            key={av.id}
-            type="button"
-            onClick={() => setPreview(av)}
-            className="group rounded-2xl p-2 bg-gradient-to-b from-[#0e203b] to-[#081222] border border-sky-300/20 hover:border-cyan-400/70 flex flex-col items-center gap-1.5 transition"
-          >
-            <img
-              src={av.url}
-              alt={`${av.name} — ${av.sport}`}
-              loading="lazy"
-              className="w-14 h-14 rounded-xl object-cover bg-slate-900 group-hover:scale-105 transition-transform ring-1 ring-white/15"
-            />
-            <span className="text-xs font-bold text-slate-200 truncate w-full text-center">
-              {av.name.split(' ')[0]}
-            </span>
-          </button>
-        ))}
+      {/* Explicit Count Bar + Show All Toggle (Zero silent 48-cap!) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span className="text-[#94a3b8] tabular-nums">
+          Showing <strong className="text-white">{visibleAvatars.length}</strong> of{' '}
+          <strong className="text-white">{filtered.length}</strong> matching icons ({publicAvatars.length} public total)
+        </span>
+        {filtered.length > PAGE_SIZE && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowAll((v) => !v);
+                setPage(0);
+              }}
+              className="min-h-[44px] px-4 rounded-xl bg-[#060b19] border border-cyan-400/45 text-cyan-200 font-bold text-sm hover:bg-slate-800"
+            >
+              {showAll ? `Paginate (${PAGE_SIZE}/page)` : `Show All ${filtered.length} Icons`}
+            </button>
+          </div>
+        )}
       </div>
 
-      {filtered.length > 48 && (
-        <p className="text-xs text-slate-400 text-center">
-          Showing 48 of {filtered.length} matching icons — filter by sport or search to browse all {publicAvatars.length}.
-        </p>
+      {/* Grid OR Friendly Empty State */}
+      {filtered.length === 0 ? (
+        <div className="rounded-2xl bg-[#060b19] border border-slate-800 p-6 text-center space-y-4">
+          <p className="text-base font-bold text-white">No icons match “{rawQuery}”.</p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="min-h-[44px] px-5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm"
+          >
+            Reset Filters &amp; Show All {publicAvatars.length}
+          </button>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-2">
+            {popularAvatars.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                onClick={() => {
+                  resetFilters();
+                  setSelectedId(av.id);
+                }}
+                className="rounded-xl p-2 bg-[#0f172a] border border-slate-700 hover:border-amber-400 flex flex-col items-center gap-1.5"
+              >
+                <img
+                  src={av.url}
+                  alt={av.name}
+                  loading="lazy"
+                  className="w-12 h-12 aspect-square rounded-lg object-cover"
+                />
+                <span className="text-xs font-bold text-slate-200 text-center leading-tight">
+                  {av.name.split(' ')[0]}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+          {visibleAvatars.map((av) => {
+            const isSelected = activeAvatar?.id === av.id;
+            const isConfirmed = confirmedId === av.id;
+            return (
+              <button
+                key={av.id}
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={`Select ${av.name} (${av.sport})`}
+                onClick={() => setSelectedId(av.id)}
+                className={`group rounded-2xl p-2.5 border flex flex-col items-center gap-2 transition-colors min-h-[116px] ${
+                  isSelected
+                    ? 'bg-amber-400/10 border-amber-400 ring-2 ring-amber-400/60'
+                    : 'bg-[#060b19] border-slate-800 hover:border-cyan-400/70'
+                }`}
+              >
+                <div className="relative w-16 h-16 aspect-square shrink-0">
+                  <img
+                    src={av.url}
+                    alt={`${av.name} — ${av.sport}`}
+                    loading="lazy"
+                    className="w-full h-full rounded-xl object-cover bg-slate-900"
+                  />
+                  {isConfirmed && (
+                    <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow">
+                      <Star className="w-3 h-3 fill-current" />
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs font-bold text-slate-100 text-center leading-snug w-full">
+                  {av.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       )}
 
-      {preview && (
+      {/* Pagination controls when not showing all */}
+      {!showAll && totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button
+            type="button"
+            disabled={safePage === 0}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            className="min-h-[44px] px-4 rounded-xl bg-[#060b19] border border-slate-700 disabled:opacity-40 text-sm font-bold text-white"
+          >
+            Previous
+          </button>
+          <span className="text-sm font-bold text-[#94a3b8] px-3 tabular-nums">
+            Page {safePage + 1} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={safePage >= totalPages - 1}
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            className="min-h-[44px] px-4 rounded-xl bg-[#060b19] border border-slate-700 disabled:opacity-40 text-sm font-bold text-white"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      {/* Full-Screen Interactive AvatarReactions Modal (NOT a static image!) */}
+      {modalOpen && activeAvatar && (
         <div
-          className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-[#030814]/80 backdrop-blur-md"
-          onClick={() => setPreview(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeAvatar.name} interactive 3D preview`}
+          className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-[#030814]/85 backdrop-blur-md"
+          onClick={() => {
+            setModalOpen(false);
+            window.setTimeout(() => lastTriggerRef.current?.focus(), 0);
+          }}
         >
           <div
-            className="relative max-w-xs w-full rounded-3xl bg-gradient-to-b from-[#0f2544] to-[#071222] border border-cyan-400/50 p-6 text-center space-y-4 shadow-2xl"
+            className="relative max-w-lg w-full rounded-3xl bg-[#0f172a] border border-amber-400/50 p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setPreview(null)}
-              aria-label="Close icon preview"
-              className="absolute right-3 top-3 min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center text-slate-400 hover:text-white"
+              onClick={() => {
+                setModalOpen(false);
+                window.setTimeout(() => lastTriggerRef.current?.focus(), 0);
+              }}
+              aria-label="Close interactive icon preview"
+              className="absolute right-3 top-3 min-w-[44px] min-h-[44px] rounded-full bg-[#060b19] border border-slate-700 flex items-center justify-center text-slate-200 hover:text-white"
             >
               <X className="w-5 h-5" />
             </button>
-            <img
-              src={preview.url}
-              alt={`${preview.name} — ${preview.sport}`}
-              className="w-32 h-32 mx-auto rounded-2xl object-cover ring-4 ring-cyan-400/60 shadow-[0_0_36px_rgba(34,211,238,0.4)]"
-            />
-            <div>
-              <div className="text-xl font-extrabold text-white">{preview.name}</div>
-              <div className="text-xs font-bold text-emerald-300 uppercase tracking-wider mt-0.5">
-                {preview.sport} · In-App Icon Preview
+
+            <div className="pr-10">
+              <div className="text-2xl font-bold text-white font-['Oswald'] uppercase">
+                {activeAvatar.name}
+              </div>
+              <div className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
+                {activeAvatar.sport} · Real kit/avatar.tsx Reactions
               </div>
             </div>
+
+            <AvatarReactions
+              avatarUrl={activeAvatar.url}
+              name={activeAvatar.name}
+              onReact={(r) => setLastReaction(r)}
+            />
+
             <button
               type="button"
               onClick={() => {
-                setPreview(null);
+                setModalOpen(false);
                 onNotify('avatar_preview');
               }}
-              className="as-grad-btn w-full min-h-[48px] rounded-xl font-bold text-sm"
+              className="w-full min-h-[48px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm"
             >
               Get This Icon in the App
             </button>
