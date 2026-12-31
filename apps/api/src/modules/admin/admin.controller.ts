@@ -1464,12 +1464,19 @@ export class AdminController {
   // --- LIVE SCORES MANAGEMENT ---
   async getMatches(req: Request, res: Response, next: NextFunction) {
     try {
+      const now = Date.now();
+      const testPattern = /(e2e|qa[-_\s]|test|demo|sample)/i;
       const matches = await prisma.liveMatch.findMany({
         orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
       });
       res.json({
         success: true,
-        data: matches,
+        data: matches.map((m) => {
+          const staleMinutes = Math.max(0, Math.floor((now - new Date(m.updatedAt).getTime()) / 60000));
+          const isStuck = m.status === 'LIVE' && staleMinutes >= 20;
+          const isTest = testPattern.test(`${m.tournamentName} ${m.team1Name} ${m.team2Name}`);
+          return { ...m, staleMinutes, isStuck, isTest };
+        }),
       });
     } catch (err) {
       next(err);
@@ -1505,10 +1512,34 @@ export class AdminController {
     }
   }
 
-  async updateMatch(req: Request, res: Response, next: NextFunction) {
+  async updateMatch(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const { team1Score, team2Score, status, statusDetail, team1Name, team2Name, tournamentName, venue, matchTime } = req.body;
+      const { team1Score, team2Score, status, statusDetail, team1Name, team2Name, tournamentName, venue, matchTime, reason } = req.body;
+      const existing = await prisma.liveMatch.findUnique({ where: { id } });
+      if (!existing) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Match not found' } });
+      }
+
+      const trimmedReason = String(reason || '').trim();
+      const markingAbandoned = status === 'ABANDONED' && existing.status !== 'ABANDONED';
+      const correctingCompleted =
+        existing.status === 'COMPLETED' &&
+        ((team1Score !== undefined && team1Score !== existing.team1Score) ||
+          (team2Score !== undefined && team2Score !== existing.team2Score) ||
+          (status !== undefined && status !== existing.status));
+
+      if ((markingAbandoned || correctingCompleted) && trimmedReason.length < 10) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'REASON_REQUIRED',
+            message: markingAbandoned
+              ? 'Marking a match abandoned requires a reason (minimum 10 characters).'
+              : 'Correcting a completed match requires a reason (minimum 10 characters).',
+          },
+        });
+      }
 
       const data: any = {};
       if (team1Score !== undefined) data.team1Score = team1Score;
@@ -1524,6 +1555,30 @@ export class AdminController {
       const updated = await prisma.liveMatch.update({
         where: { id },
         data,
+      });
+
+      await recordAuditLog({
+        userId: req.user?.userId || null,
+        action: markingAbandoned
+          ? 'ADMIN_MATCH_ABANDONED'
+          : correctingCompleted
+            ? 'ADMIN_MATCH_CORRECTED'
+            : 'ADMIN_MATCH_UPDATED',
+        resourceType: 'LiveMatch',
+        resourceId: id,
+        details: {
+          reason: trimmedReason || undefined,
+          before: {
+            status: existing.status,
+            team1Score: existing.team1Score,
+            team2Score: existing.team2Score,
+          },
+          after: {
+            status: updated.status,
+            team1Score: updated.team1Score,
+            team2Score: updated.team2Score,
+          },
+        },
       });
 
       res.json({
@@ -1716,6 +1771,7 @@ export class AdminController {
   // --- TOURNAMENTS & ORGANISERS MANAGEMENT ---
   async getTournaments(req: Request, res: Response, next: NextFunction) {
     try {
+      const testPattern = /(e2e|qa[-_\s]|test|demo|sample)/i;
       const tournaments = await prisma.tournament.findMany({
         include: { _count: { select: { registrations: true } } },
         orderBy: { createdAt: 'desc' },
@@ -1724,6 +1780,7 @@ export class AdminController {
         success: true,
         data: tournaments.map((t) => ({
           ...t,
+          isTest: testPattern.test(`${t.title} ${t.organizerName || ''}`),
           categories: (() => {
             try {
               return JSON.parse(t.categoriesJson || '[]');
@@ -1763,6 +1820,21 @@ export class AdminController {
     try {
       const { id } = req.params;
       const parsed = adminTournamentModerationSchema.parse(req.body);
+      if (
+        (parsed.status === 'CANCELLED' && String(parsed.suspendedReason || '').trim().length < 10) ||
+        (parsed.suspendedReason !== undefined &&
+          parsed.suspendedReason !== null &&
+          parsed.suspendedReason.trim().length > 0 &&
+          parsed.suspendedReason.trim().length < 10)
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'REASON_REQUIRED',
+            message: 'Suspending or cancelling a tournament requires a reason (minimum 10 characters).',
+          },
+        });
+      }
       const updated = await prisma.tournament.update({
         where: { id },
         data: {

@@ -143,6 +143,9 @@ export const AdminPortal: React.FC = () => {
 
   const [showScoreModal, setShowScoreModal] = useState<boolean>(false);
   const [editingScore, setEditingScore] = useState<any | null>(null);
+  const [scoreError, setScoreError] = useState<string>('');
+  const [showTestMatches, setShowTestMatches] = useState<boolean>(false);
+  const [showTestTournaments, setShowTestTournaments] = useState<boolean>(false);
   const [scoreForm, setScoreForm] = useState({
     sport: 'Cricket',
     tournamentName: '',
@@ -153,6 +156,7 @@ export const AdminPortal: React.FC = () => {
     status: 'LIVE',
     statusDetail: '',
     venue: 'Chennai',
+    reason: '',
   });
 
   // Rejection / Changes Modal
@@ -340,6 +344,7 @@ export const AdminPortal: React.FC = () => {
   // --- SCORE ACTIONS ---
   const handleSaveScore = async (e: React.FormEvent) => {
     e.preventDefault();
+    setScoreError('');
     try {
       if (editingScore) {
         await api.patch(`/admin/scores/${editingScore.id}`, scoreForm);
@@ -349,12 +354,13 @@ export const AdminPortal: React.FC = () => {
       setShowScoreModal(false);
       setEditingScore(null);
       loadAllAdminData();
-    } catch (err) {
-      console.error('Save score error', err);
+    } catch (err: any) {
+      setScoreError(err?.response?.data?.error?.message || 'Failed to save match score.');
     }
   };
 
   const handleOpenEditScore = (match: any) => {
+    setScoreError('');
     setEditingScore(match);
     setScoreForm({
       sport: match.sport,
@@ -366,6 +372,7 @@ export const AdminPortal: React.FC = () => {
       status: match.status,
       statusDetail: match.statusDetail,
       venue: match.venue,
+      reason: '',
     });
     setShowScoreModal(true);
   };
@@ -525,47 +532,74 @@ export const AdminPortal: React.FC = () => {
         {/* TAB 2: LIVE SCORES MANAGEMENT */}
         {activeTab === 'scores' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-black text-white">Live Match Scoreboard Management</h3>
-                <p className="text-xs text-slate-400">Update scores, overs, points, and status in real time</p>
+                <h3 className="text-lg font-bold text-[var(--text)]">Live Match Scoreboard Management</h3>
+                <p className="text-[13px] text-[var(--text-muted)]">Update scores, monitor stuck matches (&gt;20m), and log corrections</p>
               </div>
-              <button
-                onClick={() => {
-                  setEditingScore(null);
-                  setScoreForm({
-                    sport: 'Cricket',
-                    tournamentName: '',
-                    team1Name: '',
-                    team1Score: '',
-                    team2Name: '',
-                    team2Score: '',
-                    status: 'LIVE',
-                    statusDetail: '',
-                    venue: 'Chennai',
-                  });
-                  setShowScoreModal(true);
-                }}
-                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-md"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create Live Match</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowTestMatches((v) => !v)}
+                  className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-[13px] font-bold ${
+                    showTestMatches
+                      ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {showTestMatches ? 'Showing Test / E2E' : `Show Test / E2E (${scoresList.filter((m) => m.isTest).length})`}
+                </button>
+                <button
+                  onClick={() => {
+                    setScoreError('');
+                    setEditingScore(null);
+                    setScoreForm({
+                      sport: 'Cricket',
+                      tournamentName: '',
+                      team1Name: '',
+                      team1Score: '',
+                      team2Name: '',
+                      team2Score: '',
+                      status: 'LIVE',
+                      statusDetail: '',
+                      venue: 'Chennai',
+                      reason: '',
+                    });
+                    setShowScoreModal(true);
+                  }}
+                  className="min-h-[40px] px-4 py-2 bg-[var(--sg-accent)] hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-[14px] flex items-center gap-1.5 transition-all shadow-md"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Create Live Match</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {scoresList.map((match) => (
-                <div key={match.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              {scoresList.filter((m) => showTestMatches || !m.isTest).map((match) => (
+                <div key={match.id} className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-5 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-extrabold uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400">
                         {match.sport} • {match.tournamentName}
                       </span>
-                      <span className={`text-xs font-black uppercase px-2 py-0.5 rounded ${
-                        match.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-800 text-slate-300'
-                      }`}>
-                        {match.status}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {match.isTest && (
+                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                            TEST/E2E
+                          </span>
+                        )}
+                        {match.isStuck && (
+                          <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/25 text-amber-300">
+                            No update {match.staleMinutes}m
+                          </span>
+                        )}
+                        <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${
+                          match.status === 'LIVE' ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-800 text-slate-300'
+                        }`}>
+                          {match.status}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="space-y-2 my-3">
@@ -1166,13 +1200,28 @@ export const AdminPortal: React.FC = () => {
               userRole={user?.role}
               onChanged={loadAllAdminData}
             />
-            <div>
-              <h3 className="text-lg font-black text-white">Tournaments, Featuring &amp; Moderation</h3>
-              <p className="text-xs text-slate-400">
-                Pin featured tournaments with custom homepage order, hide/unhide, suspend with reason, and moderate uploaded gallery photos.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--text)]">Tournaments, Featuring &amp; Moderation</h3>
+                <p className="text-[13px] text-[var(--text-muted)]">
+                  Pin featured tournaments with custom homepage order, hide/unhide, suspend with reason (min 10 chars), and moderate gallery photos.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTestTournaments((v) => !v)}
+                className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-[13px] font-bold ${
+                  showTestTournaments
+                    ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                    : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+                }`}
+              >
+                {showTestTournaments
+                  ? 'Showing Test / E2E'
+                  : `Show Test / E2E (${tournamentsList.filter((t) => t.isTest).length})`}
+              </button>
             </div>
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-950/60 text-slate-400 uppercase text-xs">
                   <tr>
@@ -1185,11 +1234,14 @@ export const AdminPortal: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800">
-                  {tournamentsList.map((t) => (
+                  {tournamentsList.filter((t) => showTestTournaments || !t.isTest).map((t) => (
                     <tr key={t.id} className="hover:bg-slate-800/30">
                       <td className="px-4 py-3">
-                        <div className="font-black text-white flex items-center gap-1.5">
+                        <div className="font-bold text-[var(--text)] flex flex-wrap items-center gap-1.5">
                           {t.title}
+                          {t.isTest && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs">TEST/E2E</span>
+                          )}
                           {t.isHidden && (
                             <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">HIDDEN</span>
                           )}
@@ -1851,6 +1903,11 @@ export const AdminPortal: React.FC = () => {
         title={editingScore ? `Update Match Scoreboard` : `Create Live Match`}
       >
         <form onSubmit={handleSaveScore} className="space-y-4 text-xs">
+          {scoreError && (
+            <div className="p-3 rounded-xl bg-red-950/60 border border-red-700/60 text-red-200 text-[13px] font-semibold">
+              {scoreError}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-bold text-slate-300 mb-1">Sport *</label>
@@ -1903,6 +1960,18 @@ export const AdminPortal: React.FC = () => {
                 onChange={(e) => setScoreForm({ ...scoreForm, team1Score: e.target.value })}
                 placeholder="195/6 (19.4 ov)"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"
+              />
+            </div>
+            <div className="col-span-2">
+              <label className="block font-bold text-slate-300 mb-1">
+                Audit Reason {editingScore?.status === 'COMPLETED' || scoreForm.status === 'ABANDONED' ? '(Required, min 10 chars)' : '(Optional)'}
+              </label>
+              <input
+                type="text"
+                value={scoreForm.reason}
+                onChange={(e) => setScoreForm({ ...scoreForm, reason: e.target.value })}
+                placeholder="Explain correction or abandonment reason..."
+                className="w-full bg-[var(--sg-bg-inset)] border border-[var(--border)] rounded-xl px-3 py-2 text-[var(--text)]"
               />
             </div>
           </div>
