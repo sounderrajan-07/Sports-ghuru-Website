@@ -197,7 +197,7 @@ export const AppShowcasePage: React.FC = () => {
               Sports Ghuru App — Coming Soon
             </div>
 
-            <h1 className="text-[36px] sm:text-[52px] lg:text-[62px] leading-[1.06] font-extrabold tracking-tight text-[#f2f8ff]">
+            <h1 className="as-display text-[38px] sm:text-[52px] lg:text-[64px] leading-[1.04] font-bold tracking-tight uppercase text-[#f8fafc]">
               Your Match.{' '}
               <span className="as-grad-text">Your Moment.</span>{' '}
               Your Poster.
@@ -207,26 +207,33 @@ export const AppShowcasePage: React.FC = () => {
               Match mudinjadhum — un poster ready, un peru perusa.
             </p>
 
-            <p className="text-[15px] sm:text-lg text-[#9fb6cc] leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Live scoring for 12 sports, full-screen celebrations, and a downloadable MVP poster after every match. Launching soon on Google Play — see everything coming, and start on the web today.
+            <p className="text-base text-[#94a3b8] leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Live scoring for 12 sports, 136 celebrations, and downloadable MVP posters after every match. Launching soon on Google Play — explore real engines below, or start on the web today.
             </p>
 
             {/* Primary CTAs — Store control is a <button>, ZERO external store URLs */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1 justify-center lg:justify-start">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1 justify-center lg:justify-start">
               <button
                 type="button"
                 onClick={() => openNotify('hero_cta')}
-                className="as-grad-btn min-h-[54px] px-6 rounded-2xl font-extrabold text-[15px] inline-flex items-center justify-center gap-2.5 shadow-[0_12px_36px_rgba(6,182,212,0.28)]"
+                className="as-grad-btn min-h-[52px] px-6 rounded-2xl font-extrabold text-sm inline-flex items-center justify-center gap-2.5 shadow-[0_12px_36px_rgba(6,182,212,0.28)]"
               >
                 <Play className="w-4 h-4 fill-current" />
-                Google Play — Coming Soon
+                Get the App — Coming Soon
               </button>
               <a
-                href="#notify"
-                className="min-h-[54px] px-6 rounded-2xl bg-white/5 hover:bg-white/10 border border-sky-300/25 text-white font-bold text-[15px] inline-flex items-center justify-center gap-2 transition"
+                href="#demos"
+                className="min-h-[52px] px-5 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-emerald-400/50 text-emerald-300 font-bold text-sm inline-flex items-center justify-center gap-2 transition"
               >
-                <Bell className="w-4 h-4 text-amber-300" />
-                Notify Me on Launch
+                <Sparkles className="w-4 h-4" />
+                Watch Celebrations
+              </a>
+              <a
+                href="#notify"
+                className="min-h-[52px] px-5 rounded-2xl bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-[#f8fafc] font-bold text-sm inline-flex items-center justify-center gap-2 transition"
+              >
+                <Bell className="w-4 h-4 text-[#f5c542]" />
+                Notify Me
               </a>
             </div>
 
@@ -236,24 +243,24 @@ export const AppShowcasePage: React.FC = () => {
               </Link>
             </div>
 
-            {/* Verified Build Fact Chips (NO fake user/download counts!) */}
+            {/* Exact Count-Gate Fact Chips (NO fake ratings/downloads, NO 102* footnote!) */}
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 pt-3 justify-center lg:justify-start">
               {[
                 '12 Sports',
                 '136 Celebrations',
-                '102 Star Icons*',
-                'Chennai-First',
+                '101 Public Star Icons',
+                '7 Live Clocks',
               ].map((chip) => (
                 <span
                   key={chip}
-                  className="px-3.5 py-2 rounded-xl bg-white/5 border border-sky-300/20 text-[13px] font-bold text-slate-200 tabular-nums"
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] border border-slate-700 text-sm font-bold text-[#f8fafc] tabular-nums"
                 >
                   {chip}
                 </span>
               ))}
             </div>
-            <p className="text-xs text-slate-400">
-              *101 star icons shown publicly while 1 slot is being updated. Zero fake ratings or download counts.
+            <p className="text-xs text-[#94a3b8]">
+              Honest build facts verified from source. Zero fake ratings, reviews, or download counts.
             </p>
           </div>
 
@@ -300,7 +307,7 @@ export const AppShowcasePage: React.FC = () => {
           {LOOP_STEPS.map((st) => {
             const Icon = st.Icon;
             return (
-              <div key={st.num} className="as-glass p-5 space-y-2.5 flex flex-col">
+              <div key={st.num} className="as-panel p-5 space-y-2.5 flex flex-col">
                 <div className="flex items-center justify-between">
                   <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-emerald-500 text-white text-sm font-extrabold flex items-center justify-center">
                     {st.num}
@@ -354,7 +361,7 @@ export const AppShowcasePage: React.FC = () => {
               <div
                 key={ch.id}
                 id={`chapter-${ch.id}`}
-                className="as-reveal as-glass p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+                className="as-reveal as-panel p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
               >
                 <div className={`lg:col-span-7 space-y-3.5 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                   <div className="flex flex-wrap items-center gap-2">
@@ -429,7 +436,7 @@ export const AppShowcasePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="as-glass overflow-hidden">
+        <div className="as-panel overflow-hidden">
           <div className="hidden sm:grid sm:grid-cols-12 px-5 py-3 bg-white/5 text-xs font-extrabold uppercase tracking-wider text-slate-400">
             <div className="col-span-6">Feature</div>
             <div className="col-span-3">On Web Today</div>
@@ -478,7 +485,7 @@ export const AppShowcasePage: React.FC = () => {
           ))}
         </div>
 
-        <div className="as-glass p-6 sm:p-8 max-w-3xl mx-auto space-y-4 text-center">
+        <div className="as-panel p-6 sm:p-8 max-w-3xl mx-auto space-y-4 text-center">
           <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${BADGE_META[currentRole.badge].className}`}>
             {BADGE_META[currentRole.badge].label}
           </span>
@@ -538,7 +545,7 @@ export const AppShowcasePage: React.FC = () => {
           {APP_FAQS.map((f, i) => {
             const open = openFaq === i;
             return (
-              <div key={f.q} className="as-glass overflow-hidden">
+              <div key={f.q} className="as-panel overflow-hidden">
                 <button
                   type="button"
                   aria-expanded={open}
@@ -593,7 +600,7 @@ export const AppShowcasePage: React.FC = () => {
               <GhuruEyeMark size={24} className="w-6 h-6 shrink-0" />
               <div className="text-xs sm:text-sm font-extrabold text-white truncate flex items-center gap-1.5">
                 Sports Ghuru App
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black leading-none">SOON</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-[#f5c542] text-slate-950 text-xs font-black leading-none">SOON</span>
               </div>
             </div>
             <button
