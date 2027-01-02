@@ -4,6 +4,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { config } from './config/index.js';
 import { authenticate } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -74,19 +76,37 @@ export function createApp() {
     next();
   });
 
-  // Security headers. CSP is strict because this origin only serves JSON/XML;
-  // it must never become a document origin.
+  const serveWebDist = process.env.SERVE_WEB_DIST === 'true';
+
+  // Security headers. On Vercel API-only mode CSP stays strict ('none');
+  // on single-server Hostinger mode (SERVE_WEB_DIST=true) allow the React SPA,
+  // Google Fonts, canvas poster/avatar data+blob URLs, and same-origin API calls.
   app.use(
     helmet({
-      contentSecurityPolicy: {
-        useDefaults: false,
-        directives: {
-          'default-src': ["'none'"],
-          'frame-ancestors': ["'none'"],
-          'base-uri': ["'none'"],
-          'form-action': ["'none'"],
-        },
-      },
+      contentSecurityPolicy: serveWebDist
+        ? {
+            useDefaults: false,
+            directives: {
+              'default-src': ["'self'"],
+              'script-src': ["'self'", "'unsafe-inline'"],
+              'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+              'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+              'connect-src': ["'self'", 'https:'],
+              'frame-ancestors': ["'none'"],
+              'base-uri': ["'self'"],
+              'form-action': ["'self'"],
+            },
+          }
+        : {
+            useDefaults: false,
+            directives: {
+              'default-src': ["'none'"],
+              'frame-ancestors': ["'none'"],
+              'base-uri': ["'none'"],
+              'form-action': ["'none'"],
+            },
+          },
       crossOriginResourcePolicy: { policy: 'same-site' },
       crossOriginOpenerPolicy: { policy: 'same-origin' },
       referrerPolicy: { policy: 'no-referrer' },
@@ -227,6 +247,26 @@ export function createApp() {
       next(err);
     }
   });
+
+  // Optional single-server SPA hosting (e.g. Hostinger Node.js Web App with SERVE_WEB_DIST=true).
+  // Leaves Vercel's separate web/api split completely untouched when unset.
+  if (serveWebDist) {
+    const webDist = process.env.WEB_DIST_DIR
+      ? path.resolve(process.env.WEB_DIST_DIR)
+      : path.resolve(__dirname, '../../web/dist');
+    const indexHtml = path.join(webDist, 'index.html');
+    if (fs.existsSync(indexHtml)) {
+      app.use('/assets', express.static(path.join(webDist, 'assets'), { maxAge: '1y', immutable: true }));
+      app.use(express.static(webDist, { maxAge: '7d', index: false }));
+      app.get('*', (req: Request, res: Response, next: NextFunction) => {
+        if (req.path.startsWith('/api/')) return next();
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.sendFile(indexHtml);
+      });
+    } else {
+      console.warn(`[HOSTINGER] SERVE_WEB_DIST=true but ${indexHtml} not found. Run web build first.`);
+    }
+  }
 
   // JSON 404 instead of Express' HTML error page (avoids leaking the stack).
   app.use(notFoundHandler);

@@ -66,8 +66,16 @@ function renderOgHtml(opts: {
  * Never exposes private phone numbers or non-public minor data.
  */
 const ALLOWED_OG_KINDS = new Set(['news', 'tournaments', 'academies', 'matches', 'athletes']);
+const CRAWLER_UA_RE = /(whatsapp|facebookexternalhit|twitterbot|linkedinbot|telegrambot|slackbot|discordbot)/i;
 
 router.get('/:kind/:slugOrId', async (req: Request, res: Response, next) => {
+  // On single-server hosting (SERVE_WEB_DIST=true), only intercept social crawlers
+  // mounted at root '/'. Real browsers fall through to the React SPA index.html.
+  const isRootMount = !req.baseUrl || req.baseUrl === '/';
+  if (isRootMount && process.env.SERVE_WEB_DIST === 'true') {
+    const ua = String(req.headers['user-agent'] || '');
+    if (!CRAWLER_UA_RE.test(ua)) return next();
+  }
   const base = (config.frontendUrl || 'https://sports-ghuru-website.vercel.app').replace(/\/$/, '');
   const kind = String(req.params.kind || '').toLowerCase();
   if (!ALLOWED_OG_KINDS.has(kind)) return next();
